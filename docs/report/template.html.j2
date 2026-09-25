@@ -287,7 +287,7 @@ html{scroll-behavior:smooth}
     <li><a href="#s11"><span>11</span><span>Constraints and risks</span></a></li>
     <li><a href="#s12"><span>12</span><span>Traceability and handoff</span></a></li>
     <li><a href="#s13"><span>13</span><span>AI assistance record</span></a></li>
-    <li><a href="#appx"><span>A-F</span><span>Appendices</span></a></li>
+    <li><a href="#appx"><span>A-G</span><span>Appendices</span></a></li>
   </ol>
 </nav>
 
@@ -313,7 +313,7 @@ html{scroll-behavior:smooth}
     <li><a href="#s7">7 Sources, Rules and the Synthetic Evidence Pack</a></li><li><a href="#s8">8 System Models (19 figures, 12 UML types)</a></li>
     <li><a href="#s9">9 Software Engineering Process and Lifecycle</a></li><li><a href="#s10">10 Scenarios, Acceptance and Validation</a></li>
     <li><a href="#s11">11 Constraints, Assumptions, Open Questions and Risks</a></li><li><a href="#s12">12 Traceability and Mid-Term Handoff</a></li>
-    <li><a href="#s13">13 AI Assistance Record</a></li><li><a href="#appx">Appendices A to F: metadata, user requirements, lecture index, references, coverage, outreach kit</a></li>
+    <li><a href="#s13">13 AI Assistance Record</a></li><li><a href="#appx">Appendices A to G: metadata, user requirements, lecture index, references, coverage, outreach kit, buildability</a></li>
   </ol><p class="small muted">An interactive HTML version of this report (search, filters, zoomable diagrams, sequence step-through) accompanies this PDF.</p></div>
 </header>
 
@@ -342,7 +342,7 @@ html{scroll-behavior:smooth}
 <section id="s1" class="page-break" aria-labelledby="h1s">
   <div class="sec-head"><div class="eyebrow">Section 1</div><h2 id="h1s">Executive Summary</h2></div>
   <div class="prose">
-    <p><strong>Problem.</strong> Under Florida's net-metering rule, a customer's solar system may operate in parallel with the grid only after local code officials inspect it and the utility approves the interconnection <span class="ev ev-ver">W08 (5)(a), W03 &sect;3.4</span>. FPL's online process has seven steps: start, pre-approval, installation with an uploaded final permit, fee (above 10 kW AC), submission, approval or return for deficiencies, and permission to operate <span class="ev ev-ver">W01</span>. The utility must tell the customer within 10 business days whether the application is complete or how it is deficient <span class="ev ev-ver">W08 (7)(b)</span>. Each deficiency means another correction cycle, and operating before the new bi-directional meter is installed is prohibited <span class="ev ev-ver">W02 guideline 5</span>, so every cycle delays the customer's savings.</p>
+    <p><strong>Problem.</strong> Under Florida's net-metering rule, a customer's solar system may operate in parallel with the grid only after local code officials inspect it and the utility approves the interconnection <span class="ev ev-ver">W08 (5)(a), W03 &sect;3.4</span>. FPL's online process has seven steps: start, pre-approval, installation with an uploaded final permit, fee (above 10 kW AC), submission, approval or return for deficiencies, and permission to operate <span class="ev ev-ver">W01</span>. The utility must tell the customer within 10 business days whether the application is complete or how it is deficient <span class="ev ev-ver">W08 (7)(b)</span>. The utility's 30-day clock to execute the interconnection agreement starts only when the application is <em>complete</em> <span class="ev ev-ver">W08 (7)(c), W03 &sect;3.6</span>, so each deficiency postpones that clock, and the rule allows up to 10 business days just to issue each completeness notice. Operating before the new bi-directional meter is installed is prohibited <span class="ev ev-ver">W02 guideline 5</span>, so every correction cycle delays the customer's savings and the installer's project close-out.</p>
     <p><strong>Stakeholder need.</strong> The application coordinator at a small residential installer assembles the final evidence package after the city's final inspection. Today that means comparing account numbers, addresses, permit fields and equipment values across several documents by hand, tracking versions in email, and chasing whoever owns each gap <span class="ev ev-asm">Assumption AS-01</span>. The coordinator needs to see what is missing or inconsistent, where each value came from, and who must act next, before FPL sees the package.</p>
     <p><strong>Proposed direction.</strong> SolarPath is a review workspace for one checkpoint (CP-FINAL: after the AHJ inspection, before FPL step 5). It registers the PDFs, extracts candidate values with page references (a GenAI extractor or a deterministic reader), applies a versioned pack of 13 rules (7 restate or interpret requirements in the Florida rule, FPL's guidelines and agreement; 6 are stated design rules), and tracks follow-up. A reviewer accepts or corrects every value and is the only role that can accept internal readiness. SolarPath never submits, signs, certifies or approves anything.</p>
     <p><strong>Expected improvement.</strong> Fewer gaps reaching FPL, less repeated comparison, visible ownership of follow-up, and a report that shows exactly what was and was not checked. These are hypotheses to measure, not results: this report claims no time or cost saving.</p>
@@ -360,7 +360,7 @@ html{scroll-behavior:smooth}
     <div class="card prose"><h4>Trigger and current workflow</h4>
       <p><strong>Trigger:</strong> installation is finished and the city posts the final inspection result. The coordinator then gathers the application summary, equipment summary, system information, permit record and handoff notes, compares values across them, requests clarifications, and passes the package to an internal reviewer before submitting in the FPL portal (Section 3, ACT-01).</p></div>
     <div class="card prose"><h4>Impact</h4>
-      <p>A missing permit field, an address that differs between documents, or an equipment count that disagrees becomes a deficiency at FPL step 6. Each return adds a correction cycle before the meter can be installed and the customer can legally operate the system <span class="ev ev-ver">W02 guideline 5</span>. The frequency and cost at a real installer are not yet measured <span class="ev ev-asm">AS-01</span>.</p></div>
+      <p>A missing permit field, an address that differs between documents, or an equipment count that disagrees becomes a deficiency at FPL step 6. Each return costs a correction cycle: up to 10 business days for the utility's completeness notice <span class="ev ev-ver">W08 (7)(b)</span>, coordinator rework, and a restart of the 30-day execution clock, which runs only from a complete application <span class="ev ev-ver">W08 (7)(c)</span>. Until the meter is installed the customer may not operate the system <span class="ev ev-ver">W02 guideline 5</span>. How often this happens at a real installer is not yet measured <span class="ev ev-asm">AS-01</span>.</p></div>
     <div class="card prose"><h4>Why software and AI can help</h4>
       <p>The work is Document Intelligence (SWE-3 p.12): values sit in semi-structured and free-text documents, and the checks are precise, repeatable comparisons. GenAI can extract candidates from varied layouts and draft plain-language explanations; deterministic rules do the arithmetic and comparisons; people decide.</p></div>
   </div>
@@ -382,11 +382,23 @@ html{scroll-behavior:smooth}
   <div class="grid2">
     <div class="card"><h4>First capability (in scope)</h4>
       <p class="small" style="margin:6px 0 10px">Turn an authorized PDF evidence package into source-linked candidate values, rule flags, owned follow-up tasks, a guarded human readiness decision and an immutable internal report.</p>
-      <div class="chips">{% for c in ["PDF intake + hashing","Versions and duplicates","Candidate extraction","Page/span citations","Unit and GPR arithmetic","13 cited rules","Conflict flags","Tasks and escalation","Guarded readiness","Snapshot report","Audit trail"] %}<span class="chip in">{{ c }}</span>{% endfor %}</div></div>
+      <div class="chips">{% for c in ["PDF intake + hashing","Versions and duplicates","Candidate extraction","Page/span citations","Unit and GPR arithmetic","13 versioned rules","Conflict flags","Tasks and escalation","Guarded readiness","Snapshot report","Audit trail"] %}<span class="chip in">{{ c }}</span>{% endfor %}</div></div>
     <div class="card"><h4>Excluded (never done by SolarPath)</h4>
       <p class="small" style="margin:6px 0 10px">These stay with FPL, the city, a qualified professional or the coordinator outside the tool.</p>
       <div class="chips">{% for c in ["Submitting to FPL or the city","Signing agreements","Permit or code approval","Engineering certification","Service or transformer capacity judgment","Tax or financial advice","Production guarantees","Payments","OCR accuracy claims","Tier 2/3 and storage"] %}<span class="chip out">{{ c }}</span>{% endfor %}</div></div>
   </div>
+
+  <h4 style="margin-top:6px">Inputs, outputs, review points, escalation conditions and handoffs</h4>
+  <div class="tw"><table>
+    <thead><tr><th scope="col">Element</th><th scope="col">Specification</th><th scope="col">Requirements</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Inputs</strong></td><td>Five evidence PDFs per project (application summary, equipment summary, system information sheet, permit and inspection record, handoff notes) plus clarification emails; project context and members; the active rule pack RP-1.0; optional GenAI candidate output.</td><td class="mono small">FR-01, FR-03, FR-06, FR-07, FR-11</td></tr>
+      <tr><td><strong>Outputs</strong></td><td>Candidate values with page and span; flags citing rule and source; follow-up tasks with owner and due date; the reviewer's readiness decision; an immutable internal report with coverage and exclusions; an audit trail.</td><td class="mono small">FR-07, FR-12, FR-13, FR-16, FR-17, FR-18, FR-21</td></tr>
+      <tr><td><strong>Review points</strong></td><td>RP1: reviewer accepts, corrects or rejects every candidate value against its source. RP2: reviewer accepts internal readiness (guarded). RP3: administrator approves a rule-pack activation proposed by someone else. RP4: coordinator records each external decision only with its source document.</td><td class="mono small">FR-14, FR-17, FR-23, FR-22</td></tr>
+      <tr><td><strong>Escalation conditions</strong></td><td>E1: a blocking flag has no owner, or a task passes its due date, so it appears in the escalation queue. E2: a technical question beyond documentary checks goes to a qualified professional. E3: unknown rule applicability or a source conflict goes to the rule maintainer and the issuer (city or FPL). E4: two failed extraction attempts lead to manual review. E5: instruction-like text in a document is flagged to the reviewer and never executed.</td><td class="mono small">FR-16, CON-04, FR-11, OQ-02, FR-20, R-03</td></tr>
+      <tr><td><strong>Handoffs</strong></td><td>Coordinator &rarr; reviewer (package ready for review); coordinator &rarr; field crew or homeowner (clarification task); reviewer &rarr; qualified professional (technical referral); reviewer &rarr; coordinator (accepted internal report for the FPL submission, done outside SolarPath).</td><td class="mono small">FR-16, FR-17, FR-18</td></tr>
+    </tbody>
+  </table></div>
 
   <h3>2.5 How the course scenario maps onto SolarPath</h3>
   <p class="prose">The course's Injury Law Office scenario describes a Document Intelligence problem (C2). SolarPath applies the same pattern to a different domain. The mapping below shows which course ideas were carried over and how they changed.</p>
@@ -420,7 +432,7 @@ html{scroll-behavior:smooth}
 <!-- ============================================================ 3 -->
 <section id="s3" class="page-break" aria-labelledby="h3s">
   <div class="sec-head"><div class="eyebrow">Section 3</div><h2 id="h3s">Scenario Reference Diagram</h2></div>
-  <p class="prose">ACT-01 is the reference visual for this project. It shows current work, before SolarPath exists: the trigger (yellow), the information sources and the arrows that carry them, the people and organizations in swimlanes, both rework loops, the escalation to a qualified professional, the internal decision (green), and the expected outcome. Arrow labels name the information that moves; control moves along the same arrows. The coordinator-side practices are a hypothesis to confirm with a stakeholder <span class="ev ev-asm">AS-01</span>; the FPL steps are sourced <span class="ev ev-ver">W01, W08</span>.</p>
+  <p class="prose">ACT-01 is the reference visual for this project. It shows current work, before SolarPath exists: the trigger (yellow), the information sources and the arrows that carry them, the people and organizations in swimlanes, both rework loops, the escalation to a qualified professional, the internal decision (green), and the expected outcome. Dashed blue arrows carry information and are labeled with what moves (permit record, clarification, reply, referral, approved package, portal upload, deficiency notice); solid grey arrows show control, the next step or decision. The coordinator-side practices are a hypothesis to confirm with a stakeholder <span class="ev ev-asm">AS-01</span>; the FPL steps are sourced <span class="ev ev-ver">W01, W08</span>.</p>
   <p class="small muted">All diagrams are vector graphics: zoom the PDF for detail, or use Enlarge in the interactive HTML version.</p>
   <div class="grid3">
     <div class="card small"><strong>1 Trigger.</strong> City posts the final inspection result.</div>
@@ -716,7 +728,7 @@ html{scroll-behavior:smooth}
 
 <!-- ============================================================ APPENDICES -->
 <section id="appx" class="page-break" aria-labelledby="hax">
-  <div class="sec-head"><div class="eyebrow">Appendices</div><h2 id="hax">Appendices A to F</h2></div>
+  <div class="sec-head"><div class="eyebrow">Appendices</div><h2 id="hax">Appendices A to G</h2></div>
   <h3>A. Requirement metadata</h3>
   <div class="tw"><table>
     <thead><tr><th class="id" scope="col">ID</th><th scope="col">Priority</th><th scope="col">Source or rationale</th><th scope="col">Goal</th><th scope="col">Use case</th><th scope="col">Increment</th><th scope="col">Version / status</th></tr></thead>
@@ -759,6 +771,11 @@ html{scroll-behavior:smooth}
       <tr><td>Traceability from goals to requirements, validation evidence and Mid-Term handoff</td><td>Section 12</td></tr>
       <tr><td>Data that is synthetic, public or authorized</td><td>Section 7</td></tr>
       <tr><td>Record of AI assistance, validation, rejected or revised outputs, limitations</td><td>Section 13</td></tr>
+      <tr><td>Named stakeholder; observable workflow; clear cost, delay or risk; expected improvement; small first capability</td><td>Sections 1 and 2 (delay quantified from Rule 25-6.065(7)(b)-(c)); 2.4</td></tr>
+      <tr><td>Scope, inputs and outputs, review points, escalation conditions (How to Think 3)</td><td>Section 2.4 table</td></tr>
+      <tr><td>Information and control movement visible in the reference diagram</td><td>ACT-01: dashed blue labeled arrows = information; solid arrows = control</td></tr>
+      <tr><td>Instructor-provided document template</td><td>Not supplied to the author; the report follows the brief's section structure and exact table columns</td></tr>
+      <tr><td>Later prototype is buildable</td><td>Appendix G buildability check; increments A-D (Section 9.3)</td></tr>
     </tbody>
   </table></div>
 
@@ -770,6 +787,13 @@ html{scroll-behavior:smooth}
     <div class="card prose small"><h4>Five discovery questions</h4><ol>{% for q in questions %}<li>{{ q }}</li>{% endfor %}</ol>
       <p><strong>Consent line:</strong> "May I quote your answers in my course report with your role and company name, and with your contact details removed?"</p></div>
   </div>
+
+  <h3>G. Buildability check: how each functional requirement will be implemented</h3>
+  <p class="prose small">Every requirement in this baseline maps to a component in CMP-01 and a known technique in the chosen stack (Python, FastAPI, SQLite, pypdf, pdfplumber, ReportLab). None is rated high risk. A test (EV-04) fails if any requirement lacks an approach or names a component that is not in CMP-01.</p>
+  <div class="tw"><table>
+    <thead><tr><th class="id" scope="col">ID</th><th scope="col">Component (CMP-01)</th><th scope="col">How it will be built</th><th scope="col">Increment</th><th scope="col">Build risk</th></tr></thead>
+    <tbody>{% for r in fr %}<tr><td class="id">{{ r.id }}</td><td class="small">{{ r.build_component }}</td><td class="small">{{ r.build_how }}</td><td class="mono small">{{ r.increment }}</td><td class="small">{{ r.build_risk }}</td></tr>{% endfor %}</tbody>
+  </table></div>
 
   <h3>Glossary</h3>
   <div class="tw"><table>

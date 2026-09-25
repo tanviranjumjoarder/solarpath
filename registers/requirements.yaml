@@ -69,6 +69,9 @@ functional:
     models: [CTX-01, CLS-01, SM-01]
     scenario: [SC-06]
     increment: A
+    build_component: "Case Record + State Store"
+    build_how: "SQLAlchemy Project and ProjectContext tables; state enum starts Collecting; form validation"
+    build_risk: "Low"
   - id: FR-02
     statement: "Before returning or changing any document, observation, flag, task, report or setting, the system shall verify on the server that the user belongs to that project and holds a role permitted for the action. A denied request shall return no project content and shall create an audit event."
     question: "Can a user open another project's document by guessing its ID, or act as a reviewer while holding the coordinator role?"
@@ -80,6 +83,9 @@ functional:
     models: [SQ-01, CMP-01, DEP-01]
     scenario: [SC-05]
     increment: A
+    build_component: "Access Control"
+    build_how: "FastAPI dependency on every route: load membership, check role, return 403 with no body data; audit event"
+    build_risk: "Low"
   - id: FR-03
     statement: "On upload, the system shall accept only files that start with a PDF signature, are unencrypted, are at most 10 MiB and 20 pages, and contain no JavaScript, launch or open actions. A rejected file shall receive a stated reason and shall create no document version and no extraction job."
     question: "Are encrypted, oversized, mislabeled or script-bearing files rejected explicitly?"
@@ -91,6 +97,9 @@ functional:
     models: [SQ-01, SM-02]
     scenario: [SC-05]
     increment: A
+    build_component: "API / CLI Ingestion"
+    build_how: "Check %PDF- magic bytes, size and page limits; pypdf is_encrypted; scan catalog and pages for /JavaScript, /OpenAction, /AA, /Launch"
+    build_risk: "Low"
   - id: FR-04
     statement: "For each accepted file, the system shall store project ID, document ID, version number, slot, original filename, uploader, UTC receipt time, SHA-256 hash, size, page count and processing state, and shall never modify the stored bytes."
     question: "Can the reviewer tell exactly which file bytes produced an observation?"
@@ -102,6 +111,9 @@ functional:
     models: [CLS-01, SQ-01]
     scenario: [SC-01]
     increment: A
+    build_component: "API / CLI Ingestion; Document Store"
+    build_how: "hashlib SHA-256 on upload; write-once file named by hash; metadata row"
+    build_risk: "Low"
   - id: FR-05
     statement: "If a file with the same SHA-256 hash is uploaded again to the same project, the system shall return the existing version and job instead of creating new ones, whatever the filename. Identical bytes uploaded to a different project shall be stored separately and shall reveal nothing about the first project."
     question: "Does a renamed duplicate create duplicate observations or leak another project's data?"
@@ -113,6 +125,9 @@ functional:
     models: [SQ-01, SM-02]
     scenario: [SC-04]
     increment: A
+    build_component: "API / CLI Ingestion"
+    build_how: "Unique index (project_id, sha256); lookup always filtered by the caller's project"
+    build_risk: "Low"
   - id: FR-06
     statement: "When a coordinator uploads a file as a revision of an existing slot, the system shall append a new immutable version linked to the version it supersedes, keep every earlier version and its reviews, and treat only the latest version as current."
     question: "Can both the original and the replacement equipment summary still be inspected?"
@@ -124,6 +139,9 @@ functional:
     models: [CLS-01, SQ-04, SM-02]
     scenario: [SC-04]
     increment: A
+    build_component: "API / CLI Ingestion; Change Impact Service"
+    build_how: "Append DocumentVersion row with supersedes_id; latest version per slot is current"
+    build_risk: "Low"
   - id: FR-07
     statement: "For each accepted document version, the extraction service shall return observations that validate against candidate_observation.schema.json (field, raw text, value status, page and character span), tagged with extraction run, extractor type and version. Every observation shall start Unreviewed. Output with unknown fields or invalid structure shall be quarantined whole."
     question: "Are extracted values treated as candidates rather than facts?"
@@ -135,6 +153,9 @@ functional:
     models: [SQ-02, CLS-01, SM-02]
     scenario: [SC-01, SC-06]
     increment: B
+    build_component: "GenAI Extraction Service; Deterministic Reader; Validation"
+    build_how: "Extractor interface with three adapters (deterministic reader, mock, optional GenAI); jsonschema validation; quarantine table"
+    build_risk: "Medium: GenAI adapter needs an API key; the deterministic reader and mock work without one"
   - id: FR-08
     statement: "For every observation with a raw value, the system shall confirm that the raw text occurs on the cited page at the cited span. An observation that fails shall be marked Unsupported, excluded from rule evaluation and shown to the reviewer."
     question: "Can a plausible value with a wrong citation reach the report?"
@@ -146,6 +167,9 @@ functional:
     models: [SQ-02, COM-01, CLS-01]
     scenario: [SC-05]
     increment: B
+    build_component: "Validation"
+    build_how: "pdfplumber page text; check that raw text occurs at the cited character span; else Unsupported"
+    build_risk: "Low"
   - id: FR-09
     statement: "The system shall record Missing, Unreadable, Ambiguous and Unsupported as distinct value states, shall never convert them to zero or to a guessed value, and shall offer a clarification task or manual entry for each."
     question: "What happens with an unreadable scan or a date that can be read two ways?"
@@ -157,6 +181,9 @@ functional:
     models: [SQ-02, SM-02]
     scenario: [SC-02]
     increment: B
+    build_component: "Validation"
+    build_how: "Image-only page = no text besides the banner; date regex marks dd/mm-ambiguous values; distinct status enum"
+    build_risk: "Low"
   - id: FR-10
     statement: "The system shall convert power values only between W and kW, keep the raw text, reject energy units (kWh) where power is required, calculate array DC = module count x module watts / 1000 and gross power rating = DC x 0.85 without rounding, and keep the inverter AC rating as a separate value."
     question: "Can kWh be read as kW, or the inverter rating be used as the tier rating?"
@@ -168,6 +195,9 @@ functional:
     models: [CLS-01, OBJ-01]
     scenario: [SC-03]
     increment: B
+    build_component: "Validation"
+    build_how: "Decimal unit parser accepting W and kW only; kWh returns IncompatibleUnit; DC and GPR computed without rounding"
+    build_risk: "Low"
   - id: FR-11
     statement: "Before running checks, the system shall select the single active rule-pack version whose context (jurisdiction, utility, tier, storage, checkpoint) matches the project. If a context value is unknown the result shall be Unresolved; if it does not match, Out of scope. Neither shall be shown as Pass."
     question: "Can a project outside the city or above Tier 1 be checked with the wrong rules?"
@@ -179,6 +209,9 @@ functional:
     models: [SQ-02, SM-01, ACT-02]
     scenario: [SC-06]
     increment: C
+    build_component: "Rule Engine"
+    build_how: "Load RP-1.0 YAML; context matcher returns Pass, Unresolved or OutOfScope"
+    build_risk: "Low"
   - id: FR-12
     statement: "The rule engine shall apply RP-1.0 rules R-02 to R-10 and create a flag for each failed or unresolved check, carrying rule ID, severity, affected field, source documents and the rule's cited source."
     question: "Does a present but incomplete permit record count as complete?"
@@ -190,6 +223,9 @@ functional:
     models: [SQ-02, ACT-02, CLS-01]
     scenario: [SC-02]
     increment: C
+    build_component: "Rule Engine"
+    build_how: "One pure function per rule R-02 to R-10, unit-tested against the oracle flags"
+    build_risk: "Low"
   - id: FR-13
     statement: "The rule engine shall compare current normalized values of project ID, account, service address, permit number, module model, module count, stated DC and inverter model across documents and create a conflict flag that links every disagreeing source, without choosing a winner."
     question: "Can the reviewer see both module counts side by side with their pages?"
@@ -201,6 +237,9 @@ functional:
     models: [OBJ-01, COM-01, SQ-02]
     scenario: [SC-03]
     increment: C
+    build_component: "Rule Engine"
+    build_how: "Group current normalized observations by field; more than one distinct value creates one conflict flag with all sources"
+    build_risk: "Low"
   - id: FR-14
     statement: "An authorized reviewer shall accept, reject, correct or manually enter each observation with a reason and a supporting source reference. The system shall append the decision without deleting the candidate, and a later extraction run shall never overwrite a decision."
     question: "Does a reviewer's correction survive a rerun?"
@@ -212,6 +251,9 @@ functional:
     models: [SQ-03, CLS-01]
     scenario: [SC-03]
     increment: C
+    build_component: "Review Service"
+    build_how: "Append-only ReviewDecision table; extraction reruns write new candidates only"
+    build_risk: "Low"
   - id: FR-15
     statement: "After any decision or new version, the system shall re-run the affected rules. A blocking flag shall close only when its rule re-evaluates as satisfied; closing a follow-up task shall never close a flag."
     question: "Can marking a task done hide a missing document?"
@@ -223,6 +265,9 @@ functional:
     models: [SQ-03, SM-01]
     scenario: [SC-02]
     increment: C
+    build_component: "Review Service; Rule Engine"
+    build_how: "Re-evaluate affected rules after each decision or version; flag state derived from the rule result, never from task state"
+    build_risk: "Low"
   - id: FR-16
     statement: "For every blocking or unresolved flag, the coordinator shall assign a next action, an owner and a due date. Flags without an owner, and tasks past their due date, shall appear in an escalation queue."
     question: "Who owns the next step, and what happens if nobody does?"
@@ -234,6 +279,9 @@ functional:
     models: [ACT-02, CLS-01, CMP-01]
     scenario: [SC-02]
     increment: C
+    build_component: "Task + Queue Service; Deadline + SLA Monitor"
+    build_how: "Task table with owner and due date; injectable clock; escalation query for unassigned or overdue"
+    build_risk: "Low"
   - id: FR-17
     statement: "Only a reviewer may accept internal readiness, and only if, within the same transaction, the expected document versions and rule-pack version are still current, every required observation is reviewed, and no Blocking, Unresolved or Out of scope flag remains. Otherwise the request is refused with reasons."
     question: "Can a stale screen, an open flag or the wrong role produce Ready?"
@@ -245,6 +293,9 @@ functional:
     models: [SQ-03, SM-01, TIM-01]
     scenario: [SC-01, SC-04, SC-05]
     increment: C
+    build_component: "Readiness Guard"
+    build_how: "SQLite BEGIN IMMEDIATE transaction; compare expected version counters; role check; commit or roll back with reasons"
+    build_risk: "Medium: needs a two-connection race test"
   - id: FR-18
     statement: "On acceptance, the system shall export an immutable PDF report with its own hash listing covered checks and exclusions, reviewed values with source pages, open items, document, rule and review versions, reviewer, time, next actions and separate external-status fields (city permit, FPL approval, permission to operate), labeled 'Internal review of covered checks only'."
     question: "Could someone mistake this report for FPL approval or full compliance?"
@@ -256,6 +307,9 @@ functional:
     models: [SQ-03, CLS-01]
     scenario: [SC-01]
     increment: D
+    build_component: "Report Service"
+    build_how: "ReportLab PDF rendered from frozen snapshot rows; store bytes and SHA-256; internal-only banner"
+    build_risk: "Low"
   - id: FR-19
     statement: "When a current document version, the project context or the active rule pack changes, the system shall mark affected readiness Stale, re-run affected checks, create a re-review task, and keep earlier reports byte-identical with a Superseded status."
     question: "Does an accepted report stay 'current' after a new equipment summary arrives?"
@@ -267,6 +321,9 @@ functional:
     models: [SQ-04, SM-01]
     scenario: [SC-04]
     increment: D
+    build_component: "Change Impact Service"
+    build_how: "Query readiness decisions and snapshots that reference the changed version or pack; set Stale and create a re-review task"
+    build_risk: "Medium: dependency query must be complete"
   - id: FR-20
     statement: "Extraction jobs shall move through Queued, Processing, Succeeded, Failed or Recoverable. The system shall retry within NFR-09 limits, resume interrupted jobs under the same job ID, and offer manual review after failure, without duplicate observations or loss of decisions."
     question: "Can a timeout or restart produce a false success or duplicates?"
@@ -278,6 +335,9 @@ functional:
     models: [SQ-05, TIM-01, SM-02]
     scenario: [SC-06]
     increment: B
+    build_component: "Workflow Orchestrator"
+    build_how: "Jobs table with state, attempts and lease; background worker thread; on start, expired leases become Recoverable"
+    build_risk: "Medium: restart test needed"
   - id: FR-21
     statement: "The system shall append an audit event (actor, UTC time, action, affected IDs, versions, reason, outcome) for uploads, extractions, decisions, rule activation, readiness decisions, exports, deletions and denied actions. Events shall exclude passwords, secrets and document text."
     question: "Can a reviewer reconstruct why a result changed?"
@@ -289,6 +349,9 @@ functional:
     models: [CLS-01, SQ-04]
     scenario: [SC-04, SC-05]
     increment: A
+    build_component: "Outcome + Audit Record"
+    build_how: "Append-only audit table written in the same transaction as the action; secrets and document text excluded"
+    build_risk: "Low"
   - id: FR-22
     statement: "A coordinator may record an external milestone (city final inspection, FPL application status, bi-directional meter, permission to operate) only with its source document and date. Internal readiness shall never change these fields."
     question: "Does internal acceptance change permission to operate?"
@@ -300,6 +363,9 @@ functional:
     models: [CTX-01, SM-01]
     scenario: [SC-01]
     increment: C
+    build_component: "Case Record + State Store"
+    build_how: "ExternalMilestone table with a required source-version foreign key; readiness code never writes it"
+    build_risk: "Low"
   - id: FR-23
     statement: "A rule maintainer may propose a rule-pack version with each rule's source, applicability and change reason; an administrator, who must be a different person, approves activation. Activation shall trigger the FR-19 impact process."
     question: "Can an unsourced or disputed rule become active without review?"
@@ -311,6 +377,9 @@ functional:
     models: [SQ-04, CMP-01]
     scenario: [SC-06]
     increment: D
+    build_component: "Rule Engine"
+    build_how: "RulePack version table; propose and activate by different users; activation triggers FR-19"
+    build_risk: "Low"
   - id: FR-24
     statement: "The coordinator shall filter their authorized projects by status, owner, flag type, due date and processing state, with links to the supporting evidence and next action."
     question: "Can the coordinator find overdue and blocked work without seeing other projects?"
@@ -322,6 +391,9 @@ functional:
     models: [UC-01, CMP-01]
     scenario: [SC-02]
     increment: C
+    build_component: "Human Review Workbench"
+    build_how: "SQL query filtered by membership; HTMX table with filters"
+    build_risk: "Low"
   - id: FR-25
     statement: "For a flag, the reviewer may request an AI-drafted plain-language explanation built only from the rule text and the cited values. The draft shall be labeled AI draft, shall be editable, and shall enter the report only after reviewer approval; a template explanation is used when AI is off."
     question: "Can an AI explanation add facts or enter the report without review?"
@@ -333,6 +405,9 @@ functional:
     models: [SQ-02, CMP-01]
     scenario: [SC-03]
     increment: D
+    build_component: "Report Service; GenAI Extraction Service"
+    build_how: "Template explanation always available; optional GenAI draft stored as unapproved text until the reviewer approves"
+    build_risk: "Low with the template; Medium with GenAI"
 
 nonfunctional:  # Category uses the SWE-3 p.30 taxonomy
   - {id: NFR-01, category: "External > Ethical (Privacy)", priority: Must, goal: G-04, test: QT-01, increment: A,

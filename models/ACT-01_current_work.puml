@@ -13,7 +13,7 @@ final inspection result; <<#FDE68A>>
 |#F8FAFC|City Building Dept|
 :Publish permit and
 inspection status;
--> permit record\n(portal screen print);
+-[#1F4FB8,dashed]-> permit record\n(portal screen print);
 |Coordinator|
 repeat
   :Gather current files from email,
@@ -24,11 +24,11 @@ repeat
   if (Missing or\nconflicting?) then (yes)
     :Email or call whoever
 might own the gap;
-    -> clarification\nrequest;
+    -[#1F4FB8,dashed]-> clarification\nrequest;
     |#FFFBEB|Field crew / homeowner|
     :Reply with correction
 or new file;
-    -> reply (email,\ntext message);
+    -[#1F4FB8,dashed]-> reply (email,\ntext message);
     |Coordinator|
     :File the reply, note
 which copy is current;
@@ -40,24 +40,25 @@ repeat while (Gap still open?) is (yes) not (no)
 if (Technical\nquestion?) then (yes)
   :**ESCALATE** to a
   qualified professional; <<#FEE2E2>>
-  -> referral with evidence;
+  -[#1F4FB8,dashed]-> referral with evidence;
   :Record answer,
 request re-check;
 else (no)
 endif
 :**DECISION** Approve
 internal handoff; <<#DCFCE7>>
--> approved package;
+-[#1F4FB8,dashed]-> approved package;
 |Coordinator|
 :Submit in FPL portal
 (FPL step 5);
+-[#1F4FB8,dashed]-> application + documents\n(portal upload);
 |#F8FAFC|FPL|
 :Review application;
 if (Deficient?) then (yes)
   :Return for deficiencies
   (notice within 10 business
   days, Rule 25-6.065(7)(b)); <<#FEE2E2>>
-  -> deficiency notice (email);
+  -[#1F4FB8,dashed]-> deficiency notice (email);
   |Coordinator|
   :**REWORK LOOP**
 fix and resubmit; <<#FEE2E2>>
@@ -70,5 +71,14 @@ bi-directional meter;
   to operate (FPL step 7); <<#DCFCE7>>
   stop
 endif
-$legend_std()
+legend right
+<b>Legend</b> (color repeats a text label)
+|<color:#1F4FB8>- - - ></color>| Information moving (labeled with what moves) |
+|<color:#64748B>────></color>| Control flow (next step or decision) |
+|<back:#FDE68A>  Trigger  </back>| Event that starts the work |
+|<back:#FEE2E2>  Pain point / rework / escalation  </back>| Where delay or risk arises |
+|<back:#DCFCE7>  Decision / outcome  </back>| Accountable human or external decision |
+|<back:#FFFBEB>  Amber lane  </back>| People (installer side) |
+|<back:#F8FAFC>  Grey lane  </back>| External authority (city, FPL) |
+endlegend
 @enduml

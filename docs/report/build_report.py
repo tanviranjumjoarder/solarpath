@@ -252,6 +252,7 @@ CONTENT = {
         ("AI-06", "Requirements drafting", "25 FRs, 18 NFRs, UR, AIR", "Revised", "Measurability test flagged six NFRs stated only in words; rewritten with numeric targets."),
         ("AI-07", "UML drafting", "19 PlantUML models", "Revised", "Consistency tests found missing components and a missing state transition; both added."),
         ("AI-08", "Report prose and layout", "This document", "Revised", "Claims limited to shipped artifacts and executed checks; the author remains responsible for final accuracy."),
+        ("AI-09", "Compliance audit against the assignment brief", "Found four gaps: no single inputs/outputs/review/escalation statement, delay not quantified, information and control arrows not distinguished, no per-requirement build approach", "Accepted", "All four fixed (Section 2.4 table, Rule 25-6.065(7)(b)-(c) delay, ACT-01 arrow styles, Appendix G with an EV-04 test)."),
     ],
     "glossary": [
         ("AHJ", "Authority having jurisdiction: here the City of Boca Raton Building Department."),

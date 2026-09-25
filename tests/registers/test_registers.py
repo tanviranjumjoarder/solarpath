@@ -224,3 +224,13 @@ def test_every_diagram_requirement_exists():
     all_ids = set(FR) | set(NFR)
     for d in DIA["diagrams"]:
         assert set(d["requirements"]) <= all_ids, d["id"]
+
+
+def test_every_fr_has_a_build_approach_on_a_modeled_component():
+    """Buildability: each FR names how it will be built, on components that exist in CMP-01."""
+    cmp_text = (MODELS / "CMP-01_components.puml").read_text()
+    for rid, r in FR.items():
+        assert r.get("build_how") and r.get("build_risk"), rid
+        for comp in r["build_component"].split("; "):
+            assert comp in cmp_text, (rid, comp)
+        assert not r["build_risk"].startswith("High"), rid

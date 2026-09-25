@@ -12,5 +12,6 @@ Tools: ChatGPT (early ideation, per the author's notes); Claude (Anthropic) in t
 | AI-06 | Requirements | 25 FR, 18 NFR, UR, AIR | Revised | Measurability test flagged 6 NFRs; rewritten with numeric targets |
 | AI-07 | UML | 19 PlantUML models | Revised | EV-03 found missing CMP-01 components and SM-01 transition; fixed; ACT-01 and PKG-01 narrowed for print legibility |
 | AI-08 | Report | HTML/PDF report | Revised | Self-review removed overstated rule-sourcing claim and a hand-typed count |
+| AI-09 | Brief compliance audit | Four gaps: inputs/outputs/review/escalation table, quantified delay, info vs control arrows, buildability | Accepted | Fixed; buildability enforced by an EV-04 test |
 
 Runtime provenance for GenAI extraction (AIR-09) will be logged separately by the application.
