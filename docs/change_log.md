@@ -20,3 +20,9 @@ Requester: author, after an independent review of the submission PDF.
 - OQ-06 closed: no template file exists; Exercise 1 + Exercise 3 structure followed, mapping in Appendix E.
 - Supporting package ZIP embedded in the PDF; PDF author metadata set; wide diagrams print rotated.
 - Visual redesign (same baseline 2.1): section color system, template checklists, interactive model explorer; CLS-01 split into CLS-01 and CLS-02; OBJ-01 and CTX-01 re-laid out; no rotated pages.
+
+## CR-003  Baseline 2.1 -> 2.2 (2026-09-26)
+Requester: author, after scoring the report against the course grading criteria.
+- Section 2.1: discovery call with an Assistant General Manager (Member Service), Bangladesh Rural Electrification Board, who reviews net-metering applications from the consumer's application to connection authorization and trains staff on net metering. Notes are paraphrased; name withheld. AS-01, OQ-01 and RISK-07 updated. No FR or NFR changed.
+- Section 2: alternatives considered (checklist, FPL portal, SolarAPP+, generic chatbot, installer PM software) and a P12 end-to-end walkthrough linking each step to FRs, models and tests. Cover: reading guide.
+- Shortened: model-card table, sequence walkthrough table, CTO table, per-project print table and outreach kit removed from the PDF (kept in the repository); requirement metadata merged into the traceability table.

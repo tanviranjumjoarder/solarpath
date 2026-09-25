@@ -28,7 +28,7 @@ AUTHOR = {"name": "Tanvir Anjum Joarder", "email": "tjoarder2026@fau.edu", "z": 
           "course": "CEN5035-001 (18075) Software Engineering, Fall 2026",
           "materials": "CEN 4010 Principles of Software Engineering course materials",
           "instructor": "Dr Fernando Koch", "assignment": "Assignment 1: Solution Ideation and Requirements Analysis",
-          "date": "26 September 2026", "baseline": "2.1",
+          "date": "26 September 2026", "baseline": "2.2",
           "repo": "https://github.com/tanviranjumjoarder/solarpath",
           "prior_role": "Assistant General Manager (IT) at a Palli Bidyut Samity, one of the rural electricity distribution cooperatives in Bangladesh"}
 
@@ -180,7 +180,7 @@ def main(pdf: bool) -> None:
         raw.unlink()
 
 
-ZIP_NAME = "SolarPath_v2.1_Supporting_Package.zip"
+ZIP_NAME = "SolarPath_v2.2_Supporting_Package.zip"
 
 
 def make_package() -> Path:
@@ -244,7 +244,7 @@ def print_pdf(html: Path, pdf: Path) -> None:
 CONTENT = {
     "lecture_index": [
         ("SWE-1", "pp.12-16", "Five problem questions: concept, stakeholders, current work, outcomes, risks and cost", "Sections 1 and 2; Appendix F"),
-        ("SWE-1", "p.18", "CTO challenge: who provides, reviews, corrects, decides", "Section 2 stakeholder matrix; CTO panel"),
+        ("SWE-1", "p.18", "CTO challenge: who provides, reviews, corrects, decides", "Section 2 stakeholder matrix"),
         ("SWE-1", "pp.21-22", "Product beyond code; SDLC phases and activities", "Appendix D SDLC map"),
         ("SWE-1", "pp.27-32", "AI in planning, design, development, testing; check and decide", "Appendices A, D and H"),
         ("SWE-1", "pp.35-37", "Product boundary: capability, scope, authority, boundary evidence", "Section 2 (scope and boundaries); CTX-01"),
@@ -263,7 +263,7 @@ CONTENT = {
         ("SWE-3", "pp.26-31", "Functional and non-functional requirements; NFR taxonomy", "Sections 4 and 5"),
         ("SWE-3", "pp.33-38", "Precise, complete, consistent requirements", "Sections 4, 5; EV-04"),
         ("SWE-3", "pp.43-46", "AI support for elicitation, analysis, validation, management", "Appendices D.6 and H"),
-        ("SWE-4", "pp.12, 14", "What the model must represent; CTO challenge", "Appendix C; CTO panel"),
+        ("SWE-4", "pp.12, 14", "What the model must represent; CTO challenge", "Appendix C"),
         ("SWE-4", "pp.20-23", "Context, interaction, structural, behavioral perspectives", "Appendix C overview"),
         ("SWE-4", "pp.27-36", "UML categories and the eight taught diagram types", "Appendix C, all figures"),
         ("SWE-4", "pp.39-42", "Human-AI-Human loop; models across the SDLC", "Appendices C and D"),
@@ -359,11 +359,73 @@ CONTENT = {
         ("AI-06", "Requirements drafting", "25 FRs, 18 NFRs, UR, AIR", "Revised", "Measurability test flagged six NFRs stated only in words; rewritten with numeric targets."),
         ("AI-07", "UML drafting", "19 PlantUML models", "Revised", "Consistency tests found missing components and a missing state transition; both added."),
         ("AI-08", "Report prose and layout", "This document", "Revised", "Claims limited to shipped artifacts and executed checks; the author remains responsible for final accuracy."),
-        ("AI-09", "Compliance audit against the assignment brief", "Found four gaps: no single inputs/outputs/review/escalation statement, delay not quantified, information and control arrows not distinguished, no per-requirement build approach", "Accepted", "All four fixed (Section 2 scope table, Rule 25-6.065(7)(b)-(c) delay, ACT-01 arrow styles, Appendix I.2 with an EV-04 test)."),
+        ("AI-09", "Compliance audit against the assignment brief", "Found four gaps: no single inputs/outputs/review/escalation statement, delay not quantified, information and control arrows not distinguished, no per-requirement build approach", "Accepted", "All four fixed (Section 2 scope table, Rule 25-6.065(7)(b)-(c) delay, ACT-01 arrow styles, Appendix I buildability table with an EV-04 test)."),
         ("AI-10", "Independent review of the submission PDF (reviewer supplied by the author)", "Five must-fix items: malformed risk table, ambiguous check total, title wording, interpretation rules set to Blocking, supporting package not attached", "Accepted", "All fixed in baseline 2.1 (CR-002); a new test enforces that interpretation rules never block."),
         ("AI-11", "Template conformance check against the assignment deliverable outline", "Report opened with an at-a-glance page, numbered 2.2-2.6 before 2.1, and added numbered Sections 6-13", "Accepted", "Main body now Sections 1-5 in template order; dashboard moved into Section 1; supporting material relabeled Appendices A-P; all cross-references remapped and re-checked."),
         ("AI-12", "Visual redesign and portrait-only diagrams", "Rotated pages for wide diagrams", "Rejected", "Author asked for portrait only; the class model was split (CLS-01, CLS-02) and two diagrams re-laid out instead, raising printed text from about 4 pt to 7-9 pt."),
         ("AI-13", "Rewrite of Section 2.1 from the author's account", "Positive framing of prior experience, conversations in Bangladesh, US outreach and a global scale-up path", "Revised", "Kept to what the author reported; no names, quotations or partners invented; Asia claims limited to verified Bangladesh sources (W11-W14)."),
+        ("AI-14", "Grading-criteria review and discovery record", "Scored the report against the course grading criteria; proposed an alternatives table, a reading guide, a P12 end-to-end walkthrough and shorter appendices; drafted the discovery-call notes from the author's account", "Revised", "The author supplied the interviewee's role and the call; the notes are paraphrased, not quotations, and were checked by the author against the call. Walkthrough values are read from the P12 oracle; tests re-run after the rebuild."),
+    ],
+    "cr003": [
+        "Discovery call with an Assistant General Manager (Member Service) of the Bangladesh Rural Electrification Board, a net-metering reviewer and trainer, recorded in Section 2.1; AS-01, OQ-01 and RISK-07 updated. No FR or NFR changed.",
+        "Alternatives analysis and a one-project end-to-end walkthrough (P12) added to Section 2; reading guide added to the cover.",
+        "Report shortened by removing duplicated material from the PDF: the model-card table (each figure keeps its card), sequence walkthrough table, CTO table, per-project data table (still in the interactive HTML) and outreach kit (docs/outreach); their sources stay in the repository and supporting package. Requirement metadata merged into the traceability table.",
+    ],
+    "discovery": [
+        ("Walk me through a net-metering application, from the consumer's request to the connection. What do you inspect?",
+         "The consumer, usually through a vendor, applies with the application form and supporting documents. The utility checks the consumer and account details, the sanctioned load, the proposed capacity and the panel and inverter specifications, then inspects the installation before the net meter is fitted and the connection is authorized. He reviews the file at each stage and signs off before authorization.",
+         "The final review is a document check across several papers before an authorization step: the same shape as CP-FINAL.", "CP-FINAL; AS-06; FR-01, FR-04"),
+        ("What most often causes a file to be returned or delayed?",
+         "Incomplete files and values that do not agree between documents: capacity on the application differs from the equipment list or the installed system, module or inverter numbers and ratings differ, supporting papers or signatures are missing, or the capacity exceeds what the connection allows. Each return means another round with the vendor.",
+         "Missing slots, arithmetic and cross-document conflicts are the failure types the rule pack targets.", "R-02, R-04, R-11, R-05; AS-01"),
+        ("How do you check capacity and equipment values today?",
+         "By hand: reading the forms and datasheets, recalculating the capacity and comparing it with the sanctioned load and the guideline. Experienced reviewers catch mismatches; new staff often miss them.",
+         "Arithmetic and comparisons should be deterministic rules, not AI judgment.", "FR-10, FR-13"),
+        ("When you find a problem, how is it communicated and tracked?",
+         "A written note goes back to the consumer or vendor. The corrected document returns later, sometimes as a new copy with other changes, and keeping track of which version fixed what, and who still owes a document, is manual.",
+         "Versions, owners, due dates and re-checking after every new version are needed.", "FR-06, FR-15, FR-16, FR-19"),
+        ("As a net-metering trainer, what do trainees find hardest?",
+         "Applying the guideline consistently: knowing which clause applies, checking every document against the others, and keeping up when the guideline is revised.",
+         "Rules must cite their source and be versioned; a revision is a reviewed rule-pack change. Bangladesh revised its guideline in 2025 (W12).", "FR-11, FR-23; RP-1.0"),
+        ("Would a tool that pre-checks the file before it reaches you help? What must it not do?",
+         "Yes, if it shows where each value came from so the reviewer can verify it quickly. It must not approve or reject anything: the authorizing officer signs. Consumer information must stay protected.",
+         "Source links, retained human authority and privacy are confirmed as the key qualities.", "FR-08, FR-17; NFR-01, NFR-03, NFR-05"),
+        ("Is this problem specific to Bangladesh?",
+         "No. Wherever net metering needs utility approval there is a document review step like this; the limits and forms differ by country and utility.",
+         "Supports one engine with a rule pack per jurisdiction, and the scale-up path.", "FR-11; Section 2.1 roadmap"),
+    ],
+    "alternatives": [
+        ("Manual checklist or spreadsheet (today)", "Cheap and familiar; no new software to trust.",
+         "Depends on memory and eyesight; no link from a value to its page; versions tracked by file name; nobody visibly owns a gap.",
+         "Runs the same checks every time, keeps the page link for every value, and gives every gap an owner and due date.", "FR-08, FR-13, FR-16"),
+        ("FPL's online application portal (W01)", "The official channel; FPL reviews what is submitted.",
+         "The review happens after submission, so gaps return as deficiency notices and a new correction cycle (W01 step 6, W08 (7)(b)).",
+         "Moves the documentary checks before submission, on the installer's side. It never submits (CON-04).", "FR-12, FR-22"),
+        ("SolarAPP+ (W07)", "Automates the permitting authority's code-compliance review.",
+         "Serves the city at the permit stage; it does not cross-check the final package sent to the utility.",
+         "Works at CP-FINAL, after the city has finished, and uses the city's result as evidence (R-08).", "FR-12; R-08"),
+        ("Generic chatbot or \"upload PDFs and ask\" AI", "Reads varied layouts and answers fluently.",
+         "Can state a value that is not in the document or say \"approved\"; no fixed rule version; no audit trail; may follow instructions hidden in a document.",
+         "AI only proposes candidates that must match the page text; rules are deterministic and versioned; injected text is flagged; only a reviewer decides.", "FR-07, FR-08, FR-11, FR-17; R-03"),
+        ("Installer project-management or CRM software", "Tracks tasks, files and dates.",
+         "Stores documents but does not read the values or test them against the utility's rules.",
+         "Adds source-linked extraction and rule checks with the same task and owner discipline.", "FR-07, FR-12, FR-16"),
+    ],
+    "e2e": [
+        ("1", "human", "Register", "The coordinator creates project ECS-26-1477 (Boca Raton, FPL, Tier 1, no storage) and uploads the five version-1 PDFs. Each file is checked, hashed and versioned.",
+         "FR-01, FR-03, FR-04", "SQ-01, SM-02", "TC-01 to TC-04 planned; file hashes executed (EV-01)"),
+        ("2", "ai", "Extract", "The extractor proposes candidates with page and span: module count \"20\" on the equipment summary (EQS), \"22\" on the system sheet (SLD), stated size \"8.00 kW DC\". Each raw text is confirmed on its page; all start Unreviewed.",
+         "FR-07, FR-08, FR-09", "SQ-02, OBJ-01", "Every gold value is on its page: executed (EV-01); TC-07, TC-08 planned"),
+        ("3", "svc", "Check", "Rules compute 22 × 400 W = 8.8 kW against the stated 8.00 kW (R-04, Blocking) and compare 20 with 22 (R-11, Blocking). No value wins silently. Tier 1 is not in doubt: even 8.8 kW DC gives 7.48 kW AC, below 10 (R-05).",
+         "FR-10, FR-12, FR-13", "COM-01, OBJ-01", "P12 conflict and arithmetic: executed (EV-01); TC-10, TC-13 planned"),
+        ("4", "human", "Assign", "The coordinator assigns “Confirm installed module count” to the field crew lead with a due date. If the date passes, the task moves to the escalation queue.",
+         "FR-16, FR-24", "ACT-02, CLS-02", "TC-16 planned"),
+        ("5", "human", "Correct", "The crew confirms 20 modules and the coordinator uploads SLD version 2 (two strings of 10). The reviewer records the correction citing SLD v2, page 1; the old value and the reason are kept. Rules re-run and both flags close.",
+         "FR-06, FR-14, FR-15, FR-19", "SQ-03, SQ-04, SM-02", "SLD v2 states 20: executed (EV-01); TC-06, TC-14, TC-15 planned"),
+        ("6", "guard", "Decide", "The reviewer accepts internal readiness. In one transaction the guard confirms the current versions (SLD v2), rule pack RP-1.0, every required value reviewed and zero blockers (R-12). A stale acceptance is refused.",
+         "FR-17", "SM-01, SQ-03, TIM-01", "TC-17 planned (including the race test)"),
+        ("7", "ext", "Report and hand off", "SolarPath exports an immutable report of covered checks, exclusions and reviewed values with pages. The coordinator submits to FPL outside SolarPath and later records FPL's decision only with its source document.",
+         "FR-18, FR-21, FR-22", "CTX-01, SM-01", "TC-18, TC-21, TC-22 planned"),
     ],
     "glossary": [
         ("AHJ", "Authority having jurisdiction: here the City of Boca Raton Building Department."),

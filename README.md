@@ -1,6 +1,6 @@
 # SolarPath
 
-Evidence readiness review before the final FPL net-metering submission: requirements baseline 2.1, UML models and a synthetic evidence pack for CEN5035 / CEN 4010 Assignment 1 (Tanvir Anjum Joarder, Florida Atlantic University, Fall 2026).
+Evidence readiness review before the final FPL net-metering submission: requirements baseline 2.2, UML models and a synthetic evidence pack for CEN5035 / CEN 4010 Assignment 1 (Tanvir Anjum Joarder, Florida Atlantic University, Fall 2026).
 
 > **Status:** analysis and design baseline. No application code exists yet; the software is built in the final project (Increments A-D). Every number in the report comes from files in this repository.
 

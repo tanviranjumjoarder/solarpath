@@ -1,13 +1,13 @@
-# SolarPath requirements baseline 2.1 (single source of truth).
+# SolarPath requirements baseline 2.2 (single source of truth).
 # Report tables, traceability matrix and coverage figures are generated from this file.
 # Status vocabulary: "Not run" = specified and planned, no implementation exists yet.
 
 meta:
-  baseline: "2.1"
-  date: "2026-09-25"
+  baseline: "2.2"
+  date: "2026-09-26"
   owner: "Tanvir Anjum Joarder (developer)"
-  change_record: CR-002
-  review_status: "Author-reviewed; stakeholder validation pending (see 2.1)"
+  change_record: CR-003
+  review_status: "Author-reviewed; discovery call with a BREB net-metering reviewer done; US installer validation pending (see 2.1)"
 
 goals:
   - {id: G-01, need: "Find missing evidence before the final FPL submission (step 5)", who: Coordinator, evidence: "Every injected missing or unresolved item in the acceptance set is flagged before readiness"}
@@ -486,7 +486,7 @@ constraints:
   - {id: CON-07, text: "Local single-machine demo.", implication: "Hosted TLS, multi-tenant scale and availability targets are out of scope."}
 
 assumptions:
-  - {id: AS-01, text: "Coordinators at small installers experience scattered evidence and rework before the final FPL submission.", treatment: "Supported by the public deficiency process (W01 step 6, W08 (7)(b)); frequency at a real installer unmeasured.", next: "Walk through a recent package with a coordinator."}
+  - {id: AS-01, text: "Coordinators at small installers experience scattered evidence and rework before the final FPL submission.", treatment: "Supported by the public deficiency process (W01 step 6, W08 (7)(b)) and, on the utility reviewer's side, by the BREB discovery call (Section 2.1); frequency at a US installer unmeasured.", next: "Walk through a recent package with a US coordinator."}
   - {id: AS-02, text: "Reviewer and coordinator can be separate roles.", treatment: "Modeled as distinct roles; one person may hold both only by explicit membership.", next: "Confirm staffing with an installer."}
   - {id: AS-03, text: "Synthetic properties lie inside the city and FPL territory unless stated otherwise.", treatment: "Asserted by the generator; no real address lookup.", next: "Real pilot: verify jurisdiction and territory."}
   - {id: AS-04, text: "Service rating (kVA) = service amps x 240 V / 1000.", treatment: "Used only by R-06, which raises NeedsConfirmation and cannot block readiness.", next: "Ask FPL how 'service rating' is determined."}
@@ -494,7 +494,7 @@ assumptions:
   - {id: AS-06, text: "Five evidence slots represent the package reviewed at CP-FINAL.", treatment: "Design choice aligned to W01-W03; not FPL's full upload list.", next: "Compare with a real FPL upload screen via an installer."}
 
 open_questions:
-  - {id: OQ-01, question: "Is CP-FINAL the checkpoint that causes the most rework, or is pre-approval (FPL step 2) worse?", owner: Author, evidence: "Coordinator interview"}
+  - {id: OQ-01, question: "Is CP-FINAL the checkpoint that causes the most rework, or is pre-approval (FPL step 2) worse?", owner: Author, evidence: "US coordinator interview (the BREB call covered the utility reviewer's side only)"}
   - {id: OQ-02, question: "Which Notice of Commencement threshold applies today: $2,500 (W04) or $5,000 (W05)?", owner: Author, evidence: "City of Boca Raton clarification"}
   - {id: OQ-03, question: "Does FPL's portal or SolarAPP+ already cover these documentary checks for installers?", owner: Author, evidence: "Installer walkthrough of the portal"}
   - {id: OQ-04, question: "Which GenAI model meets NFR-10 within the NFR-12 cost cap?", owner: Developer, evidence: "Increment B measurement"}
@@ -507,7 +507,7 @@ risks:  # likelihood and impact on a 1-5 scale, for the heat map
   - {id: RISK-04, name: "AI hallucination or prompt injection", likelihood: 4, impact: 4, control: "FR-07, FR-08; AIR-04, AIR-05; P19/P20 fixtures", owner: "Developer, Reviewer", trigger: "Unsupported value reaches review as Present"}
   - {id: RISK-05, name: "Synthetic template bias inflates accuracy", likelihood: 4, impact: 3, control: "Four layouts plus prose, scans, free text; deterministic baseline; limits stated", owner: Author, trigger: "Near-perfect scores on the rules-only baseline"}
   - {id: RISK-06, name: "Scope creep into a whole solar platform", likelihood: 3, impact: 4, control: "CON-02; change control; later modules removed from the promise", owner: Author, trigger: "New module requested before Increment D"}
-  - {id: RISK-07, name: "No stakeholder validation before the deadline", likelihood: 4, impact: 3, control: "Honest 2.1; outreach kit; assumptions labeled", owner: Author, trigger: "No reply by the Mid-Term"}
+  - {id: RISK-07, name: "No US installer validation before the Mid-Term", likelihood: 3, impact: 3, control: "Discovery call with a BREB net-metering reviewer done; US outreach under way; US-specific assumptions labeled", owner: Author, trigger: "No US reply by the Mid-Term"}
   - {id: RISK-08, name: "Provider cost or outage", likelihood: 3, impact: 2, control: "NFR-09, NFR-12; GenAI off by default; manual path", owner: Developer, trigger: "Cap reached or repeated timeouts"}
   - {id: RISK-09, name: "Rule interpretation wrong (AS-04, AS-05)", likelihood: 3, impact: 3, control: "Interpretation rules R-06 and R-14 limited to NeedsConfirmation; OQ-05; promotion to Blocking only by reviewed rule-pack change after issuer confirmation", owner: Author, trigger: "Issuer answer differs"}
 

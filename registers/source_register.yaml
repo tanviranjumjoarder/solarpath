@@ -117,6 +117,12 @@ sources:
     accessed: "2026-09-26"
     effective: "Article dated 26 September 2026"
     used_for: "Scale-up context: gas supply to power plants fell to about 700 mmcfd; average daily generation shortfall of 1,482 MW"
+  - id: D1
+    title: "Discovery call on net-metering application review"
+    issuer: "Assistant General Manager (Member Service), Bangladesh Rural Electrification Board; net-metering reviewer and trainer (name withheld)"
+    url: "Not public: the author's call notes, paraphrased in Section 2.1"
+    effective: "Telephone call, September 2026"
+    used_for: "Proof of Demand (Section 2.1): utility reviewer's workflow, common reasons for returned files, what a pre-check tool must and must not do; supports AS-01 on the reviewer side"
   - id: C1
     title: "CEN 4010 Assignment 1: Solution Ideation and Requirements Analysis"
     issuer: Dr Fernando Koch, Florida Atlantic University
