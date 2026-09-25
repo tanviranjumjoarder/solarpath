@@ -10,10 +10,10 @@ actor Coordinator <<human>>
 WO -> CS : claimJob(jobId, lease 120 s)
 loop attempt = 1..2 (30 s timeout each)
   WO -> GX : extract(...)
-  alt #FEE2E2 timeout
+  alt #FECACA timeout
     GX --> WO : no response in 30 s
     WO -> CS : attempt failed (logged, cost counted)
-  else #FEE2E2 malformed output
+  else #FECACA malformed output
     GX --> WO : invalid JSON
     WO -> VAL : validate
     VAL --> WO : quarantine (nothing becomes a candidate)

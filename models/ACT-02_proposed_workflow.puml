@@ -1,13 +1,13 @@
 @startuml ACT-02
 !include theme.puml
 title ACT-02  Proposed workflow with SolarPath (exception loops included)
-|#FFFBEB|Coordinator|
+|#FFF4D6|Coordinator|
 start
 :Register project context and members (FR-01);
 :Upload PDF evidence (FR-03);
-|#F0FDFA|SolarPath services|
+|#DDF7F2|SolarPath services|
 if (Authorized and valid PDF?) then (no)
-  :Reject with reason, no version, audit event; <<#FEE2E2>>
+  :Reject with reason, no version, audit event; <<#FECACA>>
   stop
 else (yes)
 endif
@@ -17,13 +17,13 @@ else (no)
   :Store immutable version, SHA-256, metadata (FR-04);
   :Queue extraction job (FR-20);
 endif
-|#F5F3FF|Extraction (GenAI or deterministic)|
+|#EDE7FF|Extraction (GenAI or deterministic)|
 :Produce candidate observations
-with page and span (FR-07); <<#EDE9FE>>
+with page and span (FR-07); <<#DDD1FF>>
 |SolarPath services|
 if (Schema valid?) then (no)
   :Quarantine output, retry within limits,
-  else offer manual entry (FR-20); <<#FEE2E2>>
+  else offer manual entry (FR-20); <<#FECACA>>
 else (yes)
 endif
 :Literal-support check per value (FR-08);
@@ -38,7 +38,7 @@ if (Flags raised?) then (yes)
   :Re-run affected rules (FR-15);
 else (no)
 endif
-|#FFFBEB|Reviewer|
+|#FFF4D6|Reviewer|
 :Accept, correct or reject each value
 with reason and source (FR-14);
 :Request internal readiness;
@@ -47,11 +47,11 @@ if (Guard: reviewer role, current versions,
 all reviewed, zero blocking flags,
 confirmations acknowledged?) then (pass)
   :Commit readiness and freeze
-  snapshot references (FR-17); <<#DCFCE7>>
+  snapshot references (FR-17); <<#B7F2C9>>
   :Render immutable report (FR-18);
 else (fail)
   :Refuse with reasons and create
-  re-review task; <<#FEE2E2>>
+  re-review task; <<#FECACA>>
   stop
 endif
 |Coordinator|

@@ -47,6 +47,46 @@ def svg_inline(did: str) -> str:
     return s
 
 
+CLASS_TRACE = {
+    "Project": ["FR-01", "FR-17", "FR-24"], "ProjectContext": ["FR-01", "FR-11"], "Membership": ["FR-02"], "User": ["FR-02"],
+    "Document": ["FR-04"], "DocumentVersion": ["FR-04", "FR-05", "FR-06", "FR-19"], "ExtractionJob": ["FR-20"],
+    "ExtractionRun": ["FR-07", "NFR-12"], "Observation": ["FR-07", "FR-08", "FR-09", "FR-10", "FR-13"],
+    "ReviewDecision": ["FR-14"], "RulePack": ["FR-11", "FR-23"], "Rule": ["FR-12"], "Flag": ["FR-12", "FR-13", "FR-15"],
+    "Task": ["FR-16"], "ReadinessDecision": ["FR-17"], "ReportSnapshot": ["FR-18", "FR-19"],
+    "ExternalMilestone": ["FR-22"], "AuditEvent": ["FR-21"], "ValueStatus": ["FR-09"], "ReviewStatus": ["FR-14", "NFR-04"],
+}
+STATE_TRACE = {
+    "Collecting": ["FR-01"], "Processing": ["FR-20"], "UnderReview": ["FR-14", "FR-15"], "OutOfScope": ["FR-11"],
+    "Blocked": ["FR-12", "FR-15"], "Eligible": ["FR-17"], "Accepted": ["FR-17", "FR-18"], "Stale": ["FR-19"],
+    "Received": ["FR-03"], "Rejected": ["FR-03"], "Registered": ["FR-04", "FR-05"], "Queued": ["FR-20"],
+    "Extracted": ["FR-07"], "Failed": ["FR-20"], "Recoverable": ["FR-20"], "ManualReview": ["FR-09"],
+    "Reviewed": ["FR-14"], "Superseded": ["FR-06", "FR-19"],
+}
+OBJ_TRACE = {"P": "Project", "C": "ProjectContext", "E": "DocumentVersion", "S": "DocumentVersion", "O1": "Observation",
+             "O2": "Observation", "O3": "Observation", "R11": "Rule", "R04": "Rule", "F1": "Flag", "F2": "Flag",
+             "T1": "Task", "RP": "RulePack"}
+
+
+def element_trace(fr: list) -> dict:
+    """Per diagram: element alias -> requirement IDs, used by the interactive click panel."""
+    out = {"CLS-01": CLASS_TRACE, "CLS-02": CLASS_TRACE, "SM-01": STATE_TRACE, "SM-02": STATE_TRACE,
+           "OBJ-01": {k: CLASS_TRACE[v] for k, v in OBJ_TRACE.items()}}
+    cmp_src = (ROOT / "models/CMP-01_components.puml").read_text()
+    cmp = {}
+    for label, alias in re.findall(r'component "([^"]+)" as (\w+)', cmp_src):
+        first = label.split("\\n")[0].strip()
+        cmp[alias] = [r["id"] for r in fr if first in r["build_component"]]
+    cmp.setdefault("FS", []).extend(["FR-07", "FR-13"])
+    cmp.setdefault("EXT", []).extend(["FR-07", "NFR-12"])
+    out["CMP-01"] = cmp
+    uc_src = (ROOT / "models/UC-01_use_cases.puml").read_text()
+    uc = {}
+    for label, alias in re.findall(r'usecase "(UC-\d+)[^"]*" as (\w+)', uc_src):
+        uc[alias] = [r["id"] for r in fr if r["uc"] == label]
+    out["UC-01"] = uc
+    return out
+
+
 def junit(name: str) -> dict:
     root = ET.parse(ROOT / "docs/evidence" / name).getroot()
     suite = root if root.tag == "testsuite" else root.find("testsuite")
@@ -119,7 +159,8 @@ def main(pdf: bool) -> None:
                ev_data=ev_data, ev_reg=ev_reg, env=env_txt, kpis=kpis, uml_types=uml_types,
                not_used=dia["not_used"], diag_by_id={d["id"]: d for d in diagrams}, fr_by_uc=fr_by_uc,
                oracle=oracle, ev01=ev01, ev02=ev02, ev_total=ev_total, ev_total_passed=ev_total_passed,
-               n_src_rules=n_src_rules, n_design_rules=n_design_rules, zip_name=ZIP_NAME, **CONTENT)
+               n_src_rules=n_src_rules, n_design_rules=n_design_rules, zip_name=ZIP_NAME,
+               trace=element_trace(fr), **CONTENT)
     envj = Environment(loader=FileSystemLoader(HERE), autoescape=select_autoescape(["html", "j2"]),
                        trim_blocks=True, lstrip_blocks=True)
     envj.filters["svgsafe"] = lambda s: __import__("markupsafe").Markup(s)
@@ -262,7 +303,7 @@ CONTENT = {
         ("ReportLab", "BSD", "Deterministic PDFs for the pack and snapshots", "WeasyPrint"),
         ("Pydantic, jsonschema", "MIT", "Extraction contract validation (FR-07)", "Hand-written checks"),
         ("pytest, Playwright, axe-core", "MIT / Apache-2.0 / MPL-2.0", "XP tests, UI and accessibility checks", "Manual checklist"),
-        ("PlantUML 1.2026.8", "GPL (tool only, not linked)", "Editable text sources for all 19 models", "Hand-drawn SVG"),
+        ("PlantUML 1.2026.8", "GPL (tool only, not linked)", "Editable text sources for every model", "Hand-drawn SVG"),
         ("Anthropic Python SDK", "MIT", "Optional GenAI adapter (off by default)", "Deterministic reader"),
     ],
     "ai_process": [
@@ -305,6 +346,7 @@ CONTENT = {
         "Risk register rebuilt as a full-width table; CTO answers moved into a table.",
         "The supporting package (ZIP) is embedded in this PDF and listed with matching counts; PDF author metadata added.",
         "OQ-06 (instructor template) closed as a constraint (CON-06); wide structural diagrams print rotated for larger text.",
+        "Visual and interaction redesign: color-coded section banners and template checklists; diagrams re-colored; CLS-01 split into CLS-01 and CLS-02 and OBJ-01/CTX-01 re-laid out so every figure prints in portrait at a readable size; an interactive model explorer with hover-to-trace, element details linked to requirements, color-category highlighting and step-through playback.",
         "Report reorganized to follow the assignment's report template exactly: title and author lines, then Sections 1, 2, 2.1, 3, 4 and 5 in order; all supporting material moved to Appendices A to P.",
     ],
     "ai_log": [
@@ -319,6 +361,7 @@ CONTENT = {
         ("AI-09", "Compliance audit against the assignment brief", "Found four gaps: no single inputs/outputs/review/escalation statement, delay not quantified, information and control arrows not distinguished, no per-requirement build approach", "Accepted", "All four fixed (Section 2 scope table, Rule 25-6.065(7)(b)-(c) delay, ACT-01 arrow styles, Appendix I.2 with an EV-04 test)."),
         ("AI-10", "Independent review of the submission PDF (reviewer supplied by the author)", "Five must-fix items: malformed risk table, ambiguous check total, title wording, interpretation rules set to Blocking, supporting package not attached", "Accepted", "All fixed in baseline 2.1 (CR-002); a new test enforces that interpretation rules never block."),
         ("AI-11", "Template conformance check against the assignment deliverable outline", "Report opened with an at-a-glance page, numbered 2.2-2.6 before 2.1, and added numbered Sections 6-13", "Accepted", "Main body now Sections 1-5 in template order; dashboard moved into Section 1; supporting material relabeled Appendices A-P; all cross-references remapped and re-checked."),
+        ("AI-12", "Visual redesign and portrait-only diagrams", "Rotated pages for wide diagrams", "Rejected", "Author asked for portrait only; the class model was split (CLS-01, CLS-02) and two diagrams re-laid out instead, raising printed text from about 4 pt to 7-9 pt."),
     ],
     "glossary": [
         ("AHJ", "Authority having jurisdiction: here the City of Boca Raton Building Department."),

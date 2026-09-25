@@ -6,79 +6,79 @@ skinparam SwimlaneTitleFontSize 15
 skinparam TitleFontSize 17
 title ACT-01  Current work before the final FPL net-metering submission (no SolarPath)
 
-|#FFFBEB|Coordinator|
+|#FFF4D6|Coordinator|
 start
 :**TRIGGER** City posts the
-final inspection result; <<#FDE68A>>
-|#F8FAFC|City Building Dept|
+final inspection result; <<#FCD34D>>
+|#E6F3FF|City Building Dept|
 :Publish permit and
 inspection status;
--[#1F4FB8,dashed]-> permit record\n(portal screen print);
+-[#2563EB,dashed]-> permit record\n(portal screen print);
 |Coordinator|
 repeat
   :Gather current files from email,
   shared folder and portal prints
   (version = file name + email date);
   :Compare 8+ values across
-  5 documents **by hand**; <<#FEE2E2>>
+  5 documents **by hand**; <<#FECACA>>
   if (Missing or\nconflicting?) then (yes)
     :Email or call whoever
 might own the gap;
-    -[#1F4FB8,dashed]-> clarification\nrequest;
-    |#FFFBEB|Field crew / homeowner|
+    -[#2563EB,dashed]-> clarification\nrequest;
+    |#FFF4D6|Field crew / homeowner|
     :Reply with correction
 or new file;
-    -[#1F4FB8,dashed]-> reply (email,\ntext message);
+    -[#2563EB,dashed]-> reply (email,\ntext message);
     |Coordinator|
     :File the reply, note
 which copy is current;
   else (no)
   endif
 repeat while (Gap still open?) is (yes) not (no)
-|#FFFBEB|Internal reviewer|
+|#FFF4D6|Internal reviewer|
 :Review the assembled package;
 if (Technical\nquestion?) then (yes)
   :**ESCALATE** to a
-  qualified professional; <<#FEE2E2>>
-  -[#1F4FB8,dashed]-> referral with evidence;
+  qualified professional; <<#FECACA>>
+  -[#2563EB,dashed]-> referral with evidence;
   :Record answer,
 request re-check;
 else (no)
 endif
 :**DECISION** Approve
-internal handoff; <<#DCFCE7>>
--[#1F4FB8,dashed]-> approved package;
+internal handoff; <<#B7F2C9>>
+-[#2563EB,dashed]-> approved package;
 |Coordinator|
 :Submit in FPL portal
 (FPL step 5);
--[#1F4FB8,dashed]-> application + documents\n(portal upload);
-|#F8FAFC|FPL|
+-[#2563EB,dashed]-> application + documents\n(portal upload);
+|#E6F3FF|FPL|
 :Review application;
 if (Deficient?) then (yes)
   :Return for deficiencies
   (notice within 10 business
-  days, Rule 25-6.065(7)(b)); <<#FEE2E2>>
-  -[#1F4FB8,dashed]-> deficiency notice (email);
+  days, Rule 25-6.065(7)(b)); <<#FECACA>>
+  -[#2563EB,dashed]-> deficiency notice (email);
   |Coordinator|
   :**REWORK LOOP**
-fix and resubmit; <<#FEE2E2>>
+fix and resubmit; <<#FECACA>>
   detach
 else (no)
   |FPL|
   :Approve, install
 bi-directional meter;
   :**OUTCOME** Permission
-  to operate (FPL step 7); <<#DCFCE7>>
+  to operate (FPL step 7); <<#B7F2C9>>
   stop
 endif
 legend right
 <b>Legend</b> (color repeats a text label)
-|<color:#1F4FB8>- - - ></color>| Information moving (labeled with what moves) |
+|<color:#2563EB>- - - ></color>| Information moving (labeled with what moves) |
 |<color:#64748B>────></color>| Control flow (next step or decision) |
-|<back:#FDE68A>  Trigger  </back>| Event that starts the work |
-|<back:#FEE2E2>  Pain point / rework / escalation  </back>| Where delay or risk arises |
-|<back:#DCFCE7>  Decision / outcome  </back>| Accountable human or external decision |
-|<back:#FFFBEB>  Amber lane  </back>| People (installer side) |
-|<back:#F8FAFC>  Grey lane  </back>| External authority (city, FPL) |
+|<back:#FCD34D>  Trigger  </back>| Event that starts the work |
+|<back:#FECACA>  Pain point / rework / escalation  </back>| Where delay or risk arises |
+|<back:#B7F2C9>  Decision / outcome  </back>| Accountable human or external decision |
+|<back:#FFF4D6>  Amber lane  </back>| People (installer side) |
+|<back:#E6F3FF>  Grey lane  </back>| External authority (city, FPL) |
 endlegend
 @enduml

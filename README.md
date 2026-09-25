@@ -12,7 +12,7 @@ Evidence readiness review before the final FPL net-metering submission: requirem
 | `registers/requirements.yaml` | Single source of truth: goals, stakeholders, UR, FR (25), NFR (18), AIR (9), constraints, assumptions, questions, risks, scenarios, increments |
 | `registers/rule_pack/RP-1.0.yaml` | 14 active documentary rules (2 interpretation rules limited to NeedsConfirmation) + 1 inactive (source conflict), each with source locator and verbatim quote |
 | `registers/source_register.yaml` | Public sources retrieved 2026-09-25 with SHA-256 hashes |
-| `models/` | 19 PlantUML sources, shared theme, `diagrams.yaml` (cards, lifeline map), `exports/` SVG + PNG |
+| `models/` | 20 PlantUML sources, shared theme, `diagrams.yaml` (cards, lifeline map), `exports/` SVG + PNG |
 | `data/` | Synthetic pack: `generator/` (spec + generator), `runtime_inputs/` (125 PDFs), `oracle/` (ground truth), `events/`, `schemas/`, `manifest.csv`, `dataset_card.md` |
 | `tests/` | `dataset/` (EV-01, EV-02) and `registers/` (EV-03 to EV-05) |
 | `docs/evidence/` | JUnit results and environment record read by the report |

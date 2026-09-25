@@ -16,14 +16,14 @@ RV --> UI : updated flags and review status (text)
 Reviewer -> UI : accept readiness
 UI -> RG : accept(projectId, expectedVersions, rulePackVersion)
 RG -> CS : BEGIN IMMEDIATE\ncheck role, versions current, all reviewed,\nzero Blocking/Unresolved/OutOfScope flags,\nNeedsConfirmation flags acknowledged
-alt #FEE2E2 any guard condition fails
+alt #FECACA any guard condition fails
   CS --> RG : failed conditions
   RG -> CS : ROLLBACK, audit(refused, reasons)
   RG --> UI : refused: reasons + re-review task
 else all conditions hold
   RG -> CS : write ReadinessDecision, freeze snapshot refs, COMMIT
   RG -> RG : render PDF from frozen refs
-  alt #FEE2E2 render fails
+  alt #FECACA render fails
     RG -> CS : report state Failed (decision kept)
     RG --> UI : accepted, report failed: retry export
   else rendered

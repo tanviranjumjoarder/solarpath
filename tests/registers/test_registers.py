@@ -207,7 +207,7 @@ def test_states_implied_by_sequences_exist_in_state_machines():
 
 
 def test_object_diagram_instances_exist_in_class_model():
-    cls = (MODELS / "CLS-01_domain.puml").read_text()
+    cls = (MODELS / "CLS-01_domain.puml").read_text() + (MODELS / "CLS-02_domain_coordination.puml").read_text()
     obj = (MODELS / "OBJ-01_p12_snapshot.puml").read_text()
     for cname in set(re.findall(r'object "\w+ : (\w+)"', obj)):
         assert re.search(rf"class {cname}\b", cls), cname

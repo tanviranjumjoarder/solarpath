@@ -2,7 +2,6 @@
 !include theme.puml
 !pragma layout smetana
 title CTX-01  System context: what crosses the SolarPath boundary (context view, not a UML type)
-left to right direction
 actor "Application\ncoordinator" as C <<human>>
 actor "Internal\nreviewer" as R <<human>>
 actor "Rule maintainer /\nAdministrator" as A <<human>>

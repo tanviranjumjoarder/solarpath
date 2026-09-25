@@ -24,5 +24,5 @@ J is Failed
 @A
 @2 <-> @32 : 30 s timeout
 @32 <-> @62 : 30 s timeout
-highlight 62 to 90 #FEE2E2 : no further provider calls (limit = 2)
+highlight 62 to 90 #FECACA : no further provider calls (limit = 2)
 @enduml

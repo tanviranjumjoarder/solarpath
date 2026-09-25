@@ -19,3 +19,4 @@ Requester: author, after an independent review of the submission PDF.
 - Risk register rebuilt full width; CTO answers as a table; boundaries table (Exercise 1 section 3); NFR validation questions (Exercise 3 practice) inside the Measurable Requirement cell.
 - OQ-06 closed: no template file exists; Exercise 1 + Exercise 3 structure followed, mapping in Appendix E.
 - Supporting package ZIP embedded in the PDF; PDF author metadata set; wide diagrams print rotated.
+- Visual redesign (same baseline 2.1): section color system, template checklists, interactive model explorer; CLS-01 split into CLS-01 and CLS-02; OBJ-01 and CTX-01 re-laid out; no rotated pages.

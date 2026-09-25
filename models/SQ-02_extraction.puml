@@ -15,12 +15,12 @@ else GenAI off or cap reached
   WO -> WO : DeterministicReader.extract(documentText)
 end
 WO -> VAL : validateSchema(candidates)
-alt #FEE2E2 unknown fields or malformed JSON
+alt #FECACA unknown fields or malformed JSON
   VAL --> WO : quarantine whole output (see SQ-05)
 else schema valid
   loop each observation
     VAL -> VAL : rawText found on cited page and span?
-    alt #FEE2E2 not found
+    alt #FECACA not found
       VAL -> VAL : valueStatus = Unsupported
     else found
       VAL -> VAL : normalize units (W<->kW only; kWh = IncompatibleUnit)
@@ -29,7 +29,7 @@ else schema valid
   VAL -> FS : store observations (reviewStatus = Unreviewed)
   WO -> RE : evaluate(projectId, currentVersions)
   RE -> FS : read context and current observations
-  alt #FEE2E2 context unknown / not matching
+  alt #FECACA context unknown / not matching
     RE -> FS : flag R-01 Unresolved or OutOfScope
   else context matches RP-1.0
     RE -> RE : R-02..R-10 checks, R-11 conflicts,\nR-06/R-14 NeedsConfirmation only,\nDC = n x W / 1000, GPR = DC x 0.85

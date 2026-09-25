@@ -12,6 +12,7 @@ Tools: ChatGPT (early ideation, per the author's notes); Claude (Anthropic) in t
 | AI-06 | Requirements | 25 FR, 18 NFR, UR, AIR | Revised | Measurability test flagged 6 NFRs; rewritten with numeric targets |
 | AI-07 | UML | 19 PlantUML models | Revised | EV-03 found missing CMP-01 components and SM-01 transition; fixed; ACT-01 and PKG-01 narrowed for print legibility |
 | AI-08 | Report | HTML/PDF report | Revised | Self-review removed overstated rule-sourcing claim and a hand-typed count |
+| AI-12 | Visual redesign | Rotated pages for wide diagrams | Rejected | Portrait only: class model split into CLS-01/CLS-02, OBJ-01 and CTX-01 re-laid out |
 | AI-10 | Independent review of the submission PDF | Five must-fix items (risk table, check total, title wording, interpretation rules blocking, package not attached) | Accepted | All fixed in baseline 2.1 (CR-002) |
 | AI-09 | Brief compliance audit | Four gaps: inputs/outputs/review/escalation table, quantified delay, info vs control arrows, buildability | Accepted | Fixed; buildability enforced by an EV-04 test |
 

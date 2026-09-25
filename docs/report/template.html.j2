@@ -205,6 +205,78 @@ footer.end{border-top:1px solid var(--line);padding-top:16px;font-size:.85rem;co
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 html{scroll-behavior:smooth}
 
+
+/* ===== v2.2 visual system: section accents, banners, checklists, hero, interactive diagrams ===== */
+:root{--c1:#1F4FB8;--c2:#0F766E;--c3:#B45309;--c4:#6D28D9;--c5:#15803D;--c6:#BE123C;--c7:#4338CA}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--c1:#8FAAFF;--c2:#5EEAD4;--c3:#FBBF6A;--c4:#C4B5FD;--c5:#86EFAC;--c6:#FDA4AF;--c7:#A5B4FC}}
+:root[data-theme="dark"]{--c1:#8FAAFF;--c2:#5EEAD4;--c3:#FBBF6A;--c4:#C4B5FD;--c5:#86EFAC;--c6:#FDA4AF;--c7:#A5B4FC}
+section{--sec:var(--c7)}
+#s1{--sec:var(--c1)} #s2{--sec:var(--c2)} #s21{--sec:var(--c3)} #s3{--sec:var(--c4)} #s4{--sec:var(--c5)} #s5{--sec:var(--c6)}
+.sec-head{border:0;border-left:6px solid var(--sec);border-radius:14px;padding:16px 20px;
+  background:linear-gradient(100deg,color-mix(in srgb,var(--sec) 20%,var(--surface)) 0%,color-mix(in srgb,var(--sec) 5%,var(--surface)) 75%)}
+.sec-head .eyebrow{color:var(--sec);font-weight:700}
+section h3{color:color-mix(in srgb,var(--sec) 72%,var(--ink))}
+section thead th{background:color-mix(in srgb,var(--sec) 13%,var(--surface));border-bottom:2px solid var(--sec)}
+section tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--sec) 3.5%,var(--surface))}
+.tpl-check{border:1px solid color-mix(in srgb,var(--sec) 40%,var(--line));background:color-mix(in srgb,var(--sec) 6%,var(--surface));border-radius:12px;padding:12px 16px;display:grid;gap:8px}
+.tpl-check h4{font:700 .74rem var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--sec)}
+.tpl-check ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:6px 20px}
+.tpl-check li{display:grid;grid-template-columns:22px 1fr;gap:4px;font-size:.9rem;line-height:1.4}
+.tpl-check li::before{content:"\2713";display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--sec);color:#fff;font-size:.7rem;font-weight:700;margin-top:1px}
+.tpl-check li.warn::before{content:"!";background:var(--c3)}
+.tpl-check li a{color:inherit}
+.hero{position:relative;display:grid;grid-template-columns:1fr;gap:14px;align-items:center;border-radius:14px;padding:26px 26px 22px;color:#fff;
+  background:radial-gradient(circle at 88% 18%,rgba(252,211,77,.55),transparent 28%),linear-gradient(125deg,#0B2A6F 0%,#1F4FB8 48%,#0F766E 100%)}
+@media (min-width:820px){.hero{grid-template-columns:1fr 300px}}
+.hero .kicker{color:#FCD34D}
+.hero h1{color:#fff}
+.hero .subtitle{color:#DCE6FF}
+.hero-art{width:100%;max-width:300px;height:auto;justify-self:end}
+.cover::after{display:none}
+.cover{gap:16px}
+.kpi{border-top:4px solid var(--k,var(--c1))}
+.kpi .n{color:var(--k,var(--c1))}
+.kpis .kpi:nth-child(1){--k:var(--c1)} .kpis .kpi:nth-child(2){--k:var(--c2)} .kpis .kpi:nth-child(3){--k:var(--c4)}
+.kpis .kpi:nth-child(4){--k:var(--c3)} .kpis .kpi:nth-child(5){--k:var(--c5)} .kpis .kpi:nth-child(6){--k:var(--c6)}
+.appx-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.appx-card{display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;text-decoration:none;color:var(--ink)}
+.appx-card:hover{border-color:var(--c7)}
+.appx-card .lt{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:var(--c7);color:#fff;font:800 1.05rem var(--display)}
+.appx-card b{display:block;font-family:var(--display)}
+.appx-card span{font-size:.84rem;color:var(--muted)}
+/* diagram tools */
+.fig-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 14px;background:var(--surface-2);border-bottom:1px solid var(--line)}
+.fig-tools .tl{font:600 .72rem var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:2px}
+.fig-tools .sp{flex:1}
+.hlc{font:600 .76rem var(--body);padding:4px 9px;border-radius:999px;border:1.5px solid var(--hc);background:color-mix(in srgb,var(--hc) 14%,var(--surface));color:var(--ink);cursor:pointer}
+.hlc[aria-pressed="true"]{background:var(--hc);color:#fff}
+.hl-human{--hc:#D97706}.hl-ai{--hc:#7C3AED}.hl-svc{--hc:#0D9488}.hl-store{--hc:#475569}.hl-guard{--hc:#16A34A}.hl-exc{--hc:#DC2626}.hl-ext{--hc:#0284C7}
+.fig-hint{font-size:.82rem;color:var(--muted);padding:6px 16px 0;margin:0}
+.elem-panel{margin:8px 16px 0;padding:12px 14px;border-radius:10px;border:1.5px solid #2563EB;background:color-mix(in srgb,#2563EB 7%,var(--surface));display:grid;gap:6px}
+.elem-panel .t{font:700 1rem var(--display)}
+.elem-panel .k{font:600 .7rem var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.elem-panel .x{justify-self:end;margin-top:-30px}
+svg.uml g.entity,svg.uml g.link{transition:opacity .15s}
+svg.uml.focus g.entity,svg.uml.focus g.link{opacity:.14}
+svg.uml.focus g.entity.on,svg.uml.focus g.entity.nb,svg.uml.focus g.link.on{opacity:1}
+svg.uml g.entity.on rect,svg.uml g.entity.on path,svg.uml g.entity.on ellipse,svg.uml g.entity.on polygon{stroke:#2563EB!important;stroke-width:2.6px!important}
+svg.uml g.link.on path,svg.uml g.link.on polygon,svg.uml g.link.on line{stroke:#2563EB!important;stroke-width:2.4px!important}
+svg.uml g.entity:focus{outline:none}
+svg.uml g.entity:focus-visible rect{stroke:#2563EB!important;stroke-width:3px!important}
+/* model explorer */
+.mx{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+@media (min-width:980px){.mx{grid-template-columns:236px minmax(0,1fr)}}
+.mx-list{display:grid;gap:3px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px}
+@media (min-width:980px){.mx-list{position:sticky;top:12px;max-height:92vh;overflow:auto}}
+.mx-grp{font:700 .7rem var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--c7);margin:8px 6px 2px}
+.mx-item{display:grid;grid-template-columns:58px 1fr;gap:6px;text-align:left;font:500 .84rem var(--body);padding:6px 8px;border-radius:8px;border:0;background:transparent;color:var(--ink);cursor:pointer;text-decoration:none;line-height:1.25}
+.mx-item .mono{font-size:.74rem;color:var(--muted);padding-top:1px}
+.mx-item:hover{background:var(--surface-2)}
+.mx-item.active{background:color-mix(in srgb,var(--c7) 16%,var(--surface));font-weight:700}
+.mx-view{display:grid;gap:12px;min-width:0}
+.mx-nav{display:flex;justify-content:space-between;gap:8px}
+@media screen{.mx-view > .fig:not(.active){display:none}}
+
 /* print (submission PDF) */
 @page{size:Letter;margin:14mm 13mm 16mm 13mm}
 @media print{
@@ -241,6 +313,14 @@ html{scroll-behavior:smooth}
   details>*{display:block}
   a{color:inherit;text-decoration:none}
   .print-only{display:block!important}
+  .mx{display:block}
+  .mx-view > .fig{display:grid!important;margin-bottom:12px}
+  .hero{grid-template-columns:1fr 62mm;padding:16px 18px}
+  .hero-art{max-width:62mm}
+  .sec-head{padding:10px 14px}
+  .tpl-check{padding:8px 12px;break-inside:avoid}
+  .tpl-check li{font-size:8.6pt}
+  .appx-card{padding:8px;break-inside:avoid}
   #s21{break-before:page}
   .heatfig{max-width:95mm}
   .heatfig .heat{max-width:90mm}
@@ -260,11 +340,8 @@ html{scroll-behavior:smooth}
   .ba .arrow{display:none}
   .cover h1{max-width:none;font-size:22pt}
   .fig.tall .fig-canvas svg.uml{max-height:212mm}
-  .fig.tall,.fig.rot{break-before:page;break-inside:avoid}
-  .fig.tall .model-card,.fig.rot .model-card{display:none}
-  .fig.rot .fig-canvas{position:relative;height:226mm;padding:0;overflow:visible}
-  .fig.rot .fig-canvas svg.uml{position:absolute;top:0;left:184mm;width:224mm;height:182mm;max-height:none;min-width:0;transform:rotate(90deg);transform-origin:0 0}
-  .rot-note{display:inline!important;font:600 8pt var(--mono);color:var(--muted)}
+  .fig.tall{break-before:page;break-inside:avoid}
+  .fig.tall .model-card{display:none}
   .model-card{padding:8px 12px;gap:6px 14px}
   .model-card dd{font-size:8.2pt}
   .fig-head{padding:8px 12px}
@@ -276,7 +353,6 @@ html{scroll-behavior:smooth}
   .req-table td:nth-child(2){min-width:0}
 }
 .print-only{display:none}
-.rot-note{display:none}
 </style>
 
 <div class="layout">
@@ -306,9 +382,27 @@ html{scroll-behavior:smooth}
 <main id="top">
 <!-- ============================================================ COVER -->
 <header class="cover" aria-label="Title">
+  <div class="hero"><div>
   <div class="kicker">Solution Design Report &middot; Assignment 1 &middot; Requirements baseline {{ a.baseline }}</div>
   <h1>SolarPath: Evidence Readiness Review Before Final FPL Net-Metering Submission</h1>
-  <p class="subtitle">A requirements and system-modeling baseline for an AI-assisted tool that helps a residential solar installer's application coordinator find missing and conflicting evidence before submission, while every decision stays with an accountable person.</p>
+  <p class="subtitle">A requirements and system-modeling baseline for an AI-assisted tool that helps a residential solar installer's application coordinator find missing and conflicting evidence before submission, while every decision stays with an accountable person.</p></div>
+  <svg class="hero-art" viewBox="0 0 300 180" role="img" aria-label="Rooftop solar array feeding a checked evidence package">
+    <g stroke="#FDE68A" stroke-width="3" stroke-linecap="round" opacity=".85"><line x1="250" y1="6" x2="250" y2="16"/><line x1="276" y1="16" x2="269" y2="23"/><line x1="286" y1="42" x2="276" y2="42"/><line x1="224" y1="16" x2="231" y2="23"/><line x1="214" y1="42" x2="224" y2="42"/></g>
+    <circle cx="250" cy="42" r="18" fill="#FCD34D"/>
+    <polygon points="10,160 88,104 166,160" fill="#0B1B3F" opacity=".45"/>
+    <g fill="#60A5FA" stroke="#DBEAFE" stroke-width="1.2">
+      <polygon points="42,138 62,123 78,134 58,149"/><polygon points="66,120 86,105 102,116 82,131"/>
+      <polygon points="82,137 102,122 118,133 98,148"/><polygon points="106,119 126,104 142,115 122,130"/>
+    </g>
+    <path d="M150 100 C 175 88, 190 88, 205 98" fill="none" stroke="#FCD34D" stroke-width="2.4" stroke-dasharray="5 4"/>
+    <polygon points="205,98 197,93 198,103" fill="#FCD34D"/>
+    <rect x="208" y="84" width="76" height="90" rx="8" fill="#FFFFFF"/>
+    <g stroke="#94A3B8" stroke-width="3" stroke-linecap="round"><line x1="220" y1="102" x2="262" y2="102"/><line x1="220" y1="114" x2="272" y2="114"/><line x1="220" y1="126" x2="252" y2="126"/></g>
+    <circle cx="262" cy="150" r="14" fill="#16A34A"/>
+    <polyline points="255,150 260,155 270,144" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="218" y="140" width="28" height="18" rx="4" fill="#FECACA"/><text x="232" y="153" font-size="10" text-anchor="middle" fill="#B91C1C" font-family="Helvetica,Arial" font-weight="700">R-08</text>
+  </svg>
+  </div>
   <dl class="meta">
     <div class="tpl-line"><dt>Project title:</dt><dd>SolarPath: Evidence Readiness Review Before Final FPL Net-Metering Submission</dd></div>
     <div class="tpl-line"><dt>Author:</dt><dd>{{ a.name }} ({{ a.email }})<br><span class="muted small">Z-number {{ a.z }}</span></dd></div>
@@ -323,7 +417,7 @@ html{scroll-behavior:smooth}
     <li><a href="#s3">3 Scenario Reference Diagram</a></li><li><a href="#s4">4 Functional Requirements and Validation Questions</a></li>
     <li><a href="#s5">5 Non-Functional Requirements</a></li><li><a href="#supp">Supporting Appendices</a></li>
     <li><a href="#s6">A AI-Assisted Operating Context</a></li><li><a href="#s7">B Sources, Rules and Synthetic Evidence Pack</a></li>
-    <li><a href="#s8">C System Models (19 figures, 12 UML types)</a></li><li><a href="#s9">D Process and Lifecycle</a></li>
+    <li><a href="#s8">C System Models ({{ dia|length }} figures, {{ uml_types|length }} UML types)</a></li><li><a href="#s9">D Process and Lifecycle</a></li>
     <li><a href="#s10">E Scenarios, Acceptance and Validation</a></li><li><a href="#s11">F Constraints, Assumptions, Open Questions, Risks</a></li>
     <li><a href="#s12">G Traceability and Mid-Term Handoff</a></li><li><a href="#s13">H AI Assistance Record</a></li>
     <li><a href="#appx">I&ndash;P Metadata and buildability, user requirements, lecture index, course-scenario mapping, references, coverage, outreach kit, glossary</a></li>
@@ -333,6 +427,7 @@ html{scroll-behavior:smooth}
 <!-- ============================================================ 1 -->
 <section id="s1" class="page-break" aria-labelledby="h1s">
   <div class="sec-head"><div class="eyebrow">Section 1</div><h2 id="h1s">Executive Summary</h2></div>
+  <div class="tpl-check"><h4>Template items covered in this section</h4><ul><li class="">Concise summary of the problem, stakeholder need, solution direction and expected improvement</li><li class="">How I identified or arrived at this scenario</li><li class="">Scope, major constraints and the decision the requirements baseline supports</li></ul></div>
   <p class="oneliner">Before a Florida installer makes the final net-metering submission to FPL for a customer, a coordinator checks five or more documents against each other by hand. Anything missed comes back from FPL as a deficiency notice and adds another correction cycle before the customer may operate the system. SolarPath extracts the values, cites the page each one came from, flags what is missing or inconsistent, and assigns the follow-up. People still make every decision.</p>
   <div class="prose">
     <p><strong>Problem.</strong> Under Florida's net-metering rule, a customer's solar system may operate in parallel with the grid only after local code officials inspect it and the utility approves the interconnection <span class="ev ev-ver">W08 (5)(a), W03 &sect;3.4</span>. FPL's online process has seven steps: start, pre-approval, installation with an uploaded final permit, fee (above 10 kW AC), submission, approval or return for deficiencies, and permission to operate <span class="ev ev-ver">W01</span>. The utility must tell the customer within 10 business days whether the application is complete or how it is deficient <span class="ev ev-ver">W08 (7)(b)</span>. The utility's 30-day clock to execute the interconnection agreement starts only when the application is <em>complete</em> <span class="ev ev-ver">W08 (7)(c), W03 &sect;3.6</span>, so each deficiency postpones that clock, and the rule allows up to 10 business days just to issue each completeness notice. Operating before the new bi-directional meter is installed is prohibited <span class="ev ev-ver">W02 guideline 5</span>, so every correction cycle delays the customer's savings and the installer's project close-out.</p>
@@ -340,7 +435,7 @@ html{scroll-behavior:smooth}
     <p><strong>Proposed direction.</strong> SolarPath is a review workspace for one checkpoint (CP-FINAL: after installation and the AHJ final inspection, before the final submission at FPL step 5; the FPL application itself starts earlier, at pre-approval). It registers the PDFs, extracts candidate values with page references (a GenAI extractor or a deterministic reader), applies a versioned pack of {{ rules|length }} rules ({{ n_src_rules }} restate or interpret requirements in the Florida rule, FPL's guidelines and agreement, or the city checklist; {{ n_design_rules }} are stated design rules), and tracks follow-up. Rules that depend on an unconfirmed interpretation (R-06, R-14) raise a <em>NeedsConfirmation</em> flag the reviewer must acknowledge; they never block on their own. A reviewer accepts or corrects every value and is the only role that can accept internal readiness. SolarPath never submits, signs, certifies or approves anything.</p>
     <p><strong>Expected improvement.</strong> Fewer gaps reaching FPL, less repeated comparison, visible ownership of follow-up, and a report that shows exactly what was and was not checked. These are hypotheses to measure, not results: this report claims no time or cost saving.</p>
     <p><strong>How I arrived at this problem.</strong> My background is in electricity distribution in Bangladesh, so utility interconnection was a natural area. I needed a scenario that a US instructor can check from public documents, so I compared candidate ideas (billing review, complaint routing, solar applications) and chose solar interconnection in Boca Raton, which is served by FPL and close to FAU. I then verified the workflow against eight public sources retrieved on 25 September 2026 (Appendix M).</p>
-    <p><strong>Scope, constraints and the decision this baseline supports.</strong> One context (City of Boca Raton, FPL, Tier 1 rooftop PV without storage), one checkpoint, public references and labeled synthetic data only, internal review only. The requirements baseline (25 FRs, 18 NFRs, 9 AI-assisted requirements) and the 19 models are the build contract for the final project: the decision it supports is <strong>approving RP-1.0 and requirements baseline {{ a.baseline }} as the specification for Increments A to D</strong> (Appendix G).</p>
+    <p><strong>Scope, constraints and the decision this baseline supports.</strong> One context (City of Boca Raton, FPL, Tier 1 rooftop PV without storage), one checkpoint, public references and labeled synthetic data only, internal review only. The requirements baseline (25 FRs, 18 NFRs, 9 AI-assisted requirements) and the {{ dia|length }} models are the build contract for the final project: the decision it supports is <strong>approving RP-1.0 and requirements baseline {{ a.baseline }} as the specification for Increments A to D</strong> (Appendix G).</p>
   </div>
   <h3 id="glance">Summary dashboard</h3>
   <div class="kpis">
@@ -363,6 +458,7 @@ html{scroll-behavior:smooth}
 <!-- ============================================================ 2 -->
 <section id="s2" class="page-break" aria-labelledby="h2s">
   <div class="sec-head"><div class="eyebrow">Section 2</div><h2 id="h2s">Problem Scenario</h2></div>
+  <div class="tpl-check"><h4>Template items covered in this section</h4><ul><li class="">Operating context, current workflow, problem trigger and impact</li><li class="">Affected stakeholders and their goals (goals table)</li><li class="">Who provides information, uses the result, reviews candidates, corrects information, owns the next action or decides (roles matrix)</li><li class="">Scope, inputs, outputs, review points, escalation conditions and boundaries (Exercise 1)</li></ul></div>
   <div class="grid2">
     <div class="card prose"><h4>Operating context</h4>
       <p>A small residential installer in Palm Beach County installs Tier 1 rooftop PV systems (gross power rating of 10 kW AC or less) for FPL customers inside the City of Boca Raton. The city issues the electrical permit and performs the STS solar-attachment, ELE rough and ELE final inspections <span class="ev ev-ver">W04</span>. FPL pre-approves the system size, then reviews the submitted application and either approves it or returns it <span class="ev ev-ver">W01</span>.</p></div>
@@ -429,6 +525,7 @@ html{scroll-behavior:smooth}
 <!-- ============================================================ 2.1 -->
 <section id="s21" aria-labelledby="h21">
   <div class="sec-head"><div class="eyebrow">Section 2.1</div><h2 id="h21">Proof of Demand</h2></div>
+  <div class="tpl-check"><h4>Template items covered in this section</h4><ul><li class="">Who cares: target-user group, roles and organizations</li><li class="warn">Who I spoke with: stated honestly (no interview yet); outreach kit ready</li><li class="warn">Optional extra-credit evidence: not included; permission and redaction rules stated</li></ul></div>
   <div class="grid2">
     <div class="card prose"><h4>Who cares</h4>
       <p>Application coordinators and internal reviewers at small residential solar installers serving FPL customers in Palm Beach and Broward counties; the homeowners who wait for permission to operate; and the installer's operations lead, who pays for repeated handling.</p>
@@ -442,6 +539,7 @@ html{scroll-behavior:smooth}
 <!-- ============================================================ 3 -->
 <section id="s3" class="page-break" aria-labelledby="h3s">
   <div class="sec-head"><div class="eyebrow">Section 3</div><h2 id="h3s">Scenario Reference Diagram</h2></div>
+  <div class="tpl-check"><h4>Template items covered in this section</h4><ul><li class="">One reference diagram of the current work (ACT-01)</li><li class="">Trigger, information sources, people and systems, decisions and handoffs, review and escalation points, expected outcome</li><li class="">Dashed blue arrows show information movement; solid arrows show control</li><li class="">Used as the reference visual for later work (traced by FR-01, FR-12, FR-13, FR-16, FR-22)</li></ul></div>
   <p class="prose">ACT-01 is the reference visual for this project. It shows current work, before SolarPath exists: the trigger (yellow), the information sources and the arrows that carry them, the people and organizations in swimlanes, both rework loops, the escalation to a qualified professional, the internal decision (green), and the expected outcome. Dashed blue arrows carry information and are labeled with what moves (permit record, clarification, reply, referral, approved package, portal upload, deficiency notice); solid grey arrows show control, the next step or decision. The coordinator-side practices are a hypothesis to confirm with a stakeholder <span class="ev ev-asm">AS-01</span>; the FPL steps are sourced <span class="ev ev-ver">W01, W08</span>.</p>
   <p class="small muted">All diagrams are vector graphics: zoom the PDF for detail, or use Enlarge in the interactive HTML version.</p>
   <div class="grid3">
@@ -458,6 +556,7 @@ html{scroll-behavior:smooth}
 <!-- ============================================================ 4 -->
 <section id="s4" class="page-break" aria-labelledby="h4s">
   <div class="sec-head"><div class="eyebrow">Section 4</div><h2 id="h4s">Functional Requirements and Validation Questions</h2></div>
+  <div class="tpl-check"><h4>Template items covered in this section</h4><ul><li class="">One table with the columns Requirement ID, Functional Requirement, Validation Question, Expected Evidence or Test Result</li><li class="">Each requirement describes input, information, review, decision-support or output behavior</li><li class="">Each validation question sits inside the table</li></ul></div>
   <p class="prose">Each requirement states required input, information, review, decision-support or output behavior. Every expected-evidence entry names a planned test (TC) and the synthetic fixture (P01 to P24) that exercises it. All software tests are <span class="ev ev-pln">Not run</span> because implementation belongs to the final project. Priority, source or rationale, goal, use case, models and increment for each ID are in Appendix I.</p>
   <div class="explorer no-print" role="search" aria-label="Filter requirements">
     <label for="q">Search<input id="q" type="search" placeholder="e.g. conflict, P12, R-08, GPR"></label>
@@ -474,6 +573,7 @@ html{scroll-behavior:smooth}
 <!-- ============================================================ 5 -->
 <section id="s5" class="page-break" aria-labelledby="h5s">
   <div class="sec-head"><div class="eyebrow">Section 5</div><h2 id="h5s">Non-Functional Requirements</h2></div>
+  <div class="tpl-check"><h4>Template items covered in this section</h4><ul><li class="">One table with the columns Requirement ID, Category, Measurable Requirement</li><li class="">Privacy (NFR-01), security (NFR-02), source traceability (NFR-03), review status (NFR-04)</li><li class="">Readability (NFR-06), response time (NFR-07, NFR-08), AI-assisted operating conditions (NFR-12), retained human authority (NFR-05)</li></ul></div>
   <p class="prose">Categories follow the SWE-3 taxonomy (p.30): Product, Organizational and External requirements. The list covers every quality the brief names: privacy (NFR-01), security (NFR-02), source traceability (NFR-03), review status (NFR-04), readability (NFR-06), response time (NFR-07, NFR-08), AI-assisted operating conditions (NFR-12) and retained human authority (NFR-05). Values are proposed targets, and the quality test (QT) with the same number measures each one. They are <span class="ev ev-pln">Planned</span>, not measured results. As in Exercise 3, each row also states the question a reviewer answers to validate it; the question sits inside the Measurable Requirement cell so the table keeps exactly the three columns the brief requires.</p>
   <div class="tw"><table class="req-table" id="nfrt">
     <thead><tr><th class="id" scope="col">Requirement ID</th><th scope="col">Category</th><th scope="col">Measurable Requirement</th></tr></thead>
@@ -485,20 +585,7 @@ html{scroll-behavior:smooth}
 <section id="supp" class="page-break" aria-labelledby="hsupp">
   <div class="sec-head"><div class="eyebrow">Supporting appendices</div><h2 id="hsupp">Supporting Appendices to Sections 1&ndash;5</h2></div>
   <p class="prose">Sections 1 to 5 follow the assignment's report template exactly. The appendices below hold the supporting analysis the brief also asks for (AI operating context, constraints, scenarios, assumptions, open questions, risks, traceability and the Mid-Term handoff) together with the models and evidence behind the requirements.</p>
-  <div class="tw"><table>
-    <thead><tr><th scope="col" class="id">Appendix</th><th scope="col">Contents</th><th scope="col">Supports</th></tr></thead>
-    <tbody>
-      <tr><td class="id"><a href="#s6">A</a></td><td>AI-assisted operating context, approved capabilities, quality controls and change conditions</td><td>Sections 4 and 5; brief "How to Think" item 6</td></tr>
-      <tr><td class="id"><a href="#s7">B</a></td><td>Sources, rule pack RP-1.0 and the synthetic evidence pack</td><td>Sections 1, 2 and 4; data condition</td></tr>
-      <tr><td class="id"><a href="#s8">C</a></td><td>System models: 19 figures covering 12 UML diagram types</td><td>Sections 3 and 4</td></tr>
-      <tr><td class="id"><a href="#s9">D</a></td><td>Software engineering process and lifecycle</td><td>Section 1 decision; Mid-Term handoff</td></tr>
-      <tr><td class="id"><a href="#s10">E</a></td><td>Representative scenarios, acceptance and validation (including executed checks)</td><td>Sections 4 and 5</td></tr>
-      <tr><td class="id"><a href="#s11">F</a></td><td>Constraints, assumptions, open questions and risks</td><td>Sections 1 and 2</td></tr>
-      <tr><td class="id"><a href="#s12">G</a></td><td>Traceability and Mid-Term handoff</td><td>Sections 1, 4 and 5</td></tr>
-      <tr><td class="id"><a href="#s13">H</a></td><td>AI assistance record</td><td>Brief "Using GenAI"</td></tr>
-      <tr><td class="id"><a href="#appx">I&ndash;P</a></td><td>Requirement metadata and buildability, user requirements, lecture index, course-scenario mapping, references, coverage index, outreach kit, glossary</td><td>Whole report</td></tr>
-    </tbody>
-  </table></div>
+  <div class="appx-grid"><a class="appx-card" href="#s6"><span class="lt">A</span><span><b>AI operating context</b><span>Capabilities, quality controls, change conditions</span></span></a><a class="appx-card" href="#s7"><span class="lt">B</span><span><b>Sources, rules, data</b><span>RP-1.0 and the synthetic evidence pack</span></span></a><a class="appx-card" href="#s8"><span class="lt">C</span><span><b>System models</b><span>Model explorer: {{ dia|length }} interactive figures, {{ uml_types|length }} UML types</span></span></a><a class="appx-card" href="#s9"><span class="lt">D</span><span><b>Process and lifecycle</b><span>Hybrid process, increments, Lean, XP, reuse</span></span></a><a class="appx-card" href="#s10"><span class="lt">E</span><span><b>Scenarios and validation</b><span>Six scenarios, walkthroughs, executed checks</span></span></a><a class="appx-card" href="#s11"><span class="lt">F</span><span><b>Constraints and risks</b><span>Constraints, assumptions, open questions, risk register</span></span></a><a class="appx-card" href="#s12"><span class="lt">G</span><span><b>Traceability and handoff</b><span>Goal to requirement to model to test; Mid-Term handoff</span></span></a><a class="appx-card" href="#s13"><span class="lt">H</span><span><b>AI assistance record</b><span>Accepted, revised and rejected AI output</span></span></a><a class="appx-card" href="#appx"><span class="lt">I-P</span><span><b>Reference material</b><span>Metadata, buildability, lecture index, references, coverage, outreach</span></span></a></div>
 </section>
 
 <!-- ============================================================ 6 -->
@@ -589,22 +676,47 @@ html{scroll-behavior:smooth}
 <!-- ============================================================ 8 -->
 <section id="s8" class="page-break" aria-labelledby="h8s">
   <div class="sec-head"><div class="eyebrow">Appendix C</div><h2 id="h8s">Appendix C. System Models</h2></div>
-  <p class="prose">Nineteen figures cover the four perspectives taught in SWE-4 (pp.20-23) and {{ uml_types|length }} of the 14 UML 2.5.1 diagram types, including all eight taught on pp.29-36. Each figure has a model card in the format of SWE-4 pp.27-28 (in print, the table below carries every card field for all 19 figures) (key question answered, who we communicate to, why this model matters), the SDLC stage from SWE-4 p.42, and its traced requirements. Colors carry a fixed meaning, repeated as a text label: <span class="chip" style="background:#FEF3C7;color:#0E1726">human</span> <span class="chip" style="background:#EDE9FE;color:#0E1726">GenAI</span> <span class="chip" style="background:#CCFBF1;color:#0E1726">rule or service</span> <span class="chip" style="background:#E2E8F0;color:#0E1726">store</span> <span class="chip" style="background:#DCFCE7;color:#0E1726">guard</span> <span class="chip" style="background:#FEE2E2;color:#0E1726">exception</span> <span class="chip" style="background:#F8FAFC;color:#0E1726;border-style:dashed">external authority</span>. Every figure is generated from an editable PlantUML source in the repository.</p>
-  <div class="persp">
-    <div class="card"><h4>External</h4><p class="small muted">Context and boundary</p><div class="chips"><a class="chip" href="#fig-CTX-01">CTX-01</a></div></div>
-    <div class="card"><h4>Interaction</h4><p class="small muted">Use cases and message order</p><div class="chips">{% for i in ["UC-01","SQ-01","SQ-02","SQ-03","SQ-04","SQ-05","IOV-01","COM-01","TIM-01"] %}<a class="chip" href="#fig-{{ i }}">{{ i }}</a>{% endfor %}</div></div>
-    <div class="card"><h4>Structural</h4><p class="small muted">Domain, code and runtime</p><div class="chips">{% for i in ["CLS-01","OBJ-01","PKG-01","CMP-01","DEP-01"] %}<a class="chip" href="#fig-{{ i }}">{{ i }}</a>{% endfor %}</div></div>
-    <div class="card"><h4>Behavioral</h4><p class="small muted">Workflow and states</p><div class="chips">{% for i in ["ACT-01","ACT-02","SM-01","SM-02"] %}<a class="chip" href="#fig-{{ i }}">{{ i }}</a>{% endfor %}</div></div>
-  </div>
+  <p class="prose">{{ dia|length }} figures cover the four perspectives taught in SWE-4 (pp.20-23) and {{ uml_types|length }} of the 14 UML 2.5.1 diagram types, including all eight taught on pp.29-36. Each figure has a model card in the format of SWE-4 pp.27-28 (in print, the table below carries every card field for all 19 figures) (key question answered, who we communicate to, why this model matters), the SDLC stage from SWE-4 p.42, and its traced requirements. Colors carry a fixed meaning, repeated as a text label: <span class="chip" style="background:#FFE7A3;color:#0B1B3F">people</span> <span class="chip" style="background:#DDD1FF;color:#0B1B3F">GenAI</span> <span class="chip" style="background:#A7F0E4;color:#0B1B3F">rule or service</span> <span class="chip" style="background:#CBD5E1;color:#0B1B3F">store</span> <span class="chip" style="background:#B7F2C9;color:#0B1B3F">guard</span> <span class="chip" style="background:#FECACA;color:#0B1B3F">exception</span> <span class="chip" style="background:#DBEEFF;color:#0B1B3F">external authority</span>. <span class="no-print">In this interactive version, pick a model from the explorer: hover elements to trace their links, click one for its requirements, isolate a color category, or press Play on workflows and sequences.</span> Every figure is generated from an editable PlantUML source in the repository.</p>
   <div class="tw"><table>
     <thead><tr><th class="id" scope="col">Figure</th><th scope="col">UML type</th><th scope="col">Key question answered</th><th scope="col">Who we communicate to</th><th scope="col">Why this model matters</th><th scope="col">Requirements traced</th><th scope="col">SDLC stage</th></tr></thead>
     <tbody>{% for d in dia %}<tr><td class="id"><a href="#fig-{{ d.id }}">{{ d.id }}</a></td><td>{{ d.type }}</td><td>{{ d.question }}</td><td class="small">{{ d.audience }}</td><td class="small">{{ d.why }}</td><td class="mono small">{{ d.requirements|join(', ') }}</td><td class="small">{{ d.sdlc }}</td></tr>{% endfor %}</tbody>
   </table></div>
   <p class="small muted">Not used: {% for n in not_used %}{{ n.type }} ({{ n.reason }}){% if not loop.last %}; {% endif %}{% endfor %}</p>
 
-  {% for gid in ["CTX-01","UC-01","ACT-02","CLS-01","OBJ-01","PKG-01","CMP-01","DEP-01","SQ-01","SQ-02","SQ-03","SQ-04","SQ-05","IOV-01","COM-01","TIM-01","SM-01","SM-02"] %}
+  <div class="mx">
+  <nav class="mx-list no-print" aria-label="Model explorer">
+    <div class="mx-grp">External: context</div>
+    <button class="mx-item" type="button" data-fig="CTX-01"><span class="mono">CTX-01</span><span>{{ diag_by_id["CTX-01"].title }}</span></button>
+    <div class="mx-grp">Interaction: use cases and messages</div>
+    <button class="mx-item" type="button" data-fig="UC-01"><span class="mono">UC-01</span><span>{{ diag_by_id["UC-01"].title }}</span></button>
+    <button class="mx-item" type="button" data-fig="SQ-01"><span class="mono">SQ-01</span><span>{{ diag_by_id["SQ-01"].title }}</span></button>
+    <button class="mx-item" type="button" data-fig="SQ-02"><span class="mono">SQ-02</span><span>{{ diag_by_id["SQ-02"].title }}</span></button>
+    <button class="mx-item" type="button" data-fig="SQ-03"><span class="mono">SQ-03</span><span>{{ diag_by_id["SQ-03"].title }}</span></button>
+    <button class="mx-item" type="button" data-fig="SQ-04"><span class="mono">SQ-04</span><span>{{ diag_by_id["SQ-04"].title }}</span></button>
+    <button class="mx-item" type="button" data-fig="SQ-05"><span class="mono">SQ-05</span><span>{{ diag_by_id["SQ-05"].title }}</span></button>
+    <button class="mx-item" type="button" data-fig="IOV-01"><span class="mono">IOV-01</span><span>{{ diag_by_id["IOV-01"].title }}</span></button>
+    <button class="mx-item" type="button" data-fig="COM-01"><span class="mono">COM-01</span><span>{{ diag_by_id["COM-01"].title }}</span></button>
+    <button class="mx-item" type="button" data-fig="TIM-01"><span class="mono">TIM-01</span><span>{{ diag_by_id["TIM-01"].title }}</span></button>
+    <div class="mx-grp">Structural: domain, code, runtime</div>
+    <button class="mx-item" type="button" data-fig="CLS-01"><span class="mono">CLS-01</span><span>{{ diag_by_id["CLS-01"].title }}</span></button>
+    <button class="mx-item" type="button" data-fig="CLS-02"><span class="mono">CLS-02</span><span>{{ diag_by_id["CLS-02"].title }}</span></button>
+    <button class="mx-item" type="button" data-fig="OBJ-01"><span class="mono">OBJ-01</span><span>{{ diag_by_id["OBJ-01"].title }}</span></button>
+    <button class="mx-item" type="button" data-fig="PKG-01"><span class="mono">PKG-01</span><span>{{ diag_by_id["PKG-01"].title }}</span></button>
+    <button class="mx-item" type="button" data-fig="CMP-01"><span class="mono">CMP-01</span><span>{{ diag_by_id["CMP-01"].title }}</span></button>
+    <button class="mx-item" type="button" data-fig="DEP-01"><span class="mono">DEP-01</span><span>{{ diag_by_id["DEP-01"].title }}</span></button>
+    <div class="mx-grp">Behavioral: workflow and states</div>
+    <a class="mx-item" href="#fig-ACT-01"><span class="mono">ACT-01</span><span>{{ diag_by_id["ACT-01"].title }} (Section 3)</span></a>
+    <button class="mx-item" type="button" data-fig="ACT-02"><span class="mono">ACT-02</span><span>{{ diag_by_id["ACT-02"].title }}</span></button>
+    <button class="mx-item" type="button" data-fig="SM-01"><span class="mono">SM-01</span><span>{{ diag_by_id["SM-01"].title }}</span></button>
+    <button class="mx-item" type="button" data-fig="SM-02"><span class="mono">SM-02</span><span>{{ diag_by_id["SM-02"].title }}</span></button>
+  </nav>
+  <div class="mx-view">
+  {% for gid in ["CTX-01","UC-01","SQ-01","SQ-02","SQ-03","SQ-04","SQ-05","IOV-01","COM-01","TIM-01","CLS-01","CLS-02","OBJ-01","PKG-01","CMP-01","DEP-01","ACT-02","SM-01","SM-02"] %}
   {% set d = diag_by_id[gid] %}{% include "figure.j2" %}
   {% endfor %}
+  <div class="mx-nav no-print"><button class="btn mx-prev" type="button">&larr; Previous model</button><button class="btn mx-next" type="button">Next model &rarr;</button></div>
+  </div>
+  </div>
 </section>
 
 <!-- ============================================================ 9 -->
@@ -735,7 +847,7 @@ html{scroll-behavior:smooth}
   <div class="grid2">
     <div class="card prose small"><h4>Delivered with this report</h4><p>Everything below is in <strong>{{ zip_name }}</strong>, attached inside this PDF (open the PDF attachments panel) and submitted alongside it. The package matches this report: {{ stats.docs }} PDFs, {{ fr|length }} FRs, {{ nfr|length }} NFRs, {{ dia|length }} models, {{ rules|length }} active rules, {{ ev_total }} checks.</p><ul>
       <li>Requirements baseline 2.0 (requirements.yaml), rule pack RP-1.0, source register with hashes</li>
-      <li>19 editable PlantUML models with SVG and PNG exports; diagram register with cards</li>
+      <li>{{ dia|length }} editable PlantUML models with SVG and PNG exports; diagram register with cards</li>
       <li>Synthetic pack: {{ stats.docs }} PDFs, manifest, oracle, events, JSON schemas, dataset card, generator</li>
       <li>{{ ev_total }} executed artifact checks with JUnit results; this report (HTML and PDF)</li>
       <li>Repository mirror: <span class="mono">{{ a.repo }}</span> (private; the instructor can be added as a reader)</li></ul></div>
@@ -904,29 +1016,90 @@ html{scroll-behavior:smooth}
   function showCase(){var c=cases[+sel.value];var f=[['Family',c.family],['Split',c.split],['Layout',c.layout],['PDFs',c.docs],['Expected flags',c.defect],['Runtime events',c.events||'none'],['Expected readiness',c.readiness]];
     grid.innerHTML='';f.forEach(function(p){var d=document.createElement('div');var dt=document.createElement('dt');dt.textContent=p[0];var dd=document.createElement('dd');dd.textContent=p[1];if(p[0]==='Expected readiness'){dd.innerHTML='';var s=document.createElement('span');s.className='state-pill st-'+c.readiness;s.textContent=c.readiness;dd.appendChild(s)}d.appendChild(dt);d.appendChild(dd);grid.appendChild(d)});}
   sel.addEventListener('change',showCase);showCase();
-  /* sequence player: scrub down the time axis using the autonumber labels */
-  [].forEach.call(document.querySelectorAll('[data-player]'),function(box){
-    var svg=box.querySelector('svg'),rng=box.parentNode.querySelector('.player input'),lab=box.parentNode.querySelector('.player .step');
-    var nums=[].filter.call(svg.querySelectorAll('text'),function(t){return /^\d+$/.test(t.textContent.trim())&&t.getAttribute('font-weight')==='700'});
-    var ys=nums.map(function(t){return +t.getAttribute('y')}).sort(function(a,b){return a-b});
-    if(!ys.length)return;var vb=svg.viewBox.baseVal,H=vb.height,top=ys[0]-28,bot=ys[ys.length-1]+12;
-    var els=[].slice.call(svg.querySelectorAll('text,line,polygon,path,rect,ellipse'));var boxes=els.map(function(e){try{return e.getBBox()}catch(x){return null}});
-    var band=document.createElementNS('http://www.w3.org/2000/svg','rect');band.setAttribute('x',0);band.setAttribute('width',vb.width);band.setAttribute('height',22);band.setAttribute('fill','#1F4FB8');band.setAttribute('opacity','0');svg.appendChild(band);
-    rng.max=ys.length;rng.value=ys.length;
-    function apply(k){lab.textContent=k>=ys.length?'All '+ys.length+' messages':'Message '+k+' of '+ys.length;var lim=k>=ys.length?1e9:ys[k-1]+8;
-      els.forEach(function(e,i){var b=boxes[i];if(!b)return;var fixed=b.height>H*0.55||b.y<top||b.y>bot;e.style.opacity=(fixed||b.y<=lim)?'':'0.12'});
-      if(k<ys.length){band.setAttribute('y',ys[k-1]-15);band.setAttribute('opacity','0.10')}else band.setAttribute('opacity','0');}
-    rng.addEventListener('input',function(){apply(+rng.value)});
-    box.parentNode.querySelector('.p-prev').addEventListener('click',function(){rng.value=Math.max(1,+rng.value-1);apply(+rng.value)});
-    box.parentNode.querySelector('.p-next').addEventListener('click',function(){rng.value=Math.min(ys.length,+rng.value+1);apply(+rng.value)});
-    box.parentNode.querySelector('.p-start').addEventListener('click',function(){rng.value=1;apply(1)});
-    apply(ys.length);
-  });
+  /* ===== interactive diagrams ===== */
+  var TRACE={{ trace|tojson }};
+  var CAT={human:['#FFE7A3','#FFF4D6','#FCD34D'],ai:['#DDD1FF','#EDE7FF'],svc:['#A7F0E4','#DDF7F2'],store:['#CBD5E1'],guard:['#B7F2C9'],exc:['#FECACA'],ext:['#DBEEFF','#E6F3FF']};
+  var F2C={};Object.keys(CAT).forEach(function(k){CAT[k].forEach(function(c){F2C[c]=k})});
+  var SH='rect,path,polygon,polyline,ellipse,circle,line,text';
+  function prep(fig){if(fig._p)return fig._p;var svg=fig.querySelector('svg.uml');var els=[].slice.call(svg.querySelectorAll(SH));
+    var bx=els.map(function(e){try{return e.getBBox()}catch(x){return null}});var vb=svg.viewBox.baseVal;fig._p={svg:svg,els:els,bx:bx,H:vb.height,W:vb.width};return fig._p;}
+  function fillCat(e){return F2C[(e.getAttribute('fill')||'').toUpperCase()]}
+  function clearOpacity(fig){if(!fig._p)return;fig._p.els.forEach(function(e){e.style.opacity=''})}
+  function applyHighlight(fig){var p=prep(fig);var on=[].map.call(fig.querySelectorAll('.hlc[aria-pressed="true"]'),function(b){return b.dataset.cat});
+    if(!on.length){clearOpacity(fig);return}
+    var keep=new Set(),zones=[];
+    p.els.forEach(function(e,i){var c=fillCat(e);if(c&&on.indexOf(c)>=0){keep.add(i);var b=p.bx[i];if(b&&b.height<p.H*0.4)zones.push(b)}});
+    [].forEach.call(p.svg.querySelectorAll('g.entity'),function(g){var hit=[].some.call(g.querySelectorAll('[fill]'),function(e){var c=fillCat(e);return c&&on.indexOf(c)>=0});
+      if(hit)[].forEach.call(g.querySelectorAll(SH),function(e){var i=p.els.indexOf(e);if(i>=0)keep.add(i)})});
+    p.els.forEach(function(e,i){if(keep.has(i)||e.tagName!=='text')return;var b=p.bx[i];if(!b)return;var cx=b.x+b.width/2,cy=b.y+b.height/2;
+      if(zones.some(function(z){return cx>=z.x&&cx<=z.x+z.width&&cy>=z.y&&cy<=z.y+z.height}))keep.add(i)});
+    p.els.forEach(function(e,i){e.style.opacity=keep.has(i)?'':'0.13'});}
+  function initEntities(fig){var svg=fig.querySelector('svg.uml'),did=fig.dataset.did;var ents=[].slice.call(svg.querySelectorAll('g.entity'));if(!ents.length)return;
+    var byId={};ents.forEach(function(g){byId[g.id]=g});var adj={};
+    [].forEach.call(svg.querySelectorAll('g.link'),function(l){var a=l.getAttribute('data-entity-1'),b=l.getAttribute('data-entity-2');(adj[a]=adj[a]||[]).push([l,b]);(adj[b]=adj[b]||[]).push([l,a])});
+    var panel=fig.querySelector('.elem-panel'),pinned=null;
+    function alias(g){return (g.getAttribute('data-qualified-name')||'').split('.').pop()}
+    function label(g){var t=[].map.call(g.querySelectorAll('text'),function(x){return x.textContent.trim()}).filter(function(x){return x&&!/^[«<]/.test(x)&&!/^[+#~-]/.test(x)&&!/\s[=:]\s/.test(x)&&!/^\d/.test(x)});return (t.slice(0,2).join(' ')||alias(g))}
+    function clear(){svg.classList.remove('focus');[].forEach.call(svg.querySelectorAll('.on,.nb'),function(e){e.classList.remove('on','nb')})}
+    function show(g){clear();svg.classList.add('focus');g.classList.add('on');(adj[g.id]||[]).forEach(function(q){q[0].classList.add('on');if(byId[q[1]])byId[q[1]].classList.add('nb')})}
+    function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+    function info(g){var names=(adj[g.id]||[]).map(function(q){return byId[q[1]]?label(byId[q[1]]):null}).filter(function(v,i,a){return v&&a.indexOf(v)===i});
+      var reqs=(TRACE[did]||{})[alias(g)]||[];panel.innerHTML='';panel.appendChild(el('div','t',label(g)));
+      var x=el('button','btn x','Close');x.type='button';x.onclick=function(ev){ev.stopPropagation();pinned=null;clear();panel.hidden=true};panel.appendChild(x);
+      panel.appendChild(el('div','k','Connected to ('+names.length+')'));panel.appendChild(el('div','small',names.length?names.join(' · '):'No drawn connections'));
+      panel.appendChild(el('div','k','Traced requirements'));var ch=el('div','chips');
+      if(reqs.length)reqs.forEach(function(r){var a=el('a','chip',r);a.href='#'+r;ch.appendChild(a)});else ch.appendChild(el('span','small muted','See the model card below for this figure’s requirements.'));
+      panel.appendChild(ch);panel.hidden=false}
+    ents.forEach(function(g){g.style.cursor='pointer';g.setAttribute('tabindex','0');g.setAttribute('role','button');g.setAttribute('aria-label',label(g));
+      g.addEventListener('mouseenter',function(){if(!pinned)show(g)});g.addEventListener('mouseleave',function(){if(!pinned)clear()});
+      g.addEventListener('focus',function(){if(!pinned)show(g)});
+      g.addEventListener('click',function(ev){ev.stopPropagation();pinned=g;show(g);info(g)});
+      g.addEventListener('keydown',function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();pinned=g;show(g);info(g)}})});
+    svg.addEventListener('click',function(){pinned=null;clear();panel.hidden=true});
+    fig._clearEnt=function(){pinned=null;clear();panel.hidden=true};}
+  function initPlayer(fig){var box=fig.querySelector('[data-player]');if(!box)return;var kind=box.dataset.player,ctl=fig.querySelector('.player');
+    var rng=ctl.querySelector('input'),lab=ctl.querySelector('.step'),playB=ctl.querySelector('.p-play'),ready=false,ys=[],p,top,bot,band,timer=null,total=0;
+    function setup(){if(ready)return total>0;ready=true;p=prep(fig);var svg=p.svg;
+      if(kind==='seq'){ys=[].filter.call(svg.querySelectorAll('text'),function(t){return /^\d+$/.test(t.textContent.trim())&&t.getAttribute('font-weight')==='700'}).map(function(t){return +t.getAttribute('y')})}
+      else{var endY=0;p.els.forEach(function(e,i){if(e.tagName==='ellipse'&&p.bx[i])endY=Math.max(endY,p.bx[i].y+p.bx[i].height)});
+        p.els.forEach(function(e,i){var b=p.bx[i];if(!b)return;if(((e.tagName==='rect'&&b.height<140&&b.width<560&&b.width>30)||(e.tagName==='polygon'&&b.width<260&&b.height<90&&b.width>20))&&(!endY||b.y<=endY))ys.push(b.y)})}
+      ys.sort(function(a,b){return a-b});var g=[];ys.forEach(function(y){if(!g.length||y-g[g.length-1]>14)g.push(y)});ys=g;total=ys.length;if(!total)return false;
+      top=ys[0]-(kind==='seq'?28:8);bot=ys[total-1]+(kind==='seq'?12:1e9);
+      band=document.createElementNS('http://www.w3.org/2000/svg','rect');band.setAttribute('x',0);band.setAttribute('width',p.W);band.setAttribute('height',kind==='seq'?22:34);
+      band.setAttribute('fill','#2563EB');band.setAttribute('opacity','0');band.setAttribute('pointer-events','none');svg.appendChild(band);rng.max=total;return true}
+    function apply(k){if(!setup())return;var all=k>=total,unit=kind==='seq'?'Message':'Step';lab.textContent=all?('All '+total+' '+unit.toLowerCase()+'s shown'):(unit+' '+k+' of '+total);
+      var lim=all?1e9:ys[k-1]+(kind==='seq'?8:24);
+      p.els.forEach(function(e,i){var b=p.bx[i];if(!b)return;var fixed=b.height>p.H*0.55||b.y<top||b.y>bot;e.style.opacity=(fixed||b.y<=lim)?'':'0.12'});
+      if(!all){band.setAttribute('y',ys[k-1]-(kind==='seq'?15:5));band.setAttribute('opacity','0.12')}else band.setAttribute('opacity','0')}
+    function stop(){if(timer){clearInterval(timer);timer=null;playB.textContent='Play'}}
+    rng.addEventListener('input',function(){stop();apply(+rng.value)});
+    ctl.querySelector('.p-prev').addEventListener('click',function(){stop();if(!setup())return;rng.value=Math.max(1,+rng.value-1);apply(+rng.value)});
+    ctl.querySelector('.p-next').addEventListener('click',function(){stop();if(!setup())return;rng.value=Math.min(total,+rng.value+1);apply(+rng.value)});
+    ctl.querySelector('.p-start').addEventListener('click',function(){stop();if(!setup())return;rng.value=1;apply(1)});
+    playB.addEventListener('click',function(){if(timer){stop();return}if(!setup())return;if(+rng.value>=total)rng.value=0;playB.textContent='Pause';
+      timer=setInterval(function(){var k=+rng.value+1;rng.value=k;apply(k);if(k>=total)stop()},kind==='seq'?900:1100)});
+    fig._resetPlayer=function(){stop();if(ready&&total){rng.value=total;apply(total)}};}
+  [].forEach.call(document.querySelectorAll('figure.fig'),function(fig){
+    initEntities(fig);initPlayer(fig);
+    [].forEach.call(fig.querySelectorAll('.hlc'),function(b){b.addEventListener('click',function(){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true');applyHighlight(fig)})});
+    var rs=fig.querySelector('.p-reset');if(rs)rs.addEventListener('click',function(){[].forEach.call(fig.querySelectorAll('.hlc'),function(b){b.setAttribute('aria-pressed','false')});
+      if(fig._resetPlayer)fig._resetPlayer();clearOpacity(fig);if(fig._clearEnt)fig._clearEnt()});});
+  /* model explorer */
+  var mx=document.querySelector('.mx');
+  if(mx){var items=[].slice.call(mx.querySelectorAll('.mx-item[data-fig]')),figs=[].slice.call(mx.querySelectorAll('.mx-view > .fig'));
+    function act(id,scroll){var f=document.getElementById('fig-'+id);if(!f||figs.indexOf(f)<0)return false;figs.forEach(function(x){x.classList.toggle('active',x===f)});
+      items.forEach(function(b){var on=b.dataset.fig===id;b.classList.toggle('active',on);b.setAttribute('aria-current',on?'true':'false')});if(scroll)f.scrollIntoView({block:'start'});return true}
+    function curIdx(){var i=figs.findIndex(function(x){return x.classList.contains('active')});return i<0?0:i}
+    items.forEach(function(b){b.addEventListener('click',function(){act(b.dataset.fig,true)})});
+    mx.querySelector('.mx-prev').addEventListener('click',function(){act(figs[(curIdx()+figs.length-1)%figs.length].dataset.did,true)});
+    mx.querySelector('.mx-next').addEventListener('click',function(){act(figs[(curIdx()+1)%figs.length].dataset.did,true)});
+    document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href^="#fig-"]');if(a)act(a.getAttribute('href').slice(5),false)},true);
+    var h=location.hash.indexOf('#fig-')===0?location.hash.slice(5):'';if(!act(h,false))act(figs[0].dataset.did,false);}
   /* diagram lightbox with pan and zoom */
   var dlg=document.getElementById('zoom'),stage=document.getElementById('zstage'),ttl=document.getElementById('zoomttl'),s=1,tx=0,ty=0,cur=null;
   function tf(){if(cur)cur.style.transform='translate('+tx+'px,'+ty+'px) scale('+s+')'}
   [].forEach.call(document.querySelectorAll('.p-zoom'),function(b){b.addEventListener('click',function(){
-    var src=document.querySelector('#fig-'+b.dataset.id+' svg');stage.innerHTML='';cur=src.cloneNode(true);cur.style.opacity='';
+    var src=document.querySelector('#fig-'+b.dataset.id+' svg.uml');stage.innerHTML='';cur=src.cloneNode(true);cur.style.opacity='';cur.classList.remove('focus');[].forEach.call(cur.querySelectorAll('.on,.nb'),function(e){e.classList.remove('on','nb')});
     [].forEach.call(cur.querySelectorAll('[style]'),function(e){e.style.opacity=''});stage.appendChild(cur);ttl.textContent=b.dataset.id+' '+b.dataset.title;s=1;tx=0;ty=0;tf();
     if(dlg.showModal)dlg.showModal();});});
   document.getElementById('zin').onclick=function(){s=Math.min(6,s*1.25);tf()};

@@ -1,19 +1,30 @@
-<figure class="fig{% if d.id in ['ACT-01','ACT-02','CMP-01'] %} tall{% elif d.id in ['CLS-01','OBJ-01','CTX-01','UC-01','PKG-01'] %} rot{% endif %}" id="fig-{{ d.id }}">
+{% set has_ent = 'class="entity"' in svgs[d.id] %}
+{% set ptype = 'seq' if d.type == 'Sequence' else ('flow' if d.id in ['ACT-01','ACT-02','IOV-01'] else '') %}
+<figure class="fig{% if d.id in ['ACT-01','ACT-02','CMP-01','CLS-01','CLS-02','SM-02'] %} tall{% endif %}" id="fig-{{ d.id }}" data-did="{{ d.id }}">
   <div class="fig-head">
     <h3><span class="fig-id">{{ d.id }}</span>{{ d.title }}</h3>
-    <span class="fig-type">{{ d.type }} &middot; {{ d.perspective }}</span>{% if d.id in ['CLS-01','OBJ-01','CTX-01','UC-01','PKG-01'] %}<span class="rot-note">Printed rotated for legibility: turn the page 90&deg;</span>{% endif %}
-    <button class="btn p-zoom no-print" type="button" data-id="{{ d.id }}" data-title="{{ d.title }}">Enlarge</button>
+    <span class="fig-type">{{ d.type }} &middot; {{ d.perspective }}</span>
   </div>
-  <div class="fig-canvas{% if d.id in ['TIM-01','PKG-01','CLS-01','ACT-01','CTX-01'] %} wide{% endif %}"{% if d.type == 'Sequence' %} data-player{% endif %}>{{ svgs[d.id]|svgsafe }}</div>
-  {% if d.type == 'Sequence' %}
+  <div class="fig-tools no-print" role="toolbar" aria-label="Tools for {{ d.id }}">
+    <span class="tl">Highlight</span>
+    {% for k, l in [('human','People'),('ai','GenAI'),('svc','Rules & services'),('store','Stores'),('guard','Guards'),('exc','Exceptions'),('ext','External')] %}<button class="hlc hl-{{ k }}" type="button" data-cat="{{ k }}" aria-pressed="false">{{ l }}</button>{% endfor %}
+    <span class="sp"></span>
+    <button class="btn p-reset" type="button">Reset</button>
+    <button class="btn p-zoom" type="button" data-id="{{ d.id }}" data-title="{{ d.title }}">Enlarge</button>
+  </div>
+  <div class="fig-canvas"{% if ptype %} data-player="{{ ptype }}"{% endif %}{% if has_ent %} data-entities="1"{% endif %}>{{ svgs[d.id]|svgsafe }}</div>
+  {% if ptype %}
   <div class="player no-print" aria-label="Step through {{ d.id }}">
     <button class="btn p-start" type="button">Start</button>
-    <button class="btn p-prev" type="button" aria-label="Previous message">&larr;</button>
-    <input type="range" min="1" value="1" aria-label="Message number in {{ d.id }}">
-    <button class="btn p-next" type="button" aria-label="Next message">&rarr;</button>
-    <span class="step"></span>
+    <button class="btn p-prev" type="button" aria-label="Previous step">&larr;</button>
+    <input type="range" min="1" max="1000" value="1000" aria-label="Step in {{ d.id }}">
+    <button class="btn p-next" type="button" aria-label="Next step">&rarr;</button>
+    <button class="btn primary p-play" type="button">Play</button>
+    <span class="step">{{ 'Step through the messages in time order' if ptype == 'seq' else 'Walk the workflow step by step' }}</span>
   </div>
   {% endif %}
+  <div class="elem-panel no-print" aria-live="polite" hidden></div>
+  <p class="fig-hint no-print">{% if has_ent %}Hover an element to trace its connections; click it to pin details and linked requirements.{% elif ptype == 'seq' %}Use the slider or Play to follow each message in order; exception paths are shaded red.{% elif ptype == 'flow' %}Use Play to walk the workflow from trigger to outcome.{% else %}Use the highlight buttons to isolate one kind of element.{% endif %}</p>
   <dl class="model-card">
     <div><dt>Key question answered</dt><dd>{{ d.question }}</dd></div>
     <div><dt>Who we communicate to</dt><dd>{{ d.audience }}</dd></div>

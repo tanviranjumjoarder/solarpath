@@ -11,13 +11,13 @@ Coordinator -> UI : upload(projectId, slot, file)
 UI -> IN : register(projectId, slot, bytes, requestKey)
 IN -> AC : authorize(user, projectId, "upload")
 AC --> IN : allow | deny
-alt #FEE2E2 deny (not a member or wrong role)
+alt #FECACA deny (not a member or wrong role)
   IN -> DS : appendAudit(denied, no content)
   IN --> UI : 403 "not permitted" (no project data)
   UI --> Coordinator : access denied
 else allow
   IN -> IN : validate(PDF signature, unencrypted,\n<= 10 MiB, <= 20 pages, no active content)
-  alt #FEE2E2 invalid file
+  alt #FECACA invalid file
     IN -> DS : appendAudit(rejected, reason)
     IN --> UI : rejected(reason), no version, no job
   else valid file

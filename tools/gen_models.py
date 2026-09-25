@@ -28,6 +28,7 @@ def main() -> None:
 !include theme.puml
 !pragma layout smetana
 title OBJ-01  Object snapshot: project P12 after extraction, before review (values from the synthetic pack)
+left to right direction
 object "p12 : Project" as P {{
   projectId = "{g['project_id']}"
   state = Blocked

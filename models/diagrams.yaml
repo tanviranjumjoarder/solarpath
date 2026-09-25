@@ -55,12 +55,24 @@ diagrams:
     type: Class
     perspective: Structural
     lecture: "SWE-4 p.30"
-    title: "Domain model"
-    question: "What information does the system hold, and how is it related?"
+    title: "Domain model (1 of 2): evidence, candidates and review decisions"
+    question: "What evidence and candidate information does the system hold, and how do versions, extraction runs and decisions relate?"
     audience: "Developers, architects"
     why: "Separates candidate observations from human decisions and keeps versions append-only."
     sdlc: Design
-    requirements: [FR-01, FR-04, FR-06, FR-07, FR-09, FR-13, FR-14, FR-16, FR-17, FR-18, FR-21, FR-22]
+    requirements: [FR-04, FR-06, FR-07, FR-08, FR-09, FR-10, FR-14, FR-20]
+    status: Design
+  - id: CLS-02
+    file: CLS-02_domain_coordination.puml
+    type: Class
+    perspective: Structural
+    lecture: "SWE-4 p.30"
+    title: "Domain model (2 of 2): case record, rules, coordination and readiness"
+    question: "How do projects, rules, flags, tasks, readiness decisions and reports relate?"
+    audience: "Developers, architects, reviewer"
+    why: "Shows that flags cite observations and rules, and that only a ReadinessDecision produces an immutable report."
+    sdlc: Design
+    requirements: [FR-01, FR-11, FR-12, FR-13, FR-16, FR-17, FR-18, FR-21, FR-22, FR-23]
     status: Design
   - id: OBJ-01
     file: OBJ-01_p12_snapshot.puml

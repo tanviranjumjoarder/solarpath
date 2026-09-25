@@ -66,7 +66,7 @@ functional:
     source: "W01 process context; R-01; G-01"
     goal: G-01
     uc: UC-01
-    models: [CTX-01, CLS-01, SM-01]
+    models: [CTX-01, CLS-02, SM-01]
     scenario: [SC-06]
     increment: A
     build_component: "Case Record + State Store"
@@ -220,7 +220,7 @@ functional:
     source: "W02 key guidelines 1 and 4; W03 s.2.1, 3.1-3.4; W08"
     goal: G-01
     uc: UC-05
-    models: [SQ-02, ACT-02, CLS-01]
+    models: [SQ-02, ACT-02, CLS-02]
     scenario: [SC-02]
     increment: C
     build_component: "Rule Engine"
@@ -234,7 +234,7 @@ functional:
     source: "R-11; G-02"
     goal: G-02
     uc: UC-04
-    models: [OBJ-01, COM-01, SQ-02]
+    models: [OBJ-01, COM-01, SQ-02, CLS-02]
     scenario: [SC-03]
     increment: C
     build_component: "Rule Engine"
@@ -276,7 +276,7 @@ functional:
     source: "C3 Case and Workflow Intelligence (Task + Queue, Deadline + SLA Monitor); G-03"
     goal: G-03
     uc: UC-05
-    models: [ACT-02, CLS-01, CMP-01]
+    models: [ACT-02, CLS-02, CMP-01]
     scenario: [SC-02]
     increment: C
     build_component: "Task + Queue Service; Deadline + SLA Monitor"
@@ -290,7 +290,7 @@ functional:
     source: "R-12; G-04, G-05"
     goal: G-04
     uc: UC-06
-    models: [SQ-03, SM-01, TIM-01]
+    models: [SQ-03, SM-01, TIM-01, CLS-02]
     scenario: [SC-01, SC-04, SC-05]
     increment: C
     build_component: "Readiness Guard"
@@ -304,7 +304,7 @@ functional:
     source: "R-13; C3 GenAI Report Service (deterministic here); G-02"
     goal: G-02
     uc: UC-08
-    models: [SQ-03, CLS-01]
+    models: [SQ-03, CLS-02]
     scenario: [SC-01]
     increment: D
     build_component: "Report Service"
@@ -346,7 +346,7 @@ functional:
     source: "C3 Outcome + Audit Record; G-04"
     goal: G-04
     uc: UC-11
-    models: [CLS-01, SQ-04]
+    models: [CLS-02, SQ-04]
     scenario: [SC-04, SC-05]
     increment: A
     build_component: "Outcome + Audit Record"
@@ -360,7 +360,7 @@ functional:
     source: "W01 seven-step process; R-13"
     goal: G-04
     uc: UC-09
-    models: [CTX-01, SM-01]
+    models: [CTX-01, SM-01, CLS-02]
     scenario: [SC-01]
     increment: C
     build_component: "Case Record + State Store"

@@ -1,0 +1,99 @@
+@startuml CLS-02
+!include theme.puml
+!pragma layout smetana
+hide empty members
+left to right direction
+title CLS-02  Domain model (2 of 2): case record, rules, coordination and readiness
+package "Case record" {
+  class Project {
+    +projectId : ID
+    +installerRef : String
+    +state : ProjectState
+    +checkpoint : String
+    --
+    +currentVersions() : DocumentVersion[*]
+    +readiness() : ProjectState
+  }
+  class ProjectContext {
+    +jurisdiction : String
+    +utility : String
+    +program : String
+    +storage : Boolean
+    --
+    +matches(pack : RulePack) : Applicability
+  }
+  class Membership {
+    +role : Role
+  }
+  class User <<human>> {
+    +userId : ID
+    +displayName : String
+  }
+}
+package "Rules and coordination" {
+  class RulePack {
+    +version : String
+    +status : PackStatus
+    --
+    +applicable(ctx) : Applicability
+  }
+  class Rule {
+    +ruleId : String
+    +kind : RuleKind
+    +severity : Severity
+    --
+    +evaluate(obs) : RuleResult
+  }
+  class Flag {
+    +severity : Severity
+    +state : FlagState
+    --
+    +reevaluate() : FlagState
+  }
+  class Task {
+    +nextAction : String
+    +dueDate : Date
+    +state : TaskState
+    --
+    +isOverdue(clock) : Boolean
+  }
+  class ReadinessDecision <<guard>> {
+    +expectedVersions : String[*]
+    +rulePackVersion : String
+    +outcome : Outcome
+    --
+    +commit() : Outcome
+  }
+  class ReportSnapshot {
+    +sha256 : String
+    +currency : Currency
+  }
+  class ExternalMilestone {
+    +kind : MilestoneKind
+    +status : String
+    +sourceVersion : ID
+  }
+  class AuditEvent <<store>> {
+    +actor : ID
+    +action : String
+    +outcome : String
+  }
+}
+class Observation <<see CLS-01>>
+Project "1" *-- "1" ProjectContext
+Project "1" *-- "1..*" Membership
+Membership "*" --> "1" User
+RulePack "1" *-- "1..*" Rule
+Flag "*" --> "1" Rule : raisedBy >
+Flag "*" --> "1..*" Observation : cites >
+Flag "1" -- "*" Task
+Project "1" -- "*" Flag
+Project "1" -- "*" ReadinessDecision
+ReadinessDecision "1" -- "0..1" ReportSnapshot : produces >
+Project "1" -- "*" ExternalMilestone
+Project ..> RulePack : evaluated with >
+note bottom of ReportSnapshot
+  Bytes never change. Currency (Current or
+  Superseded) is derived from later events.
+end note
+@enduml
