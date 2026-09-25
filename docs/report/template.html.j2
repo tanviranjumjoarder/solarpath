@@ -114,6 +114,11 @@ table .mono.small,table .small .mono{font-size:.88em}
 .dmeta dt{font:700 .72rem var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
 .dmeta dd{margin:0;font-size:.92rem}
 .qa td:nth-child(2){font-weight:600}
+.card{overflow-wrap:anywhere}
+.nw{white-space:nowrap}
+.refs{margin:0;padding-left:0;list-style:none;display:grid;gap:6px;font-size:.9rem;line-height:1.4}
+.refs li{padding:6px 10px;border-left:3px solid var(--line);background:var(--surface)}
+.refs .url{font-family:var(--mono);font-size:.8em;color:var(--muted);overflow-wrap:anywhere}
 
 /* kpis */
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
@@ -355,6 +360,11 @@ svg.uml g.entity:focus-visible rect{stroke:#2563EB!important;stroke-width:3px!im
   .appx-card{padding:8px;break-inside:avoid}
   #s21{break-before:page}
   .heatfig{max-width:95mm}
+  h2,h3,h4{break-after:avoid}
+  .refs{font-size:8.4pt;gap:3px}
+  .refs li{padding:3px 8px;break-inside:avoid}
+  .chip{display:inline-block;line-height:1.35;margin:1px 0}
+  table .chip{font-size:6.8pt;padding:1px 5px}
   .readguide li{font-size:8.8pt}
   .innov .card p{font-size:8.6pt}
   .innov{grid-template-columns:repeat(4,1fr);gap:6px}
@@ -582,7 +592,7 @@ svg.uml g.entity:focus-visible rect{stroke:#2563EB!important;stroke-width:3px!im
   <p class="prose">This walks one synthetic acceptance project through the whole design, so each requirement and model can be seen doing its job. The values come from the generated evidence pack, and executed checks confirm them. The software behavior is designed and traced; its tests run when the software is built.</p>
   <div class="tw"><table class="e2e">
     <thead><tr><th scope="col">Step</th><th scope="col">What happens to P12</th><th scope="col">Requirements</th><th scope="col">Models</th><th scope="col">Validation evidence</th></tr></thead>
-    <tbody>{% for e in e2e %}<tr><td><span class="stepb {{ e[1] }}">{{ e[0] }}</span><span class="phase">{{ e[2] }}</span></td><td>{{ e[3] }}</td><td class="mono small">{{ e[4] }}</td><td>{% for m in e[5].split(', ') %}<a class="chip" href="#fig-{{ m }}">{{ m }}</a> {% endfor %}</td><td class="small">{{ e[6] }}</td></tr>{% endfor %}</tbody>
+    <tbody>{% for e in e2e %}<tr><td><span class="stepb {{ e[1] }}">{{ e[0] }}</span><span class="phase">{{ e[2] }}</span></td><td>{{ e[3] }}</td><td class="mono small">{{ e[4] }}</td><td class="mono small">{% for m in e[5].split(', ') %}<a href="#fig-{{ m }}">{{ m }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</td><td class="small">{{ e[6] }}</td></tr>{% endfor %}</tbody>
   </table></div>
   <p class="tbl-caption">Step colors match the model legend: orange people, violet GenAI, teal rules, green guard, blue external hand-off. Executed = run on the synthetic pack (Appendix E.2). Planned = functional tests for the final project. Result: one package that would have gone to FPL with a 20 or 22 module conflict is corrected before submission.</p>
 
@@ -817,12 +827,12 @@ svg.uml g.entity:focus-visible rect{stroke:#2563EB!important;stroke-width:3px!im
   <p class="prose">No single model fits. The course deliverables are phase-gated and need reviewable documents, while rules, stakeholder input and AI extraction quality will change. The project therefore uses a <strong>hybrid</strong> (SWE-2 p.23): plan-driven baselines for requirements and models, incremental delivery for the software, Lean flow control, and selected XP practices.</p>
   <div class="tw"><table>
     <thead><tr><th scope="col">Model</th><th scope="col">Lecture</th><th scope="col">Fit to SolarPath</th><th scope="col">Decision and how it is applied</th></tr></thead>
-    <tbody>{% for p in process %}<tr><td><strong>{{ p[0] }}</strong></td><td class="mono small">{{ p[1] }}</td><td>{{ p[2] }}</td><td>{{ p[3] }}</td></tr>{% endfor %}</tbody>
+    <tbody>{% for p in process %}<tr><td><strong>{{ p[0] }}</strong></td><td class="mono small nw">{{ p[1] }}</td><td>{{ p[2] }}</td><td>{{ p[3] }}</td></tr>{% endfor %}</tbody>
   </table></div>
   <h3>D.3 Increments and Definition of Done</h3>
   <div class="tw"><table>
     <thead><tr><th class="id" scope="col">Increment</th><th scope="col">Scope</th><th scope="col">Done when (tests pass in CI)</th><th scope="col">Requirements</th></tr></thead>
-    <tbody>{% for i in req.increments %}<tr><td class="id">{{ i.id }}: {{ i.name }}</td><td>{{ i.scope }}</td><td class="small">{{ i.done }}</td><td><div class="chips">{% for r in fr if r.increment == i.id %}<a class="chip" href="#{{ r.id }}">{{ r.id }}</a>{% endfor %}</div></td></tr>{% endfor %}</tbody>
+    <tbody>{% for i in req.increments %}<tr><td class="id">{{ i.id }}: {{ i.name }}</td><td>{{ i.scope }}</td><td class="small">{{ i.done }}</td><td class="mono small">{% for r in fr if r.increment == i.id %}<a href="#{{ r.id }}">{{ r.id }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</td></tr>{% endfor %}</tbody>
   </table></div>
   <div class="grid2">
     <div class="card prose small"><h4>Definition of Ready</h4><p>A backlog item has an ID, actor and trigger, input contract, expected output, exceptions, authority boundary, source or rationale, and a named acceptance test with its fixture.</p></div>
@@ -842,7 +852,7 @@ svg.uml g.entity:focus-visible rect{stroke:#2563EB!important;stroke-width:3px!im
   <h3>D.6 AI-enabled process and overuse controls (SWE-2 pp.47-53)</h3>
   <div class="tw"><table>
     <thead><tr><th scope="col">Stage</th><th scope="col">Lecture</th><th scope="col">Overuse failure to avoid</th><th scope="col">Control used here</th></tr></thead>
-    <tbody>{% for r in ai_process %}<tr><td><strong>{{ r[0] }}</strong></td><td class="mono small">{{ r[1] }}</td><td>{{ r[2] }}</td><td>{{ r[3] }}</td></tr>{% endfor %}</tbody>
+    <tbody>{% for r in ai_process %}<tr><td><strong>{{ r[0] }}</strong></td><td class="mono small nw">{{ r[1] }}</td><td>{{ r[2] }}</td><td>{{ r[3] }}</td></tr>{% endfor %}</tbody>
   </table></div>
   <h3>D.7 Change control</h3>
   <p class="prose small">Once this baseline is approved, every change is a change request that records an ID, requester, reason, affected requirements, models, data and tests, and re-validation, and keeps the approved baseline for comparison. Triggers include a source update or conflict, a model or prompt change, a false-ready result, or a changed checkpoint. Rule-pack changes follow FR-23 (proposer and approver must differ).</p>
@@ -914,8 +924,8 @@ svg.uml g.entity:focus-visible rect{stroke:#2563EB!important;stroke-width:3px!im
   <p class="prose">Trace chain: evidence &rarr; goal &rarr; requirement &rarr; use case &rarr; model &rarr; scenario &rarr; test &rarr; increment. <span class="no-print">Select a row to highlight it; links jump to the figure or requirement.</span></p>
   <div class="tw"><table id="trace">
     <thead><tr><th class="id" scope="col">Requirement</th><th scope="col">Priority</th><th scope="col">Source or rationale</th><th scope="col">Goal</th><th scope="col">Use case</th><th scope="col">Models</th><th scope="col">Scenario</th><th scope="col">Test</th><th scope="col">Inc.</th></tr></thead>
-    <tbody>{% for r in fr %}<tr tabindex="0"><td class="id"><a href="#{{ r.id }}">{{ r.id }}</a></td><td>{{ r.priority }}</td><td class="small">{{ r.source }}</td><td class="mono small">{{ r.goal }}</td><td class="mono small">{{ r.uc }}</td><td class="mono small">{% for m in r.models %}<a href="#fig-{{ m }}">{{ m }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</td><td class="mono small">{{ r.scenario|join(', ') }}</td><td class="mono small">TC-{{ r.id[3:] }}</td><td class="mono small">{{ r.increment }}</td></tr>{% endfor %}
-    {% for r in nfr %}<tr tabindex="0"><td class="id"><a href="#{{ r.id }}">{{ r.id }}</a></td><td>{{ r.priority }}</td><td class="small">{{ r.category }}</td><td class="mono small">{{ r.goal }}</td><td class="mono small">-</td><td class="mono small">-</td><td class="mono small">-</td><td class="mono small">{{ r.test }}</td><td class="mono small">{{ r.increment }}</td></tr>{% endfor %}</tbody>
+    <tbody>{% for r in fr %}<tr tabindex="0"><td class="id"><a href="#{{ r.id }}">{{ r.id }}</a></td><td>{{ r.priority }}</td><td class="small">{{ r.source }}</td><td class="mono small">{{ r.goal }}</td><td class="mono small">{{ r.uc }}</td><td class="mono small">{% for m in r.models %}<a href="#fig-{{ m }}">{{ m }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</td><td class="mono small">{{ r.scenario|join(', ') }}</td><td class="mono small nw">TC-{{ r.id[3:] }}</td><td class="mono small">{{ r.increment }}</td></tr>{% endfor %}
+    {% for r in nfr %}<tr tabindex="0"><td class="id"><a href="#{{ r.id }}">{{ r.id }}</a></td><td>{{ r.priority }}</td><td class="small">{{ r.category }}</td><td class="mono small">{{ r.goal }}</td><td class="mono small">-</td><td class="mono small">-</td><td class="mono small">-</td><td class="mono small nw">{{ r.test }}</td><td class="mono small">{{ r.increment }}</td></tr>{% endfor %}</tbody>
   </table></div>
   <p class="tbl-caption">Every requirement is owned by the author (developer role), with status <span class="ev ev-pln">Not run</span> until the final project. Must: required for the bounded capability or a critical authority or integrity control. Should: improves usability or quality and may be deferred only through a change record.</p>
   <h3>Mid-Term handoff</h3>
@@ -965,7 +975,7 @@ svg.uml g.entity:focus-visible rect{stroke:#2563EB!important;stroke-width:3px!im
   <p class="prose small">Lecture page numbers are PDF pages counted from each deck's first page; each concept is also cited where it is used.</p>
   <div class="tw"><table>
     <thead><tr><th scope="col">Deck</th><th scope="col">Concepts applied (pages)</th><th scope="col">Where in this report</th></tr></thead>
-    <tbody>{% for deck, rows in lecture_index|groupby(0) %}<tr><td class="mono small"><strong>{{ deck }}</strong></td><td class="small">{% for l in rows %}{{ l[2] }} ({{ l[1] }}){% if not loop.last %}; {% endif %}{% endfor %}</td><td class="small">{% for w in rows|map(attribute=3)|unique %}{{ w }}{% if not loop.last %}; {% endif %}{% endfor %}</td></tr>{% endfor %}</tbody>
+    <tbody>{% for deck, rows in lecture_index|groupby(0) %}<tr><td class="mono small nw"><strong>{{ deck }}</strong></td><td class="small">{% for l in rows %}{{ l[2] }} ({{ l[1] }}){% if not loop.last %}; {% endif %}{% endfor %}</td><td class="small">{% for w in rows|map(attribute=3)|unique %}{{ w }}{% if not loop.last %}; {% endif %}{% endfor %}</td></tr>{% endfor %}</tbody>
   </table></div>
 
     <h3>L. How the course scenario (Injury Law Office) maps onto SolarPath</h3>
@@ -983,9 +993,10 @@ svg.uml g.entity:focus-visible rect{stroke:#2563EB!important;stroke-width:3px!im
     </tbody>
   </table></div>
   <h3>M. References</h3>
-  <div class="card prose small"><ol>
-    {% for s in src %}<li><strong>[{{ s.id }}]</strong> {{ s.issuer }}. <em>{{ s.title }}</em>.{% if s.url %} <span class="mono" style="word-break:break-all">{{ s.url }}</span>.{% endif %}{% if s.accessed %} Accessed {{ s.accessed }}.{% endif %}</li>{% endfor %}
-  </ol><p class="muted">Lecture page numbers are PDF page numbers counted from each deck's first page.</p></div>
+  <ol class="refs">
+    {% for s in src %}<li><strong>[{{ s.id }}]</strong> {{ s.issuer }}. <em>{{ s.title }}</em>.{% if s.url %} <span class="url">{{ s.url }}</span>.{% endif %}{% if s.accessed %} Accessed {{ s.accessed }}.{% endif %}</li>{% endfor %}
+  </ol>
+  <p class="small muted">Lecture page numbers are PDF page numbers counted from each deck's first page.</p>
 
   <h3>N. Assignment and template coverage index</h3>
   <div class="tw"><table>
