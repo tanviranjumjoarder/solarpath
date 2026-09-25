@@ -77,6 +77,9 @@ p.prose{display:block}
 .meta div{display:grid;gap:2px}
 .meta dt{font:600 .7rem var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
 .meta dd{margin:0}
+.meta .tpl-line{grid-column:1/-1;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.meta .tpl-line dt{font:700 .95rem var(--body);letter-spacing:0;text-transform:none;color:var(--ink);min-width:7.5em}
+.meta .tpl-line dd{font-size:1.02rem}
 .legend-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.85rem;position:relative;z-index:1}
 
 /* evidence badges */
@@ -238,9 +241,9 @@ html{scroll-behavior:smooth}
   details>*{display:block}
   a{color:inherit;text-decoration:none}
   .print-only{display:block!important}
+  #s21{break-before:page}
   .heatfig{max-width:95mm}
   .heatfig .heat{max-width:90mm}
-  #glance{break-before:page}
   .print-toc{border-top:1px solid var(--line);padding-top:10px}
   .print-toc ol{list-style:none;columns:2;column-gap:24px;padding-left:0;margin:6px 0 10px;font-size:10pt;line-height:1.6}
   .cover{min-height:240mm;align-content:start}
@@ -281,34 +284,34 @@ html{scroll-behavior:smooth}
   <div class="brand">SolarPath</div>
   <div class="sub">Solution Design Report {{ a.baseline }}</div>
   <ol>
-    <li><a href="#glance"><span>&middot;</span><span>At a glance</span></a></li>
-    <li><a href="#s1"><span>1</span><span>Executive summary</span></a></li>
-    <li><a href="#s2"><span>2</span><span>Problem scenario</span></a></li>
-    <li><a href="#s21"><span>2.1</span><span>Proof of demand</span></a></li>
-    <li><a href="#s3"><span>3</span><span>Scenario reference diagram</span></a></li>
-    <li><a href="#s4"><span>4</span><span>Functional requirements</span></a></li>
-    <li><a href="#s5"><span>5</span><span>Non-functional requirements</span></a></li>
-    <li><a href="#s6"><span>6</span><span>AI operating context</span></a></li>
-    <li><a href="#s7"><span>7</span><span>Sources, rules and data</span></a></li>
-    <li><a href="#s8"><span>8</span><span>System models (UML)</span></a></li>
-    <li><a href="#s9"><span>9</span><span>Process and lifecycle</span></a></li>
-    <li><a href="#s10"><span>10</span><span>Scenarios and validation</span></a></li>
-    <li><a href="#s11"><span>11</span><span>Constraints and risks</span></a></li>
-    <li><a href="#s12"><span>12</span><span>Traceability and handoff</span></a></li>
-    <li><a href="#s13"><span>13</span><span>AI assistance record</span></a></li>
-    <li><a href="#appx"><span>A-G</span><span>Appendices</span></a></li>
+    <li><a href="#s1"><span>1</span><span>Executive Summary</span></a></li>
+    <li><a href="#s2"><span>2</span><span>Problem Scenario</span></a></li>
+    <li><a href="#s21"><span>2.1</span><span>Proof of Demand</span></a></li>
+    <li><a href="#s3"><span>3</span><span>Scenario Reference Diagram</span></a></li>
+    <li><a href="#s4"><span>4</span><span>Functional Requirements</span></a></li>
+    <li><a href="#s5"><span>5</span><span>Non-Functional Requirements</span></a></li>
+    <li><a href="#supp"><span>&middot;</span><span>Supporting appendices</span></a></li>
+    <li><a href="#s6"><span>A</span><span>AI operating context</span></a></li>
+    <li><a href="#s7"><span>B</span><span>Sources, rules and data</span></a></li>
+    <li><a href="#s8"><span>C</span><span>System models (UML)</span></a></li>
+    <li><a href="#s9"><span>D</span><span>Process and lifecycle</span></a></li>
+    <li><a href="#s10"><span>E</span><span>Scenarios and validation</span></a></li>
+    <li><a href="#s11"><span>F</span><span>Constraints and risks</span></a></li>
+    <li><a href="#s12"><span>G</span><span>Traceability and handoff</span></a></li>
+    <li><a href="#s13"><span>H</span><span>AI assistance record</span></a></li>
+    <li><a href="#appx"><span>I-P</span><span>Reference material</span></a></li>
   </ol>
 </nav>
 
 <main id="top">
 <!-- ============================================================ COVER -->
 <header class="cover" aria-label="Title">
-  <div class="kicker">Solution Design Report &middot; Requirements baseline {{ a.baseline }}</div>
+  <div class="kicker">Solution Design Report &middot; Assignment 1 &middot; Requirements baseline {{ a.baseline }}</div>
   <h1>SolarPath: Evidence Readiness Review Before Final FPL Net-Metering Submission</h1>
   <p class="subtitle">A requirements and system-modeling baseline for an AI-assisted tool that helps a residential solar installer's application coordinator find missing and conflicting evidence before submission, while every decision stays with an accountable person.</p>
   <dl class="meta">
-    <div><dt>Project title</dt><dd>SolarPath: Evidence Readiness Review Before Final FPL Net-Metering Submission</dd></div>
-    <div><dt>Author</dt><dd>{{ a.name }} ({{ a.email }}) &middot; {{ a.z }}</dd></div>
+    <div class="tpl-line"><dt>Project title:</dt><dd>SolarPath: Evidence Readiness Review Before Final FPL Net-Metering Submission</dd></div>
+    <div class="tpl-line"><dt>Author:</dt><dd>{{ a.name }} ({{ a.email }})<br><span class="muted small">Z-number {{ a.z }}</span></dd></div>
     <div><dt>Course</dt><dd>{{ a.course }}<br><span class="muted small">{{ a.materials }}</span></dd></div>
     <div><dt>Deliverable</dt><dd>{{ a.assignment }}<br><span class="muted small">Instructor: {{ a.instructor }} &middot; {{ a.date }}</span></dd></div>
   </dl>
@@ -316,20 +319,30 @@ html{scroll-behavior:smooth}
     <span class="ev ev-ver">Verified source</span><span class="ev ev-syn">Synthetic</span><span class="ev ev-asm">Assumption</span><span class="ev ev-pln">Planned</span><span class="ev ev-exe">Executed</span>
   </div>
   <div class="print-only print-toc"><h4>Contents</h4><ol>
-    <li><a href="#glance">At a glance</a></li><li><a href="#s1">1 Executive Summary</a></li><li><a href="#s2">2 Problem Scenario</a></li>
-    <li><a href="#s21">2.1 Proof of Demand</a></li><li><a href="#s3">3 Scenario Reference Diagram</a></li><li><a href="#s4">4 Functional Requirements and Validation Questions</a></li>
-    <li><a href="#s5">5 Non-Functional Requirements</a></li><li><a href="#s6">6 AI-Assisted Operating Context, Capabilities and Controls</a></li>
-    <li><a href="#s7">7 Sources, Rules and the Synthetic Evidence Pack</a></li><li><a href="#s8">8 System Models (19 figures, 12 UML types)</a></li>
-    <li><a href="#s9">9 Software Engineering Process and Lifecycle</a></li><li><a href="#s10">10 Scenarios, Acceptance and Validation</a></li>
-    <li><a href="#s11">11 Constraints, Assumptions, Open Questions and Risks</a></li><li><a href="#s12">12 Traceability and Mid-Term Handoff</a></li>
-    <li><a href="#s13">13 AI Assistance Record</a></li><li><a href="#appx">Appendices A to G: metadata, user requirements, lecture index, references, coverage, outreach kit, buildability</a></li>
+    <li><a href="#s1">1 Executive Summary</a></li><li><a href="#s2">2 Problem Scenario</a></li><li><a href="#s21">2.1 Proof of Demand</a></li>
+    <li><a href="#s3">3 Scenario Reference Diagram</a></li><li><a href="#s4">4 Functional Requirements and Validation Questions</a></li>
+    <li><a href="#s5">5 Non-Functional Requirements</a></li><li><a href="#supp">Supporting Appendices</a></li>
+    <li><a href="#s6">A AI-Assisted Operating Context</a></li><li><a href="#s7">B Sources, Rules and Synthetic Evidence Pack</a></li>
+    <li><a href="#s8">C System Models (19 figures, 12 UML types)</a></li><li><a href="#s9">D Process and Lifecycle</a></li>
+    <li><a href="#s10">E Scenarios, Acceptance and Validation</a></li><li><a href="#s11">F Constraints, Assumptions, Open Questions, Risks</a></li>
+    <li><a href="#s12">G Traceability and Mid-Term Handoff</a></li><li><a href="#s13">H AI Assistance Record</a></li>
+    <li><a href="#appx">I&ndash;P Metadata and buildability, user requirements, lecture index, course-scenario mapping, references, coverage, outreach kit, glossary</a></li>
   </ol><p class="small muted">An interactive HTML version of this report (search, filters, zoomable diagrams, sequence step-through) accompanies this PDF.</p></div>
 </header>
 
-<!-- ============================================================ GLANCE -->
-<section id="glance" class="glance" aria-labelledby="glance-h">
-  <div class="sec-head"><div class="eyebrow">At a glance</div><h2 id="glance-h">One page for a busy reader</h2></div>
+<!-- ============================================================ 1 -->
+<section id="s1" class="page-break" aria-labelledby="h1s">
+  <div class="sec-head"><div class="eyebrow">Section 1</div><h2 id="h1s">Executive Summary</h2></div>
   <p class="oneliner">Before a Florida installer makes the final net-metering submission to FPL for a customer, a coordinator checks five or more documents against each other by hand. Anything missed comes back from FPL as a deficiency notice and adds another correction cycle before the customer may operate the system. SolarPath extracts the values, cites the page each one came from, flags what is missing or inconsistent, and assigns the follow-up. People still make every decision.</p>
+  <div class="prose">
+    <p><strong>Problem.</strong> Under Florida's net-metering rule, a customer's solar system may operate in parallel with the grid only after local code officials inspect it and the utility approves the interconnection <span class="ev ev-ver">W08 (5)(a), W03 &sect;3.4</span>. FPL's online process has seven steps: start, pre-approval, installation with an uploaded final permit, fee (above 10 kW AC), submission, approval or return for deficiencies, and permission to operate <span class="ev ev-ver">W01</span>. The utility must tell the customer within 10 business days whether the application is complete or how it is deficient <span class="ev ev-ver">W08 (7)(b)</span>. The utility's 30-day clock to execute the interconnection agreement starts only when the application is <em>complete</em> <span class="ev ev-ver">W08 (7)(c), W03 &sect;3.6</span>, so each deficiency postpones that clock, and the rule allows up to 10 business days just to issue each completeness notice. Operating before the new bi-directional meter is installed is prohibited <span class="ev ev-ver">W02 guideline 5</span>, so every correction cycle delays the customer's savings and the installer's project close-out.</p>
+    <p><strong>Stakeholder need.</strong> The application coordinator at a small residential installer assembles the final evidence package after the city's final inspection. Today that means comparing account numbers, addresses, permit fields and equipment values across several documents by hand, tracking versions in email, and chasing whoever owns each gap <span class="ev ev-asm">Assumption AS-01</span>. The coordinator needs to see what is missing or inconsistent, where each value came from, and who must act next, before FPL sees the package.</p>
+    <p><strong>Proposed direction.</strong> SolarPath is a review workspace for one checkpoint (CP-FINAL: after installation and the AHJ final inspection, before the final submission at FPL step 5; the FPL application itself starts earlier, at pre-approval). It registers the PDFs, extracts candidate values with page references (a GenAI extractor or a deterministic reader), applies a versioned pack of {{ rules|length }} rules ({{ n_src_rules }} restate or interpret requirements in the Florida rule, FPL's guidelines and agreement, or the city checklist; {{ n_design_rules }} are stated design rules), and tracks follow-up. Rules that depend on an unconfirmed interpretation (R-06, R-14) raise a <em>NeedsConfirmation</em> flag the reviewer must acknowledge; they never block on their own. A reviewer accepts or corrects every value and is the only role that can accept internal readiness. SolarPath never submits, signs, certifies or approves anything.</p>
+    <p><strong>Expected improvement.</strong> Fewer gaps reaching FPL, less repeated comparison, visible ownership of follow-up, and a report that shows exactly what was and was not checked. These are hypotheses to measure, not results: this report claims no time or cost saving.</p>
+    <p><strong>How I arrived at this problem.</strong> My background is in electricity distribution in Bangladesh, so utility interconnection was a natural area. I needed a scenario that a US instructor can check from public documents, so I compared candidate ideas (billing review, complaint routing, solar applications) and chose solar interconnection in Boca Raton, which is served by FPL and close to FAU. I then verified the workflow against eight public sources retrieved on 25 September 2026 (Appendix M).</p>
+    <p><strong>Scope, constraints and the decision this baseline supports.</strong> One context (City of Boca Raton, FPL, Tier 1 rooftop PV without storage), one checkpoint, public references and labeled synthetic data only, internal review only. The requirements baseline (25 FRs, 18 NFRs, 9 AI-assisted requirements) and the 19 models are the build contract for the final project: the decision it supports is <strong>approving RP-1.0 and requirements baseline {{ a.baseline }} as the specification for Increments A to D</strong> (Appendix G).</p>
+  </div>
+  <h3 id="glance">Summary dashboard</h3>
   <div class="kpis">
     {% for k in kpis %}<div class="kpi"><div class="n">{{ k.n }}</div><div class="l">{{ k.label }}</div><div class="s">{{ k.sub }}</div></div>{% endfor %}
   </div>
@@ -341,22 +354,9 @@ html{scroll-behavior:smooth}
       <ul><li>Each value is a candidate linked to its page; the reviewer accepts or corrects it.</li><li>{{ rules|length }} versioned rules ({{ n_src_rules }} based on public requirements, {{ n_design_rules }} stated design rules) flag missing, conflicting and out-of-scope items; rules that rest on an unconfirmed interpretation can only ask for confirmation.</li><li>Every blocking flag has an owner and due date, or appears in an escalation queue.</li><li>Only a reviewer can accept readiness, and only with current versions and zero blockers.</li></ul></div>
   </div>
   <div class="grid3">
-    <div class="card"><h4><span class="ev ev-exe">Executed</span></h4><p class="small" style="margin-top:6px">{{ ev_total_passed }} of {{ ev_total }} artifact checks pass: data pack, byte-identical regeneration, model consistency, requirements traceability, rule quotes against sources (Section 10.3).</p></div>
+    <div class="card"><h4><span class="ev ev-exe">Executed</span></h4><p class="small" style="margin-top:6px">{{ ev_total_passed }} of {{ ev_total }} artifact checks pass: data pack, byte-identical regeneration, model consistency, requirements traceability, rule quotes against sources (Appendix E.3).</p></div>
     <div class="card"><h4><span class="ev ev-pln">Planned</span></h4><p class="small" style="margin-top:6px">{{ fr|length }} functional tests (TC) and {{ nfr|length }} quality tests (QT) run against the software built in the final project, Increments A to D. None has been run yet.</p></div>
-    <div class="card"><h4><span class="ev ev-no">Not yet obtained</span></h4><p class="small" style="margin-top:6px">A stakeholder interview. The outreach message and questions are ready (Appendix F); until then, workflow details are labeled assumptions.</p></div>
-  </div>
-</section>
-
-<!-- ============================================================ 1 -->
-<section id="s1" class="page-break" aria-labelledby="h1s">
-  <div class="sec-head"><div class="eyebrow">Section 1</div><h2 id="h1s">Executive Summary</h2></div>
-  <div class="prose">
-    <p><strong>Problem.</strong> Under Florida's net-metering rule, a customer's solar system may operate in parallel with the grid only after local code officials inspect it and the utility approves the interconnection <span class="ev ev-ver">W08 (5)(a), W03 &sect;3.4</span>. FPL's online process has seven steps: start, pre-approval, installation with an uploaded final permit, fee (above 10 kW AC), submission, approval or return for deficiencies, and permission to operate <span class="ev ev-ver">W01</span>. The utility must tell the customer within 10 business days whether the application is complete or how it is deficient <span class="ev ev-ver">W08 (7)(b)</span>. The utility's 30-day clock to execute the interconnection agreement starts only when the application is <em>complete</em> <span class="ev ev-ver">W08 (7)(c), W03 &sect;3.6</span>, so each deficiency postpones that clock, and the rule allows up to 10 business days just to issue each completeness notice. Operating before the new bi-directional meter is installed is prohibited <span class="ev ev-ver">W02 guideline 5</span>, so every correction cycle delays the customer's savings and the installer's project close-out.</p>
-    <p><strong>Stakeholder need.</strong> The application coordinator at a small residential installer assembles the final evidence package after the city's final inspection. Today that means comparing account numbers, addresses, permit fields and equipment values across several documents by hand, tracking versions in email, and chasing whoever owns each gap <span class="ev ev-asm">Assumption AS-01</span>. The coordinator needs to see what is missing or inconsistent, where each value came from, and who must act next, before FPL sees the package.</p>
-    <p><strong>Proposed direction.</strong> SolarPath is a review workspace for one checkpoint (CP-FINAL: after installation and the AHJ final inspection, before the final submission at FPL step 5; the FPL application itself starts earlier, at pre-approval). It registers the PDFs, extracts candidate values with page references (a GenAI extractor or a deterministic reader), applies a versioned pack of {{ rules|length }} rules ({{ n_src_rules }} restate or interpret requirements in the Florida rule, FPL's guidelines and agreement, or the city checklist; {{ n_design_rules }} are stated design rules), and tracks follow-up. Rules that depend on an unconfirmed interpretation (R-06, R-14) raise a <em>NeedsConfirmation</em> flag the reviewer must acknowledge; they never block on their own. A reviewer accepts or corrects every value and is the only role that can accept internal readiness. SolarPath never submits, signs, certifies or approves anything.</p>
-    <p><strong>Expected improvement.</strong> Fewer gaps reaching FPL, less repeated comparison, visible ownership of follow-up, and a report that shows exactly what was and was not checked. These are hypotheses to measure, not results: this report claims no time or cost saving.</p>
-    <p><strong>How I arrived at this problem.</strong> My background is in electricity distribution in Bangladesh, so utility interconnection was a natural area. I needed a scenario that a US instructor can check from public documents, so I compared candidate ideas (billing review, complaint routing, solar applications) and chose solar interconnection in Boca Raton, which is served by FPL and close to FAU. I then verified the workflow against eight public sources retrieved on 25 September 2026 (Appendix D).</p>
-    <p><strong>Scope, constraints and the decision this baseline supports.</strong> One context (City of Boca Raton, FPL, Tier 1 rooftop PV without storage), one checkpoint, public references and labeled synthetic data only, internal review only. The requirements baseline (25 FRs, 18 NFRs, 9 AI-assisted requirements) and the 19 models are the build contract for the final project: the decision it supports is <strong>approving RP-1.0 and baseline 2.0 as the specification for Increments A to D</strong> (Section 12).</p>
+    <div class="card"><h4><span class="ev ev-no">Not yet obtained</span></h4><p class="small" style="margin-top:6px">A stakeholder interview. The outreach message and questions are ready (Appendix O); until then, workflow details are labeled assumptions.</p></div>
   </div>
 </section>
 
@@ -374,20 +374,20 @@ html{scroll-behavior:smooth}
       <p>The work is Document Intelligence (SWE-3 p.12): values sit in semi-structured and free-text documents, and the checks are precise, repeatable comparisons. GenAI can extract candidates from varied layouts and draft plain-language explanations; deterministic rules do the arithmetic and comparisons; people decide.</p></div>
   </div>
 
-  <h3 id="s22">2.2 Who provides, uses, reviews, corrects, owns and decides</h3>
+  <h3 id="s22">Who provides information, uses the result, reviews candidates, corrects information, owns the next action and decides</h3>
   <p class="muted small">Columns are the six responsibilities named in the assignment brief.</p>
   <div class="tw"><table>
     <thead><tr><th scope="col">Role</th>{% for c in ["Provides information","Uses the result","Reviews candidates","Corrects information","Owns next action","Makes consequential decision"] %}<th scope="col">{{ c }}</th>{% endfor %}</tr></thead>
     <tbody>{% for r in req.stakeholders.rows %}<tr><td><strong>{{ r.role }}</strong></td><td>{{ r.provides }}</td><td>{{ r.uses }}</td><td>{{ r.reviews }}</td><td>{{ r.corrects }}</td><td>{{ r.owns_next_action }}</td><td>{{ r.decides }}</td></tr>{% endfor %}</tbody>
   </table></div>
 
-  <h3>2.3 Goals and evidence of success</h3>
+  <h3>Stakeholder goals and evidence of success</h3>
   <div class="tw"><table>
     <thead><tr><th class="id" scope="col">Goal</th><th scope="col">Stakeholder need</th><th scope="col">Who</th><th scope="col">Observable evidence of success</th></tr></thead>
     <tbody>{% for g in req.goals %}<tr><td class="id">{{ g.id }}</td><td>{{ g.need }}</td><td>{{ g.who }}</td><td>{{ g.evidence }}</td></tr>{% endfor %}</tbody>
   </table></div>
 
-  <h3>2.4 Product boundary and first capability</h3>
+  <h3 id="scope">Scope: first capability, inputs, outputs, review points and escalation conditions</h3>
   <div class="grid2">
     <div class="card"><h4>First capability (in scope)</h4>
       <p class="small" style="margin:6px 0 10px">Turn an authorized PDF evidence package into source-linked candidate values, rule flags, owned follow-up tasks, a guarded human readiness decision and an immutable internal report.</p>
@@ -409,7 +409,7 @@ html{scroll-behavior:smooth}
     </tbody>
   </table></div>
 
-  <h3>2.5 Boundaries and risks: what the improvement must respect and must not do</h3>
+  <h3 id="bounds">Boundaries and risks: what the improvement must respect and must not do</h3>
   <p class="prose">These conditions follow the Exercise 1 Problem Brief (section 3). Each one is enforced by named requirements.</p>
   <div class="tw"><table>
     <thead><tr><th scope="col">Condition</th><th scope="col">What must hold</th><th scope="col">What the improvement must not do</th><th scope="col">Enforced by</th></tr></thead>
@@ -424,20 +424,6 @@ html{scroll-behavior:smooth}
     </tbody>
   </table></div>
 
-  <h3>2.6 How the course scenario maps onto SolarPath</h3>
-  <p class="prose">The course's Injury Law Office scenario describes a Document Intelligence problem (C2). SolarPath applies the same pattern to a different domain. The mapping below shows which course ideas were carried over and how they changed.</p>
-  <div class="tw"><table>
-    <thead><tr><th scope="col">Injury Law Office pain point (C2)</th><th scope="col">SolarPath counterpart</th><th scope="col">Where specified</th></tr></thead>
-    <tbody>
-      <tr><td>Information arrives through many channels</td><td>Email, shared folder, city portal print, installer notes, homeowner replies</td><td>ACT-01; slots APP/EQS/SLD/PMT/HND/CLR</td></tr>
-      <tr><td>Missing, duplicated, superseded, poorly scanned records</td><td>Families F2 and F4: missing slot, blank fields, unreadable scan, duplicates, revisions</td><td>FR-03 to FR-09; R-02, R-03</td></tr>
-      <tr><td>Dates, identities and amounts conflict across sources</td><td>Address, account, module count, units and DC/GPR conflicts</td><td>FR-10, FR-13; R-04, R-11</td></tr>
-      <tr><td>Allegation vs extracted vs verified vs conflicting vs attorney conclusion</td><td>Claimed (email) &rarr; Extracted candidate &rarr; Reviewed against source &rarr; Conflicting/Unresolved &rarr; Official decision by city or FPL</td><td>CLS-01 value and review states; P20 fixture</td></tr>
-      <tr><td>A summary becomes separated from its supporting passage</td><td>Every value keeps page and span; literal-support check</td><td>FR-08; NFR-03</td></tr>
-      <tr><td>Information must stay in the correct matter</td><td>Project isolation on every request, including direct IDs</td><td>FR-02; NFR-02</td></tr>
-      <tr><td>Attorneys retain every consequential decision</td><td>Reviewer decides internal readiness; FPL and the city decide approvals</td><td>FR-17, FR-22; NFR-05</td></tr>
-    </tbody>
-  </table></div>
 </section>
 
 <!-- ============================================================ 2.1 -->
@@ -449,7 +435,7 @@ html{scroll-behavior:smooth}
       <p>Public evidence shows the problem exists as a process: FPL's step 6 returns applications "for deficiencies" <span class="ev ev-ver">W01</span>, the Florida rule requires a written deficiency notice <span class="ev ev-ver">W08 (7)(b)</span>, and DOE notes that permit-review volume "can cause a backlog and slow down solar deployment" <span class="ev ev-ver">W07</span>. SolarAPP+ already automates permit review for jurisdictions <span class="ev ev-ver">W07</span>; SolarPath targets the installer's side of the utility submission instead, and whether that gap is real is open question OQ-03.</p></div>
     <div class="card prose"><h4>Who I spoke with</h4>
       <p class="callout bad" style="margin:0"><strong>No stakeholder interview has taken place yet.</strong> As of 25 September 2026 I have not spoken with an installer representative, and this report claims no quotation, endorsement, partner or letter. The optional extra-credit evidence is therefore not included.</p>
-      <p>Next step: send the outreach message in Appendix F to two or three Palm Beach and Broward installers and ask the five discovery questions. Any reply will be recorded with the person's role and permission to quote, with contact details redacted before anything goes into a public repository.</p></div>
+      <p>Next step: send the outreach message in Appendix O to two or three Palm Beach and Broward installers and ask the five discovery questions. Any reply will be recorded with the person's role and permission to quote, with contact details redacted before anything goes into a public repository.</p></div>
   </div>
 </section>
 
@@ -472,7 +458,7 @@ html{scroll-behavior:smooth}
 <!-- ============================================================ 4 -->
 <section id="s4" class="page-break" aria-labelledby="h4s">
   <div class="sec-head"><div class="eyebrow">Section 4</div><h2 id="h4s">Functional Requirements and Validation Questions</h2></div>
-  <p class="prose">Each requirement states required input, information, review, decision-support or output behavior. Every expected-evidence entry names a planned test (TC) and the synthetic fixture (P01 to P24) that exercises it. All software tests are <span class="ev ev-pln">Not run</span> because implementation belongs to the final project. Priority, source or rationale, goal, use case, models and increment for each ID are in Appendix A.</p>
+  <p class="prose">Each requirement states required input, information, review, decision-support or output behavior. Every expected-evidence entry names a planned test (TC) and the synthetic fixture (P01 to P24) that exercises it. All software tests are <span class="ev ev-pln">Not run</span> because implementation belongs to the final project. Priority, source or rationale, goal, use case, models and increment for each ID are in Appendix I.</p>
   <div class="explorer no-print" role="search" aria-label="Filter requirements">
     <label for="q">Search<input id="q" type="search" placeholder="e.g. conflict, P12, R-08, GPR"></label>
     <label for="fpri">Priority<select id="fpri"><option value="">All</option><option>Must</option><option>Should</option></select></label>
@@ -495,51 +481,71 @@ html{scroll-behavior:smooth}
   </table></div>
 </section>
 
+<!-- ============================================================ SUPPORTING APPENDICES -->
+<section id="supp" class="page-break" aria-labelledby="hsupp">
+  <div class="sec-head"><div class="eyebrow">Supporting appendices</div><h2 id="hsupp">Supporting Appendices to Sections 1&ndash;5</h2></div>
+  <p class="prose">Sections 1 to 5 follow the assignment's report template exactly. The appendices below hold the supporting analysis the brief also asks for (AI operating context, constraints, scenarios, assumptions, open questions, risks, traceability and the Mid-Term handoff) together with the models and evidence behind the requirements.</p>
+  <div class="tw"><table>
+    <thead><tr><th scope="col" class="id">Appendix</th><th scope="col">Contents</th><th scope="col">Supports</th></tr></thead>
+    <tbody>
+      <tr><td class="id"><a href="#s6">A</a></td><td>AI-assisted operating context, approved capabilities, quality controls and change conditions</td><td>Sections 4 and 5; brief "How to Think" item 6</td></tr>
+      <tr><td class="id"><a href="#s7">B</a></td><td>Sources, rule pack RP-1.0 and the synthetic evidence pack</td><td>Sections 1, 2 and 4; data condition</td></tr>
+      <tr><td class="id"><a href="#s8">C</a></td><td>System models: 19 figures covering 12 UML diagram types</td><td>Sections 3 and 4</td></tr>
+      <tr><td class="id"><a href="#s9">D</a></td><td>Software engineering process and lifecycle</td><td>Section 1 decision; Mid-Term handoff</td></tr>
+      <tr><td class="id"><a href="#s10">E</a></td><td>Representative scenarios, acceptance and validation (including executed checks)</td><td>Sections 4 and 5</td></tr>
+      <tr><td class="id"><a href="#s11">F</a></td><td>Constraints, assumptions, open questions and risks</td><td>Sections 1 and 2</td></tr>
+      <tr><td class="id"><a href="#s12">G</a></td><td>Traceability and Mid-Term handoff</td><td>Sections 1, 4 and 5</td></tr>
+      <tr><td class="id"><a href="#s13">H</a></td><td>AI assistance record</td><td>Brief "Using GenAI"</td></tr>
+      <tr><td class="id"><a href="#appx">I&ndash;P</a></td><td>Requirement metadata and buildability, user requirements, lecture index, course-scenario mapping, references, coverage index, outreach kit, glossary</td><td>Whole report</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
 <!-- ============================================================ 6 -->
 <section id="s6" class="page-break" aria-labelledby="h6s">
-  <div class="sec-head"><div class="eyebrow">Section 6</div><h2 id="h6s">AI-Assisted Operating Context, Capabilities and Controls</h2></div>
+  <div class="sec-head"><div class="eyebrow">Appendix A</div><h2 id="h6s">Appendix A. AI-Assisted Operating Context, Capabilities and Controls</h2></div>
   <p class="prose">SWE-3 (p.24) adds a third class of requirements, written for AI components and their supervisors: operating context and memory, agent behavior, capabilities, and controls. The table answers the brief's item 6: operating context, approved capabilities, quality controls and change conditions.</p>
   <div class="tw"><table>
     <thead><tr><th class="id" scope="col">ID</th><th scope="col">Scope</th><th scope="col">Requirement</th></tr></thead>
     <tbody>{% for r in req.ai_requirements %}<tr><td class="id">{{ r.id }}</td><td><strong>{{ r.scope }}</strong></td><td>{{ r.text }}</td></tr>{% endfor %}</tbody>
   </table></div>
-  <h3>6.1 Who does what</h3>
+  <h3>A.1 Who does what</h3>
   <div class="grid3">
     <div class="card" style="border-top:4px solid var(--ai)"><h4>GenAI proposes</h4><p class="small">Extract allowlisted fields with page and span; suggest a document slot; draft a flag explanation. Output is a candidate that starts Unreviewed. No tools, no memory, no state change.</p></div>
     <div class="card" style="border-top:4px solid #0F766E"><h4>Rules check</h4><p class="small">Schema and literal-support checks, W/kW normalization, DC and GPR arithmetic, the RP-1.0 rules, conflict comparison, readiness guard. Deterministic and versioned.</p></div>
     <div class="card" style="border-top:4px solid var(--human)"><h4>People decide</h4><p class="small">The reviewer accepts or corrects every value and accepts readiness. The administrator activates rule packs. FPL and the city decide approvals outside SolarPath.</p></div>
   </div>
-  <h3>6.2 Human&ndash;AI&ndash;Human loop in development (SWE-4 pp.39-41)</h3>
-  <p class="prose">This project works at collaboration Level 2.5 to 3: I set the goals and approve each step, the AI assistant generates candidate artifacts, and each artifact is checked against the models and registers before acceptance. The models act as the communication layer: requirements.yaml, RP-1.0 and diagrams.yaml are the shared artifacts, and the automated checks in Section 10.3 test the AI's output against them. Section 13 records what was accepted, revised or rejected.</p>
-  <h3>6.3 Architecture fit (SWE-1 pp.44-46; course guide C3)</h3>
+  <h3>A.2 Human&ndash;AI&ndash;Human loop in development (SWE-4 pp.39-41)</h3>
+  <p class="prose">This project works at collaboration Level 2.5 to 3: I set the goals and approve each step, the AI assistant generates candidate artifacts, and each artifact is checked against the models and registers before acceptance. The models act as the communication layer: requirements.yaml, RP-1.0 and diagrams.yaml are the shared artifacts, and the automated checks in Appendix E.3 test the AI's output against them. Appendix H records what was accepted, revised or rejected.</p>
+  <h3>A.3 Architecture fit (SWE-1 pp.44-46; course guide C3)</h3>
   <p class="prose">The central transformation is document package &rarr; source-linked, reviewed facts &rarr; accountable report. That is canonical architecture (1) Document Intelligence (ingestion, document store, GenAI extraction, fact store, human review workbench, report service, authorized reviewer). Ownership, tasks, deadlines and audit add elements of (6) Case and Workflow Intelligence. One deliberate deviation: the report itself is composed deterministically from reviewed values, and GenAI only drafts optional explanations (FR-25), because a generated report could state an unreviewed fact. CMP-01 uses the guide's element names.</p>
 </section>
 
 <!-- ============================================================ 7 -->
 <section id="s7" class="page-break" aria-labelledby="h7s">
-  <div class="sec-head"><div class="eyebrow">Section 7</div><h2 id="h7s">Sources, Rules and the Synthetic Evidence Pack</h2></div>
-  <h3>7.1 Where the input data comes from</h3>
+  <div class="sec-head"><div class="eyebrow">Appendix B</div><h2 id="h7s">Appendix B. Sources, Rules and the Synthetic Evidence Pack</h2></div>
+  <h3>B.1 Where the input data comes from</h3>
   <div class="grid3">
     <div class="card"><h4>Rules <span class="ev ev-ver">Verified source</span></h4><p class="small">Public FPL pages, FPL's Tier 1 agreement, Rule 25-6.065 F.A.C. and two City of Boca Raton checklists, retrieved 25 Sep 2026 and hashed (SHA-256). Used only to write RP-1.0; not redistributed.</p></div>
     <div class="card"><h4>Project documents <span class="ev ev-syn">Synthetic</span></h4><p class="small">No real customer package is available or needed. A deterministic generator renders 24 fictional projects into {{ stats.docs }} PDFs that imitate the documents a coordinator handles, with deliberate defects.</p></div>
     <div class="card"><h4>Stakeholder facts <span class="ev ev-asm">Assumption</span></h4><p class="small">Workflow details that need a person (channels, frequency, staffing) are labeled AS-01 to AS-06 until an interview confirms or corrects them.</p></div>
   </div>
 
-  <h3>7.2 Source register</h3>
+  <h3>B.2 Source register</h3>
   <div class="tw"><table>
     <thead><tr><th class="id" scope="col">ID</th><th scope="col">Source and issuer</th><th scope="col">Used for</th><th scope="col">Retrieved / hash</th></tr></thead>
     <tbody>{% for s in src if s.id.startswith('W') %}<tr><td class="id">{{ s.id }}</td><td><a href="{{ s.url }}" rel="noopener" target="_blank">{{ s.title }}</a><br><span class="muted small">{{ s.issuer }}{% if s.effective %} &middot; {{ s.effective }}{% endif %}</span></td><td class="small">{{ s.used_for }}</td><td class="small mono">{{ s.accessed or '' }}<br>{{ (s.sha256 or '')[:16] }}{% if s.sha256 %}&hellip;{% endif %}</td></tr>{% endfor %}</tbody>
   </table></div>
   <div class="callout"><strong>Source conflict kept visible.</strong> The two city checklists give different Notice of Commencement thresholds ($2,500 in W04, $5,000 in W05). RP-1.0 does not pick one: rule R-X1 stays inactive until the city clarifies (OQ-02). It also belongs to the permit-application checkpoint, not CP-FINAL.</div>
 
-  <h3>7.3 Rule pack RP-1.0 (covered documentary checks)</h3>
+  <h3>B.3 Rule pack RP-1.0 (covered documentary checks)</h3>
   <p class="prose small muted">Kind: <strong>sourced</strong> restates a cited requirement; <strong>interpretation</strong> adds a project interpretation that needs issuer confirmation; <strong>design</strong> is a project rule with a stated rationale. EV-05 checks each quoted excerpt against the retrieved source text. Severity: <strong>Blocking</strong> refuses readiness; <strong>OutOfScope</strong> means RP-1.0 does not apply; <strong>NeedsConfirmation</strong> marks a rule that rests on an interpretation FPL or the city has not confirmed: the reviewer must acknowledge it with a reason, the report lists it as unconfirmed, and it does not block readiness until a reviewed rule-pack change (FR-23) promotes it after issuer confirmation; <strong>Guard</strong> rules run at commit.</p>
   <div class="tw"><table id="rules">
     <thead><tr><th class="id" scope="col">Rule</th><th scope="col">Check</th><th scope="col">Kind</th><th scope="col">Severity</th><th scope="col">Source and quoted excerpt</th></tr></thead>
     <tbody>{% for r in rules %}<tr><td class="id">{{ r.id }}</td><td><strong>{{ r.name }}.</strong> {{ r.check }}</td><td>{{ r.kind }}</td><td>{{ r.severity }}</td><td class="small">{{ r.sources|join(', ') }}{% if r.locator %}<br>{{ r.locator }}{% endif %}{% if r.quote %}<br><span class="quote">&ldquo;{{ r.quote.text }}&rdquo;</span>{% endif %}{% if r.interpretation_note %}<br><span class="interp"><strong>Interpretation:</strong> {{ r.interpretation_note }}</span>{% endif %}</td></tr>{% endfor %}</tbody>
   </table></div>
 
-  <h3>7.4 The synthetic evidence pack</h3>
+  <h3>B.4 The synthetic evidence pack</h3>
   <div class="pipe">
     <div class="st"><b>Specify</b><span class="small">projects.yaml: 24 projects, families, splits, mutations and expected flags, authored by hand</span></div>
     <div class="st"><b>Generate</b><span class="small">gen.py builds a consistent record, applies declared defects, renders 4 layouts + prose + scans (seed 20260924)</span></div>
@@ -582,7 +588,7 @@ html{scroll-behavior:smooth}
 
 <!-- ============================================================ 8 -->
 <section id="s8" class="page-break" aria-labelledby="h8s">
-  <div class="sec-head"><div class="eyebrow">Section 8</div><h2 id="h8s">System Models</h2></div>
+  <div class="sec-head"><div class="eyebrow">Appendix C</div><h2 id="h8s">Appendix C. System Models</h2></div>
   <p class="prose">Nineteen figures cover the four perspectives taught in SWE-4 (pp.20-23) and {{ uml_types|length }} of the 14 UML 2.5.1 diagram types, including all eight taught on pp.29-36. Each figure has a model card in the format of SWE-4 pp.27-28 (in print, the table below carries every card field for all 19 figures) (key question answered, who we communicate to, why this model matters), the SDLC stage from SWE-4 p.42, and its traced requirements. Colors carry a fixed meaning, repeated as a text label: <span class="chip" style="background:#FEF3C7;color:#0E1726">human</span> <span class="chip" style="background:#EDE9FE;color:#0E1726">GenAI</span> <span class="chip" style="background:#CCFBF1;color:#0E1726">rule or service</span> <span class="chip" style="background:#E2E8F0;color:#0E1726">store</span> <span class="chip" style="background:#DCFCE7;color:#0E1726">guard</span> <span class="chip" style="background:#FEE2E2;color:#0E1726">exception</span> <span class="chip" style="background:#F8FAFC;color:#0E1726;border-style:dashed">external authority</span>. Every figure is generated from an editable PlantUML source in the repository.</p>
   <div class="persp">
     <div class="card"><h4>External</h4><p class="small muted">Context and boundary</p><div class="chips"><a class="chip" href="#fig-CTX-01">CTX-01</a></div></div>
@@ -603,19 +609,19 @@ html{scroll-behavior:smooth}
 
 <!-- ============================================================ 9 -->
 <section id="s9" class="page-break" aria-labelledby="h9s">
-  <div class="sec-head"><div class="eyebrow">Section 9</div><h2 id="h9s">Software Engineering Process and Lifecycle</h2></div>
-  <h3>9.1 SDLC map (SWE-1 p.22; models per stage from SWE-4 p.42)</h3>
+  <div class="sec-head"><div class="eyebrow">Appendix D</div><h2 id="h9s">Appendix D. Software Engineering Process and Lifecycle</h2></div>
+  <h3>D.1 SDLC map (SWE-1 p.22; models per stage from SWE-4 p.42)</h3>
   <div class="tw"><table>
     <thead><tr><th scope="col">SDLC stage</th><th scope="col">Work in this project</th><th scope="col">Models used</th><th scope="col">Status</th></tr></thead>
     <tbody>{% for s in sdlc %}<tr><td><strong>{{ s[0] }}</strong></td><td>{{ s[1] }}</td><td class="mono small">{{ s[2] }}</td><td class="small">{{ s[3] }}</td></tr>{% endfor %}</tbody>
   </table></div>
-  <h3>9.2 Process model selection (SWE-2 pp.26-45)</h3>
+  <h3>D.2 Process model selection (SWE-2 pp.26-45)</h3>
   <p class="prose">No single model fits. The course deliverables are phase-gated and need reviewable documents, while rules, stakeholder input and AI extraction quality will change. The project therefore uses a <strong>hybrid</strong> (SWE-2 p.23): plan-driven baselines for requirements and models, incremental delivery for the software, Lean flow control, and selected XP practices.</p>
   <div class="tw"><table>
     <thead><tr><th scope="col">Model</th><th scope="col">Lecture</th><th scope="col">Fit to SolarPath</th><th scope="col">Decision and how it is applied</th></tr></thead>
     <tbody>{% for p in process %}<tr><td><strong>{{ p[0] }}</strong></td><td class="mono small">{{ p[1] }}</td><td>{{ p[2] }}</td><td>{{ p[3] }}</td></tr>{% endfor %}</tbody>
   </table></div>
-  <h3>9.3 Increments and Definition of Done</h3>
+  <h3>D.3 Increments and Definition of Done</h3>
   <div class="tw"><table>
     <thead><tr><th class="id" scope="col">Increment</th><th scope="col">Scope</th><th scope="col">Done when (tests pass in CI)</th><th scope="col">Requirements</th></tr></thead>
     <tbody>{% for i in req.increments %}<tr><td class="id">{{ i.id }}: {{ i.name }}</td><td>{{ i.scope }}</td><td class="small">{{ i.done }}</td><td><div class="chips">{% for r in fr if r.increment == i.id %}<a class="chip" href="#{{ r.id }}">{{ r.id }}</a>{% endfor %}</div></td></tr>{% endfor %}</tbody>
@@ -624,26 +630,26 @@ html{scroll-behavior:smooth}
     <div class="card prose small"><h4>Definition of Ready</h4><p>A backlog item has an ID, actor and trigger, input contract, expected output, exceptions, authority boundary, source or rationale, and a named acceptance test with its fixture.</p></div>
     <div class="card prose small"><h4>Definition of Done</h4><p>Tests written with or before the code and passing in CI; code reviewed by the author; requirements and models updated if behavior changed; AI log entry added; no known critical defect; for this report, every claim traceable to a shipped artifact or executed check.</p></div>
   </div>
-  <h3>9.4 Lean flow and XP practices</h3>
+  <h3>D.4 Lean flow and XP practices</h3>
   <div class="grid2">
     <div class="card prose small"><h4>Lean (SWE-2 pp.36-38)</h4><p>Board columns: Backlog &rarr; Ready &rarr; Build (WIP 1) &rarr; Review (WIP 1) &rarr; Done. Each card shows owner, blocker reason and dates, so cycle time and rework can be counted from the board and git history. The product applies the same idea to the coordinator's work: a visible queue, owners, due dates and an escalation list (FR-16, FR-24).</p></div>
     <div class="card prose small"><h4>XP (SWE-2 pp.39-41)</h4><p>Test-first for the risk-bearing code: readiness guard, access control, rules and unit arithmetic. Small commits, CI on every push, a refactoring step per increment. The pack already runs this way: the validator is the test suite, and it caught a generator defect (lowercased values that no longer matched the gold data) before it reached this report.</p></div>
   </div>
-  <h3>9.5 Reuse-oriented engineering (SWE-2 pp.43-45)</h3>
+  <h3>D.5 Reuse-oriented engineering (SWE-2 pp.43-45)</h3>
   <div class="tw"><table>
     <thead><tr><th scope="col">Asset</th><th scope="col">License</th><th scope="col">Why it fits</th><th scope="col">Fallback</th></tr></thead>
     <tbody>{% for r in reuse %}<tr><td><strong>{{ r[0] }}</strong></td><td class="small">{{ r[1] }}</td><td>{{ r[2] }}</td><td class="small">{{ r[3] }}</td></tr>{% endfor %}</tbody>
   </table></div>
   <p class="tbl-caption">Versions are pinned in requirements-lock.txt; a bounded spike in Increment A confirms fit before each dependency is adopted.</p>
-  <h3>9.6 AI-enabled process and overuse controls (SWE-2 pp.47-53)</h3>
+  <h3>D.6 AI-enabled process and overuse controls (SWE-2 pp.47-53)</h3>
   <div class="tw"><table>
     <thead><tr><th scope="col">Stage</th><th scope="col">Lecture</th><th scope="col">Overuse failure to avoid</th><th scope="col">Control used here</th></tr></thead>
     <tbody>{% for r in ai_process %}<tr><td><strong>{{ r[0] }}</strong></td><td class="mono small">{{ r[1] }}</td><td>{{ r[2] }}</td><td>{{ r[3] }}</td></tr>{% endfor %}</tbody>
   </table></div>
-  <h3>9.7 Change control and CR-001 (baseline 1.0 &rarr; 2.0)</h3>
+  <h3>D.7 Change control and CR-001 (baseline 1.0 &rarr; 2.0)</h3>
   <p class="prose small">Each change records an ID, requester, reason, affected requirements, models, data and tests, re-validation, and keeps the previous baseline. Triggers include a source update or conflict, a model or prompt change, a false-ready result, or a changed checkpoint.</p>
   <div class="card prose small"><h4>CR-001 (baseline 1.0 &rarr; 2.0)</h4><ol>{% for c in cr001 %}<li>{{ c }}</li>{% endfor %}</ol><h4>CR-002 (baseline 2.0 &rarr; 2.1, after an independent review of the submission PDF)</h4><ol>{% for c in cr002 %}<li>{{ c }}</li>{% endfor %}</ol></div>
-  <h3>9.8 The CTO challenges from each lecture, answered</h3>
+  <h3>D.8 The CTO challenges from each lecture, answered</h3>
   <div class="tw"><table>
     <thead><tr><th scope="col">Lecture</th><th scope="col">CTO challenge</th><th scope="col">Answer in this project</th></tr></thead>
     <tbody>{% for c in cto %}<tr><td class="mono small">{{ c[0] }}</td><td><strong>{{ c[1] }}</strong></td><td>{{ c[2] }}</td></tr>{% endfor %}</tbody>
@@ -652,20 +658,20 @@ html{scroll-behavior:smooth}
 
 <!-- ============================================================ 10 -->
 <section id="s10" class="page-break" aria-labelledby="h10s">
-  <div class="sec-head"><div class="eyebrow">Section 10</div><h2 id="h10s">Representative Scenarios, Acceptance and Validation</h2></div>
+  <div class="sec-head"><div class="eyebrow">Appendix E</div><h2 id="h10s">Appendix E. Representative Scenarios, Acceptance and Validation</h2></div>
   <p class="prose">Requirements validation asks whether the specified behavior is coherent and useful. Software verification asks whether an implementation does it. This report completes the first and prepares the second.</p>
-  <h3>10.1 Scenarios</h3>
+  <h3>E.1 Scenarios</h3>
   <div class="tw"><table>
     <thead><tr><th class="id" scope="col">Scenario</th><th scope="col">Fixtures</th><th scope="col">Action or condition</th><th scope="col">Expected behavior</th><th scope="col">Tests</th></tr></thead>
     <tbody>{% for s in req.scenarios %}<tr><td class="id">{{ s.id }}<br><span class="small" style="font-family:var(--body);font-weight:600">{{ s.name }}</span></td><td class="small mono">{{ s.fixtures }}</td><td>{{ s.action }}</td><td>{{ s.expected }}</td><td><div class="chips">{% for t in s.tests %}<span class="chip">{{ t }}</span>{% endfor %}</div></td></tr>{% endfor %}</tbody>
   </table></div>
-  <h3>10.2 Sequence walkthroughs (one normal and one exception path each)</h3>
+  <h3>E.2 Sequence walkthroughs (one normal and one exception path each)</h3>
   <div class="tw"><table>
     <thead><tr><th class="id" scope="col">Sequence</th><th scope="col">Normal path, checked against the model</th><th scope="col">Exception path and invariant</th></tr></thead>
     <tbody>{% for w in walkthroughs %}<tr><td class="id"><a href="#fig-{{ w[0] }}">{{ w[0] }}</a></td><td>{{ w[1] }}</td><td>{{ w[2] }}</td></tr>{% endfor %}</tbody>
   </table></div>
   <p class="tbl-caption">These are paper walkthroughs of the models against the synthetic fixtures, not executions of software.</p>
-  <h3>10.3 Checks actually executed on the delivered artifacts <span class="ev ev-exe">Executed</span></h3>
+  <h3>E.3 Checks actually executed on the delivered artifacts <span class="ev ev-exe">Executed</span></h3>
   <div class="tw"><table>
     <thead><tr><th class="id" scope="col">Evidence</th><th scope="col">What was checked</th><th scope="col" class="num">Result</th><th scope="col">Limit</th></tr></thead>
     <tbody>
@@ -676,7 +682,7 @@ html{scroll-behavior:smooth}
     </tbody>
   </table></div>
   <p class="tbl-caption">Run {{ env.run_utc }} &middot; {{ env.python }} &middot; {{ env.platform }} &middot; {{ env.plantuml }}. Results are read from docs/evidence/*.xml (JUnit), not typed. Functional tests TC-01 to TC-25 and quality tests QT-01 to QT-18 remain <span class="ev ev-pln">Not run</span>: generating a fixture that should trigger a block does not show that software enforces the block.</p>
-  <h3>10.4 Later evaluation design</h3>
+  <h3>E.4 Later evaluation design</h3>
   <p class="prose">After the configuration is frozen, run the six acceptance projects once under (A) the deterministic reader with the rules and (B) the GenAI extractor with the same rules; optionally (C) a timed manual checklist review by the author, disclosed as a single non-blind reviewer. Report raw counts and denominators before percentages. Six synthetic projects show behavior on those six; they cannot show real-world accuracy, adoption or time saved.</p>
   <div class="tw"><table>
     <thead><tr><th scope="col">Metric</th><th scope="col">Definition</th><th scope="col">Reported as</th></tr></thead>
@@ -686,7 +692,7 @@ html{scroll-behavior:smooth}
 
 <!-- ============================================================ 11 -->
 <section id="s11" class="page-break" aria-labelledby="h11s">
-  <div class="sec-head"><div class="eyebrow">Section 11</div><h2 id="h11s">Constraints, Assumptions, Open Questions and Risks</h2></div>
+  <div class="sec-head"><div class="eyebrow">Appendix F</div><h2 id="h11s">Appendix F. Constraints, Assumptions, Open Questions and Risks</h2></div>
   <div class="tw"><table>
     <thead><tr><th class="id" scope="col">Constraint</th><th scope="col">Statement</th><th scope="col">Implication</th></tr></thead>
     <tbody>{% for c in req.constraints %}<tr><td class="id">{{ c.id }}</td><td>{{ c.text }}</td><td>{{ c.implication }}</td></tr>{% endfor %}</tbody>
@@ -718,7 +724,7 @@ html{scroll-behavior:smooth}
 
 <!-- ============================================================ 12 -->
 <section id="s12" class="page-break" aria-labelledby="h12s">
-  <div class="sec-head"><div class="eyebrow">Section 12</div><h2 id="h12s">Traceability and Mid-Term Handoff</h2></div>
+  <div class="sec-head"><div class="eyebrow">Appendix G</div><h2 id="h12s">Appendix G. Traceability and Mid-Term Handoff</h2></div>
   <p class="prose">Trace chain: evidence &rarr; goal &rarr; requirement &rarr; use case &rarr; model &rarr; scenario &rarr; test &rarr; increment. <span class="no-print">Select a row to highlight it; links jump to the figure or requirement.</span></p>
   <div class="tw"><table id="trace">
     <thead><tr><th class="id" scope="col">Requirement</th><th scope="col">Goal</th><th scope="col">Use case</th><th scope="col">Models</th><th scope="col">Scenario</th><th scope="col">Test</th><th scope="col">Increment</th><th scope="col">Status</th></tr></thead>
@@ -734,7 +740,7 @@ html{scroll-behavior:smooth}
       <li>{{ ev_total }} executed artifact checks with JUnit results; this report (HTML and PDF)</li>
       <li>Repository mirror: <span class="mono">{{ a.repo }}</span> (private; the instructor can be added as a reader)</li></ul></div>
     <div class="card prose small"><h4>Next, in order</h4><ol>
-      <li>Send the stakeholder outreach (Appendix F); update AS-01 and OQ-01 to OQ-03 with answers.</li>
+      <li>Send the stakeholder outreach (Appendix O); update AS-01 and OQ-01 to OQ-03 with answers.</li>
       <li>Assignment 2: confirm architecture choices (CMP-01, DEP-01, PKG-01) against SWE-5.</li>
       <li>Final project: build Increments A to D test-first; run TC and QT; evaluate on the locked acceptance set.</li>
       <li>Report v3: replace Planned labels only with executed results.</li></ol></div>
@@ -743,7 +749,7 @@ html{scroll-behavior:smooth}
 
 <!-- ============================================================ 13 -->
 <section id="s13" class="page-break" aria-labelledby="h13s">
-  <div class="sec-head"><div class="eyebrow">Section 13</div><h2 id="h13s">AI Assistance Record</h2></div>
+  <div class="sec-head"><div class="eyebrow">Appendix H</div><h2 id="h13s">Appendix H. AI Assistance Record</h2></div>
   <p class="prose">Material AI assistance, as the brief requires. Tools: ChatGPT for early ideation; Claude (Anthropic) in the Claude Code desktop app for planning, source retrieval, the generator, registers, models and this report. I directed the work, chose among candidates and am responsible for the submitted content. The validation column lists checks that were actually performed.</p>
   <div class="tw"><table>
     <thead><tr><th class="id" scope="col">Record</th><th scope="col">Task</th><th scope="col">AI candidate</th><th scope="col">Decision</th><th scope="col">Validation and reason</th></tr></thead>
@@ -754,8 +760,8 @@ html{scroll-behavior:smooth}
 
 <!-- ============================================================ APPENDICES -->
 <section id="appx" class="page-break" aria-labelledby="hax">
-  <div class="sec-head"><div class="eyebrow">Appendices</div><h2 id="hax">Appendices A to G</h2></div>
-  <h3>A. Requirement metadata</h3>
+  <div class="sec-head"><div class="eyebrow">Appendices I&ndash;P</div><h2 id="hax">Appendices I to P: Reference Material</h2></div>
+  <h3>I. Requirement metadata and buildability</h3>
   <div class="tw"><table>
     <thead><tr><th class="id" scope="col">ID</th><th scope="col">Priority</th><th scope="col">Source or rationale</th><th scope="col">Goal</th><th scope="col">Use case</th><th scope="col">Increment</th><th scope="col">Version / status</th></tr></thead>
     <tbody>{% for r in fr %}<tr><td class="id">{{ r.id }}</td><td>{{ r.priority }}</td><td class="small">{{ r.source }}</td><td class="mono small">{{ r.goal }}</td><td class="mono small">{{ r.uc }}</td><td class="mono small">{{ r.increment }}</td><td class="small">{{ a.baseline }} &middot; Not run</td></tr>{% endfor %}
@@ -763,45 +769,66 @@ html{scroll-behavior:smooth}
   </table></div>
   <p class="tbl-caption">Must: required for the bounded capability or a critical authority or integrity control. Should: improves usability or quality and may be deferred only through a change record. Owner of all requirements: the author (developer role).</p>
 
-  <h3>B. User requirements (SWE-3 p.23)</h3>
+  <h4 style="margin-top:10px">I.2 Buildability check: how each functional requirement will be implemented</h4>
+  <p class="prose small">Every requirement in this baseline maps to a component in CMP-01 and a known technique in the chosen stack (Python, FastAPI, SQLite, pypdf, pdfplumber, ReportLab). None is rated high risk. A test (EV-04) fails if any requirement lacks an approach or names a component that is not in CMP-01.</p>
+  <div class="tw"><table>
+    <thead><tr><th class="id" scope="col">ID</th><th scope="col">Component (CMP-01)</th><th scope="col">How it will be built</th><th scope="col">Increment</th><th scope="col">Build risk</th></tr></thead>
+    <tbody>{% for r in fr %}<tr><td class="id">{{ r.id }}</td><td class="small">{{ r.build_component }}</td><td class="small">{{ r.build_how }}</td><td class="mono small">{{ r.increment }}</td><td class="small">{{ r.build_risk }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+
+  <h3>J. User requirements (SWE-3 p.23)</h3>
   <div class="tw"><table>
     <thead><tr><th class="id" scope="col">ID</th><th scope="col">User requirement (natural language)</th><th scope="col">Realized by</th></tr></thead>
     <tbody>{% for u in req.user_requirements %}<tr><td class="id">{{ u.id }}</td><td>{{ u.text }}</td><td><div class="chips">{% for f in u.frs %}<a class="chip" href="#{{ f }}">{{ f }}</a>{% endfor %}</div></td></tr>{% endfor %}</tbody>
   </table></div>
 
-  <h3>C. Lecture concept index</h3>
+  <h3>K. Lecture concept index</h3>
   <div class="tw"><table>
     <thead><tr><th scope="col">Deck</th><th scope="col">PDF pages</th><th scope="col">Concept</th><th scope="col">Applied in</th></tr></thead>
     <tbody>{% for l in lecture_index %}<tr><td class="mono small">{{ l[0] }}</td><td class="mono small">{{ l[1] }}</td><td>{{ l[2] }}</td><td class="small">{{ l[3] }}</td></tr>{% endfor %}</tbody>
   </table></div>
 
-  <h3>D. References</h3>
+    <h3>L. How the course scenario (Injury Law Office) maps onto SolarPath</h3>
+  <p class="prose">The course's Injury Law Office scenario describes a Document Intelligence problem (C2). SolarPath applies the same pattern to a different domain. The mapping below shows which course ideas were carried over and how they changed.</p>
+  <div class="tw"><table>
+    <thead><tr><th scope="col">Injury Law Office pain point (C2)</th><th scope="col">SolarPath counterpart</th><th scope="col">Where specified</th></tr></thead>
+    <tbody>
+      <tr><td>Information arrives through many channels</td><td>Email, shared folder, city portal print, installer notes, homeowner replies</td><td>ACT-01; slots APP/EQS/SLD/PMT/HND/CLR</td></tr>
+      <tr><td>Missing, duplicated, superseded, poorly scanned records</td><td>Families F2 and F4: missing slot, blank fields, unreadable scan, duplicates, revisions</td><td>FR-03 to FR-09; R-02, R-03</td></tr>
+      <tr><td>Dates, identities and amounts conflict across sources</td><td>Address, account, module count, units and DC/GPR conflicts</td><td>FR-10, FR-13; R-04, R-11</td></tr>
+      <tr><td>Allegation vs extracted vs verified vs conflicting vs attorney conclusion</td><td>Claimed (email) &rarr; Extracted candidate &rarr; Reviewed against source &rarr; Conflicting/Unresolved &rarr; Official decision by city or FPL</td><td>CLS-01 value and review states; P20 fixture</td></tr>
+      <tr><td>A summary becomes separated from its supporting passage</td><td>Every value keeps page and span; literal-support check</td><td>FR-08; NFR-03</td></tr>
+      <tr><td>Information must stay in the correct matter</td><td>Project isolation on every request, including direct IDs</td><td>FR-02; NFR-02</td></tr>
+      <tr><td>Attorneys retain every consequential decision</td><td>Reviewer decides internal readiness; FPL and the city decide approvals</td><td>FR-17, FR-22; NFR-05</td></tr>
+    </tbody>
+  </table></div>
+  <h3>M. References</h3>
   <div class="card prose small"><ol>
     {% for s in src %}<li><strong>[{{ s.id }}]</strong> {{ s.issuer }}. <em>{{ s.title }}</em>.{% if s.url %} <span class="mono" style="word-break:break-all">{{ s.url }}</span>.{% endif %}{% if s.accessed %} Accessed {{ s.accessed }}.{% endif %}</li>{% endfor %}
   </ol><p class="muted">Lecture page numbers are PDF page numbers counted from each deck's first page.</p></div>
 
-  <h3>E. Assignment coverage index</h3>
+  <h3>N. Assignment and template coverage index</h3>
   <div class="tw"><table>
     <thead><tr><th scope="col">Assignment item</th><th scope="col">Where</th></tr></thead>
     <tbody>
       <tr><td>Project title; Author (email)</td><td>Cover</td></tr>
       <tr><td>1 Executive Summary: problem, need, direction, improvement; how the problem was found; scope, constraints, decision supported</td><td>Section 1</td></tr>
-      <tr><td>2 Problem Scenario: context, workflow, trigger, impact, stakeholders and goals; who provides, uses, reviews, corrects, owns, decides</td><td>Section 2, 2.2 matrix, 2.3 goals</td></tr>
-      <tr><td>2.1 Proof of Demand: who cares; who I spoke with; optional evidence</td><td>Section 2.1 (no interview yet, stated plainly); Appendix F</td></tr>
+      <tr><td>2 Problem Scenario: context, workflow, trigger, impact, stakeholders and goals; who provides, uses, reviews, corrects, owns, decides</td><td>Section 2 (including the roles matrix and the goals table)</td></tr>
+      <tr><td>2.1 Proof of Demand: who cares; who I spoke with; optional evidence</td><td>Section 2.1 (no interview yet, stated plainly); Appendix O</td></tr>
       <tr><td>3 Scenario Reference Diagram: trigger, sources, people and systems, decisions, handoffs, escalation, outcome, arrows</td><td>Section 3, ACT-01</td></tr>
       <tr><td>4 FR table with the four named columns</td><td>Section 4 ({{ fr|length }} rows)</td></tr>
       <tr><td>5 NFR table with the three named columns, covering privacy, security, traceability, review status, readability, response time, AI conditions, human authority</td><td>Section 5 ({{ nfr|length }} rows)</td></tr>
-      <tr><td>Stable ID, statement, priority and source for every requirement</td><td>Sections 4, 5; Appendix A</td></tr>
-      <tr><td>AI operating context, approved capabilities, quality controls, change conditions</td><td>Section 6</td></tr>
-      <tr><td>Constraints, scenarios, expected behavior, acceptance conditions, assumptions, open questions, risks</td><td>Sections 10 and 11</td></tr>
-      <tr><td>Traceability from goals to requirements, validation evidence and Mid-Term handoff</td><td>Section 12</td></tr>
-      <tr><td>Data that is synthetic, public or authorized</td><td>Section 7</td></tr>
-      <tr><td>Record of AI assistance, validation, rejected or revised outputs, limitations</td><td>Section 13</td></tr>
+      <tr><td>Stable ID, statement, priority and source for every requirement</td><td>Sections 4, 5; Appendix I</td></tr>
+      <tr><td>AI operating context, approved capabilities, quality controls, change conditions</td><td>Appendix A</td></tr>
+      <tr><td>Constraints, scenarios, expected behavior, acceptance conditions, assumptions, open questions, risks</td><td>Appendices E and F</td></tr>
+      <tr><td>Traceability from goals to requirements, validation evidence and Mid-Term handoff</td><td>Appendix G</td></tr>
+      <tr><td>Data that is synthetic, public or authorized</td><td>Appendix B</td></tr>
+      <tr><td>Record of AI assistance, validation, rejected or revised outputs, limitations</td><td>Appendix H</td></tr>
       <tr><td>Named stakeholder; observable workflow; clear cost, delay or risk; expected improvement; small first capability</td><td>Sections 1 and 2 (delay quantified from Rule 25-6.065(7)(b)-(c)); 2.4</td></tr>
-      <tr><td>Scope, inputs and outputs, review points, escalation conditions (How to Think 3)</td><td>Section 2.4 table</td></tr>
+      <tr><td>Scope, inputs and outputs, review points, escalation conditions (How to Think 3)</td><td>Section 2 (scope table)</td></tr>
       <tr><td>Information and control movement visible in the reference diagram</td><td>ACT-01: dashed blue labeled arrows = information; solid arrows = control</td></tr>
       <tr><td>Instructor-provided document template</td><td>No separate file was issued; the Exercise 1 and Exercise 3 structures are followed (mapping table below)</td></tr>
-      <tr><td>Later prototype is buildable</td><td>Appendix G buildability check; increments A-D (Section 9.3)</td></tr>
+      <tr><td>Later prototype is buildable</td><td>Appendix I.2 buildability check; increments A-D (Appendix D.3)</td></tr>
     </tbody>
   </table></div>
 
@@ -810,20 +837,20 @@ html{scroll-behavior:smooth}
   <div class="tw"><table>
     <thead><tr><th scope="col">Course template element</th><th scope="col">Where in this report</th></tr></thead>
     <tbody>
-      <tr><td>Exercise 1, section 1: problem and stakeholders (requested outcome, workflow, triggers, exclusions, who provides, reviews, corrects, owns, decides)</td><td>Sections 1 and 2; 2.2 matrix; 2.4 boundary and triggers</td></tr>
+      <tr><td>Exercise 1, section 1: problem and stakeholders (requested outcome, workflow, triggers, exclusions, who provides, reviews, corrects, owns, decides)</td><td>Sections 1 and 2 (roles matrix, scope and trigger)</td></tr>
       <tr><td>Exercise 1, section 2: current-work diagram with information and control arrows</td><td>Section 3, ACT-01</td></tr>
-      <tr><td>Exercise 1, section 3: boundaries and risks, including what the improvement must not do</td><td>Section 2.5; Section 11 risk register</td></tr>
-      <tr><td>Exercise 1, section 4: evidence of success</td><td>Section 2.3 goals and evidence</td></tr>
-      <tr><td>Exercise 1, section 5: open questions and assumptions</td><td>Section 11</td></tr>
-      <tr><td>Exercise 3: brief problem summary (goal, roles, supplied facts, assumptions, exclusions, conflicts, open questions)</td><td>Sections 1, 2 and 11; evidence labels separate sourced facts from assumptions</td></tr>
+      <tr><td>Exercise 1, section 3: boundaries and risks, including what the improvement must not do</td><td>Section 2 (boundaries); Appendix F risk register</td></tr>
+      <tr><td>Exercise 1, section 4: evidence of success</td><td>Section 2 (goals and evidence of success)</td></tr>
+      <tr><td>Exercise 1, section 5: open questions and assumptions</td><td>Appendix F</td></tr>
+      <tr><td>Exercise 3: brief problem summary (goal, roles, supplied facts, assumptions, exclusions, conflicts, open questions)</td><td>Sections 1 and 2; Appendix F; evidence labels separate sourced facts from assumptions</td></tr>
       <tr><td>Exercise 3, Table 1: FR table with validation questions inside the table</td><td>Section 4 (column names as required by Assignment 1)</td></tr>
       <tr><td>Exercise 3, Table 2: NFR table with validation questions</td><td>Section 5 (three required columns; each validation question inside the Measurable Requirement cell)</td></tr>
-      <tr><td>Exercise 3: AI-assisted requirements (context, skills or tools, inputs and outputs, approval points, quality checks, change control)</td><td>Section 6, AIR-01 to AIR-09</td></tr>
-      <tr><td>Exercises 1 and 3: record of material AI assistance and learning</td><td>Section 13</td></tr>
+      <tr><td>Exercise 3: AI-assisted requirements (context, skills or tools, inputs and outputs, approval points, quality checks, change control)</td><td>Appendix A, AIR-01 to AIR-09</td></tr>
+      <tr><td>Exercises 1 and 3: record of material AI assistance and learning</td><td>Appendix H</td></tr>
     </tbody>
   </table></div>
 
-  <h3>F. Stakeholder outreach kit (to be sent by the author)</h3>
+  <h3>O. Stakeholder outreach kit (to be sent by the author)</h3>
   <div class="grid2">
     <div class="card prose small"><h4>Message</h4>
       <p>Subject: 15-minute question from an FAU software engineering student about net-metering paperwork</p>
@@ -832,14 +859,7 @@ html{scroll-behavior:smooth}
       <p><strong>Consent line:</strong> "May I quote your answers in my course report with your role and company name, and with your contact details removed?"</p></div>
   </div>
 
-  <h3>G. Buildability check: how each functional requirement will be implemented</h3>
-  <p class="prose small">Every requirement in this baseline maps to a component in CMP-01 and a known technique in the chosen stack (Python, FastAPI, SQLite, pypdf, pdfplumber, ReportLab). None is rated high risk. A test (EV-04) fails if any requirement lacks an approach or names a component that is not in CMP-01.</p>
-  <div class="tw"><table>
-    <thead><tr><th class="id" scope="col">ID</th><th scope="col">Component (CMP-01)</th><th scope="col">How it will be built</th><th scope="col">Increment</th><th scope="col">Build risk</th></tr></thead>
-    <tbody>{% for r in fr %}<tr><td class="id">{{ r.id }}</td><td class="small">{{ r.build_component }}</td><td class="small">{{ r.build_how }}</td><td class="mono small">{{ r.increment }}</td><td class="small">{{ r.build_risk }}</td></tr>{% endfor %}</tbody>
-  </table></div>
-
-  <h3>Glossary</h3>
+  <h3>P. Glossary</h3>
   <div class="tw"><table>
     <thead><tr><th scope="col">Term</th><th scope="col">Meaning in this report</th></tr></thead>
     <tbody>{% for g in glossary %}<tr><td><strong>{{ g[0] }}</strong></td><td>{{ g[1] }}</td></tr>{% endfor %}</tbody>

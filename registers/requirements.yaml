@@ -482,7 +482,7 @@ constraints:
   - {id: CON-03, text: "Unencrypted PDFs of at most 10 MiB and 20 pages; no active content.", implication: "Scans get a manual path; OCR accuracy is not claimed."}
   - {id: CON-04, text: "Internal review only.", implication: "No submission, signature, payment, switching, certification or engineering judgment."}
   - {id: CON-05, text: "Assignment 1 is analysis; software is built in the final project.", implication: "No runtime result is claimed in this report."}
-  - {id: CON-06, text: "Exact assignment structure and FR/NFR columns. No separate template file was issued; the brief defines the report as the Exercise 1 Problem Briefing combined with the Exercise 3 requirements tables.", implication: "Sections 1-5 follow the brief's headings verbatim; Appendix E maps every Exercise 1 section and Exercise 3 table to its place in this report."}
+  - {id: CON-06, text: "Exact assignment structure and FR/NFR columns. No separate template file was issued; the brief defines the report as the Exercise 1 Problem Briefing combined with the Exercise 3 requirements tables.", implication: "Sections 1-5 follow the brief's headings verbatim; Appendix N maps every Exercise 1 section and Exercise 3 table to its place in this report."}
   - {id: CON-07, text: "Local single-machine demo.", implication: "Hosted TLS, multi-tenant scale and availability targets are out of scope."}
 
 assumptions:
