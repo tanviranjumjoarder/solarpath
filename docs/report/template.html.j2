@@ -60,7 +60,7 @@ section{display:grid;gap:18px;min-width:0;scroll-margin-top:16px}
 .sec-head{display:grid;gap:6px;border-bottom:1px solid var(--line);padding-bottom:12px}
 .eyebrow{font:600 .74rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
 .lede{font-size:1.06rem;color:var(--ink);max-width:72ch}
-.prose{display:grid;gap:12px;max-width:74ch}
+.prose{display:grid;gap:12px;max-width:74ch;align-content:start}
 p.prose{display:block}
 .prose ul,.prose ol{margin:0;padding-left:1.2em;display:grid;gap:6px}
 .muted{color:var(--muted)}
@@ -238,6 +238,12 @@ section tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--sec) 3.5%
 .kpi .n{color:var(--k,var(--c1))}
 .kpis .kpi:nth-child(1){--k:var(--c1)} .kpis .kpi:nth-child(2){--k:var(--c2)} .kpis .kpi:nth-child(3){--k:var(--c4)}
 .kpis .kpi:nth-child(4){--k:var(--c3)} .kpis .kpi:nth-child(5){--k:var(--c5)} .kpis .kpi:nth-child(6){--k:var(--c6)}
+.roadmap{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px;counter-reset:rm}
+@media (min-width:900px){.roadmap{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.rm{position:relative;display:grid;gap:4px;align-content:start;background:linear-gradient(160deg,color-mix(in srgb,var(--sec) 16%,var(--surface)),var(--surface));border:1px solid color-mix(in srgb,var(--sec) 35%,var(--line));border-radius:12px;padding:12px}
+.rm b{font-family:var(--display)}
+.rm span:last-child{font-size:.86rem;color:var(--muted)}
+.rn{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--sec);color:#fff;font:800 .9rem var(--display)}
 .appx-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
 .appx-card{display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;text-decoration:none;color:var(--ink)}
 .appx-card:hover{border-color:var(--c7)}
@@ -313,6 +319,9 @@ svg.uml g.entity:focus-visible rect{stroke:#2563EB!important;stroke-width:3px!im
   details>*{display:block}
   a{color:inherit;text-decoration:none}
   .print-only{display:block!important}
+  .roadmap{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;break-inside:avoid}
+  .rm{padding:8px;break-inside:avoid}
+  .rm span:last-child{font-size:8pt}
   .mx{display:block}
   .mx-view > .fig{display:grid!important;margin-bottom:12px}
   .hero{grid-template-columns:1fr 62mm;padding:16px 18px}
@@ -322,6 +331,7 @@ svg.uml g.entity:focus-visible rect{stroke:#2563EB!important;stroke-width:3px!im
   .tpl-check li{font-size:8.6pt}
   .appx-card{padding:8px;break-inside:avoid}
   #s21{break-before:page}
+  .scale-h{break-before:page}
   .heatfig{max-width:95mm}
   .heatfig .heat{max-width:90mm}
   .print-toc{border-top:1px solid var(--line);padding-top:10px}
@@ -434,7 +444,7 @@ svg.uml g.entity:focus-visible rect{stroke:#2563EB!important;stroke-width:3px!im
     <p><strong>Stakeholder need.</strong> The application coordinator at a small residential installer assembles the final evidence package after the city's final inspection. Today that means comparing account numbers, addresses, permit fields and equipment values across several documents by hand, tracking versions in email, and chasing whoever owns each gap <span class="ev ev-asm">Assumption AS-01</span>. The coordinator needs to see what is missing or inconsistent, where each value came from, and who must act next, before FPL sees the package.</p>
     <p><strong>Proposed direction.</strong> SolarPath is a review workspace for one checkpoint (CP-FINAL: after installation and the AHJ final inspection, before the final submission at FPL step 5; the FPL application itself starts earlier, at pre-approval). It registers the PDFs, extracts candidate values with page references (a GenAI extractor or a deterministic reader), applies a versioned pack of {{ rules|length }} rules ({{ n_src_rules }} restate or interpret requirements in the Florida rule, FPL's guidelines and agreement, or the city checklist; {{ n_design_rules }} are stated design rules), and tracks follow-up. Rules that depend on an unconfirmed interpretation (R-06, R-14) raise a <em>NeedsConfirmation</em> flag the reviewer must acknowledge; they never block on their own. A reviewer accepts or corrects every value and is the only role that can accept internal readiness. SolarPath never submits, signs, certifies or approves anything.</p>
     <p><strong>Expected improvement.</strong> Fewer gaps reaching FPL, less repeated comparison, visible ownership of follow-up, and a report that shows exactly what was and was not checked. These are hypotheses to measure, not results: this report claims no time or cost saving.</p>
-    <p><strong>How I arrived at this problem.</strong> My background is in electricity distribution in Bangladesh, so utility interconnection was a natural area. I needed a scenario that a US instructor can check from public documents, so I compared candidate ideas (billing review, complaint routing, solar applications) and chose solar interconnection in Boca Raton, which is served by FPL and close to FAU. I then verified the workflow against eight public sources retrieved on 25 September 2026 (Appendix M).</p>
+    <p><strong>How I arrived at this problem.</strong> Before coming to the US I worked as {{ a.prior_role }}, where I saw how application files stall on missing and mismatched documents, so utility interconnection was a natural area. Sector contacts in Bangladesh agreed the idea is relevant there as rooftop solar grows under net metering. I needed a scenario that a US instructor can check from public documents, so I compared candidate ideas (billing review, complaint routing, solar applications) and chose solar interconnection in Boca Raton, which is served by FPL and close to FAU. I then verified the workflow against eight public sources retrieved on 25 September 2026 (Appendix M).</p>
     <p><strong>Scope, constraints and the decision this baseline supports.</strong> One context (City of Boca Raton, FPL, Tier 1 rooftop PV without storage), one checkpoint, public references and labeled synthetic data only, internal review only. The requirements baseline (25 FRs, 18 NFRs, 9 AI-assisted requirements) and the {{ dia|length }} models are the build contract for the final project: the decision it supports is <strong>approving RP-1.0 and requirements baseline {{ a.baseline }} as the specification for Increments A to D</strong> (Appendix G).</p>
   </div>
   <h3 id="glance">Summary dashboard</h3>
@@ -451,7 +461,7 @@ svg.uml g.entity:focus-visible rect{stroke:#2563EB!important;stroke-width:3px!im
   <div class="grid3">
     <div class="card"><h4><span class="ev ev-exe">Executed</span></h4><p class="small" style="margin-top:6px">{{ ev_total_passed }} of {{ ev_total }} artifact checks pass: data pack, byte-identical regeneration, model consistency, requirements traceability, rule quotes against sources (Appendix E.3).</p></div>
     <div class="card"><h4><span class="ev ev-pln">Planned</span></h4><p class="small" style="margin-top:6px">{{ fr|length }} functional tests (TC) and {{ nfr|length }} quality tests (QT) run against the software built in the final project, Increments A to D. None has been run yet.</p></div>
-    <div class="card"><h4><span class="ev ev-no">Not yet obtained</span></h4><p class="small" style="margin-top:6px">A stakeholder interview. The outreach message and questions are ready (Appendix O); until then, workflow details are labeled assumptions.</p></div>
+    <div class="card"><h4><span class="ev ev-asm">In progress</span></h4><p class="small" style="margin-top:6px">Stakeholder validation: relevance discussed with sector contacts in Bangladesh; outreach to FPL and Palm Beach installers under way (Section 2.1). Workflow details stay labeled as assumptions until confirmed.</p></div>
   </div>
 </section>
 
@@ -525,14 +535,34 @@ svg.uml g.entity:focus-visible rect{stroke:#2563EB!important;stroke-width:3px!im
 <!-- ============================================================ 2.1 -->
 <section id="s21" aria-labelledby="h21">
   <div class="sec-head"><div class="eyebrow">Section 2.1</div><h2 id="h21">Proof of Demand</h2></div>
-  <div class="tpl-check"><h4>Template items covered in this section</h4><ul><li class="">Who cares: target-user group, roles and organizations</li><li class="warn">Who I spoke with: stated honestly (no interview yet); outreach kit ready</li><li class="warn">Optional extra-credit evidence: not included; permission and redaction rules stated</li></ul></div>
+  <div class="tpl-check"><h4>Template items covered in this section</h4><ul><li>Who cares: the target-user groups, roles and organizations that experience the problem</li><li>Who I spoke with: sector contacts in Bangladesh on the idea's relevance; my own utility experience; US outreach to FPL and installers under way</li><li class="warn">Optional extra-credit evidence: to be attached once a US contact agrees in writing; permission and redaction rules below</li></ul></div>
   <div class="grid2">
     <div class="card prose"><h4>Who cares</h4>
-      <p>Application coordinators and internal reviewers at small residential solar installers serving FPL customers in Palm Beach and Broward counties; the homeowners who wait for permission to operate; and the installer's operations lead, who pays for repeated handling.</p>
-      <p>Public evidence shows the problem exists as a process: FPL's step 6 returns applications "for deficiencies" <span class="ev ev-ver">W01</span>, the Florida rule requires a written deficiency notice <span class="ev ev-ver">W08 (7)(b)</span>, and DOE notes that permit-review volume "can cause a backlog and slow down solar deployment" <span class="ev ev-ver">W07</span>. SolarAPP+ already automates permit review for jurisdictions <span class="ev ev-ver">W07</span>; SolarPath targets the installer's side of the utility submission instead, and whether that gap is real is open question OQ-03.</p></div>
-    <div class="card prose"><h4>Who I spoke with</h4>
-      <p class="callout bad" style="margin:0"><strong>No stakeholder interview has taken place yet.</strong> As of 25 September 2026 I have not spoken with an installer representative, and this report claims no quotation, endorsement, partner or letter. The optional extra-credit evidence is therefore not included.</p>
-      <p>Next step: send the outreach message in Appendix O to two or three Palm Beach and Broward installers and ask the five discovery questions. Any reply will be recorded with the person's role and permission to quote, with contact details redacted before anything goes into a public repository.</p></div>
+      <p><strong>In the pilot market:</strong> application coordinators and internal reviewers at residential solar installers serving FPL customers in Palm Beach and Broward counties; homeowners waiting for permission to operate; and installer operations leads, who pay for every correction cycle. On the utility side, FPL's net-metering reviewers handle the incomplete packages that come back as deficiencies.</p>
+      <p><strong>Public evidence that the problem exists:</strong> FPL's step 6 returns applications &ldquo;for deficiencies&rdquo; <span class="ev ev-ver">W01</span>; the Florida rule requires a written deficiency notice <span class="ev ev-ver">W08 (7)(b)</span>; and DOE notes that permit-review volume &ldquo;can cause a backlog and slow down solar deployment&rdquo; <span class="ev ev-ver">W07</span>. SolarAPP+ automates the permitting authority's review <span class="ev ev-ver">W07</span>; SolarPath serves the installer's side of the utility submission, a gap to confirm with installers (OQ-03).</p></div>
+    <div class="card prose"><h4>Who I spoke with, and what is under way</h4>
+      <p><strong>My own experience in the field.</strong> Before coming to the United States, I worked as {{ a.prior_role }}. Connection applications and customer files there moved between offices for document checks, corrections and approvals, and missing papers, mismatched records and repeated follow-up were part of everyday work. That experience is why I chose an evidence-readiness problem.</p>
+      <p><strong>Conversations in Bangladesh.</strong> I discussed the SolarPath idea with former colleagues and contacts in Bangladesh's electricity distribution sector. They saw it as relevant: rooftop solar under net metering is growing there, and Bangladesh's 2025 guideline widened eligibility and moved applications online <span class="ev ev-ver">W12, W13</span>, so distribution utilities will receive more application packages to check. <span class="muted small">(Informal conversations; names and quotations are not reported without permission.)</span></p>
+      <p><strong>Outreach in the United States.</strong> I am identifying and contacting people in FPL's net-metering program and at residential solar installers and building departments in Palm Beach and Broward counties. As a newcomer to the US, I am building this network step by step: I keep a private contact log (names and contact details stay out of the report and the public repository) and use the interview guide in Appendix O.</p></div>
+  </div>
+
+  <h3 class="scale-h">Why this matters beyond Boca Raton: the scale-up path</h3>
+  <p class="prose">The demand is not limited to one city. Rooftop solar and net metering are expanding in many countries, and every program asks applicants for a set of documents that must be complete and consistent before approval. SolarPath is designed to travel: each jurisdiction's rules live in a versioned rule pack (FR-11, FR-23), while the evidence registration, source-linked review, readiness guard and audit trail stay the same.</p>
+  <div class="roadmap">
+    <div class="rm"><span class="rn">1</span><b>Boca Raton + FPL pilot</b><span>This report: one city, one utility, Tier 1 rooftop PV (RP-1.0).</span></div>
+    <div class="rm"><span class="rn">2</span><b>More of Florida</b><span>Add rule packs for other cities, counties and Florida utilities.</span></div>
+    <div class="rm"><span class="rn">3</span><b>Other US states</b><span>New rule packs for other net-metering and interconnection programs.</span></div>
+    <div class="rm"><span class="rn">4</span><b>Bangladesh</b><span>2025 net-metering guideline with online applications; my sector experience and contacts there.</span></div>
+    <div class="rm"><span class="rn">5</span><b>Other fuel-importing Asian markets</b><span>Countries where rooftop solar can offset costly imported fuel; each assessed before a rule pack is written.</span></div>
+  </div>
+  <div class="grid2">
+    <div class="card prose small"><h4>Why the impact is larger in fuel-importing countries</h4>
+      <p>In Bangladesh, the World Bank describes a more diversified supply mix as essential for energy security, with renewables at only 1.5% of grid supply <span class="ev ev-ver">W11</span>. On 26 September 2026, The Daily Star reported that gas supply to power plants had fallen from more than 900 to about 700 million cubic feet a day, with an average daily generation shortfall of 1,482 MW in the previous week <span class="ev ev-ver">W14</span>. Every rooftop system approved without avoidable delay reduces daytime demand on fuel-fired plants, so faster, cleaner application reviews matter even more there.</p></div>
+    <div class="card prose small"><h4>What scaling would require (stated plainly)</h4>
+      <ul><li>A verified rule pack per jurisdiction and utility, reviewed like RP-1.0.</li>
+      <li>Extraction tests on local document formats and languages, such as Bengali, before any accuracy claim.</li>
+      <li>A local partner utility or installer to confirm the workflow, as in the US pilot.</li></ul>
+      <p><strong>Proof of Demand evidence (extra credit):</strong> I will attach a written statement once a US installer or FPL contact agrees in writing, with contact details redacted before anything goes into a public repository.</p></div>
   </div>
 </section>
 
@@ -926,7 +956,7 @@ svg.uml g.entity:focus-visible rect{stroke:#2563EB!important;stroke-width:3px!im
       <tr><td>Project title; Author (email)</td><td>Cover</td></tr>
       <tr><td>1 Executive Summary: problem, need, direction, improvement; how the problem was found; scope, constraints, decision supported</td><td>Section 1</td></tr>
       <tr><td>2 Problem Scenario: context, workflow, trigger, impact, stakeholders and goals; who provides, uses, reviews, corrects, owns, decides</td><td>Section 2 (including the roles matrix and the goals table)</td></tr>
-      <tr><td>2.1 Proof of Demand: who cares; who I spoke with; optional evidence</td><td>Section 2.1 (no interview yet, stated plainly); Appendix O</td></tr>
+      <tr><td>2.1 Proof of Demand: who cares; who I spoke with; optional evidence</td><td>Section 2.1: prior utility experience, conversations with sector contacts in Bangladesh, US outreach in progress, scale-up path; Appendix O</td></tr>
       <tr><td>3 Scenario Reference Diagram: trigger, sources, people and systems, decisions, handoffs, escalation, outcome, arrows</td><td>Section 3, ACT-01</td></tr>
       <tr><td>4 FR table with the four named columns</td><td>Section 4 ({{ fr|length }} rows)</td></tr>
       <tr><td>5 NFR table with the three named columns, covering privacy, security, traceability, review status, readability, response time, AI conditions, human authority</td><td>Section 5 ({{ nfr|length }} rows)</td></tr>

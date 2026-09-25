@@ -29,7 +29,8 @@ AUTHOR = {"name": "Tanvir Anjum Joarder", "email": "tjoarder2026@fau.edu", "z": 
           "materials": "CEN 4010 Principles of Software Engineering course materials",
           "instructor": "Dr Fernando Koch", "assignment": "Assignment 1: Solution Ideation and Requirements Analysis",
           "date": "26 September 2026", "baseline": "2.1",
-          "repo": "https://github.com/tanviranjumjoarder/solarpath"}
+          "repo": "https://github.com/tanviranjumjoarder/solarpath",
+          "prior_role": "Assistant General Manager (IT) at a Palli Bidyut Samity, one of the rural electricity distribution cooperatives in Bangladesh"}
 
 
 def load(p: str):
@@ -151,7 +152,7 @@ def main(pdf: bool) -> None:
         {"n": len(nfr), "label": "measurable quality requirements", "sub": "SWE-3 NFR taxonomy"},
         {"n": len(diagrams), "label": "system models", "sub": f"{len(uml_types)} UML diagram types + context view"},
         {"n": stats["docs"], "label": "synthetic evidence PDFs", "sub": f"{stats['projects']} projects, 6 defect families"},
-        {"n": len(rules), "label": "active documentary rules", "sub": f"{sum(r['kind'] != 'design' for r in rules)} source-based, {sum(r['kind'] == 'design' for r in rules)} design; {sum(1 for s in src['sources'] if s['id'].startswith('W') and s['id'] not in ('W09', 'W10'))} public sources"},
+        {"n": len(rules), "label": "active documentary rules", "sub": f"{sum(r['kind'] != 'design' for r in rules)} source-based, {sum(r['kind'] == 'design' for r in rules)} design; {len({x for r in rules for x in r.get('sources', []) if x.startswith('W')})} public sources cited"},
         {"n": f"{ev_total_passed}/{ev_total}", "label": "artifact checks passed", "sub": f"EV-01 {ev01['tests']} + EV-02 {ev02['tests']} + EV-03 to EV-05 {ev_reg['tests']}"},
     ]
     ctx = dict(a=AUTHOR, req=req, fr=fr, nfr=nfr, rp=rp, rules=rules, src=src["sources"], dia=diagrams,
@@ -362,6 +363,7 @@ CONTENT = {
         ("AI-10", "Independent review of the submission PDF (reviewer supplied by the author)", "Five must-fix items: malformed risk table, ambiguous check total, title wording, interpretation rules set to Blocking, supporting package not attached", "Accepted", "All fixed in baseline 2.1 (CR-002); a new test enforces that interpretation rules never block."),
         ("AI-11", "Template conformance check against the assignment deliverable outline", "Report opened with an at-a-glance page, numbered 2.2-2.6 before 2.1, and added numbered Sections 6-13", "Accepted", "Main body now Sections 1-5 in template order; dashboard moved into Section 1; supporting material relabeled Appendices A-P; all cross-references remapped and re-checked."),
         ("AI-12", "Visual redesign and portrait-only diagrams", "Rotated pages for wide diagrams", "Rejected", "Author asked for portrait only; the class model was split (CLS-01, CLS-02) and two diagrams re-laid out instead, raising printed text from about 4 pt to 7-9 pt."),
+        ("AI-13", "Rewrite of Section 2.1 from the author's account", "Positive framing of prior experience, conversations in Bangladesh, US outreach and a global scale-up path", "Revised", "Kept to what the author reported; no names, quotations or partners invented; Asia claims limited to verified Bangladesh sources (W11-W14)."),
     ],
     "glossary": [
         ("AHJ", "Authority having jurisdiction: here the City of Boca Raton Building Department."),
