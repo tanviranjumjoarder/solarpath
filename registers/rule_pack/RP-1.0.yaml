@@ -1,0 +1,151 @@
+# RP-1.0  Covered documentary checks for the SolarPath pilot context
+# Educational analysis baseline: NOT an FPL-, PSC- or city-approved checklist.
+# kind: sourced = the check restates a cited public requirement
+#       design  = a project design rule (named rationale, no external authority)
+#       interpretation = sourced requirement + a project interpretation that needs issuer confirmation
+# Every `quote` is a short verbatim excerpt; tests/registers verifies it against the retrieved source text.
+
+id: RP-1.0
+status: Active (educational baseline)
+version_date: "2026-09-25"
+context:
+  jurisdiction: City of Boca Raton
+  utility: Florida Power & Light (FPL)
+  tier: "Tier 1 (gross power rating <= 10 kW AC)"
+  system: Rooftop PV, utility-interactive inverter, no battery storage
+  checkpoint: "CP-FINAL: internal review of the final evidence package after installation and AHJ inspection, before the coordinator submits the FPL application (FPL process step 5)"
+
+rules:
+  - id: R-01
+    name: Pilot context applies
+    kind: design
+    check: "Jurisdiction (stated explicitly, never inferred from a mailing address), utility, program, storage flag and checkpoint equal the RP-1.0 context."
+    inputs: [jurisdiction, utility, program, storage]
+    result: {missing: Unresolved, mismatch: OutOfScope}
+    severity: OutOfScope
+    sources: [W01]
+    rationale: "Rules are only valid for the context they were verified for; a Boca Raton mailing address can lie outside the city."
+
+  - id: R-02
+    name: Required evidence slots present
+    kind: design
+    check: "Current versions exist for APP, EQS, SLD, PMT and HND."
+    inputs: [slot.*]
+    severity: Blocking
+    sources: [W01, W02]
+    quote: {source: W01, text: "upload the final or completed permit"}
+    rationale: "Five pedagogical evidence slots; the permit slot restates FPL's upload requirement. Not FPL's complete upload list."
+
+  - id: R-03
+    name: Value and source status
+    kind: design
+    check: "Missing, Unreadable, Ambiguous, Unsupported or unreviewed values cannot satisfy any check; instruction-like text in a document is flagged for review and never executed."
+    inputs: ["*"]
+    severity: Blocking
+    sources: [C3]
+    rationale: "Canonical Document Intelligence: candidate information remains distinct from validated information."
+
+  - id: R-04
+    name: DC arithmetic and units
+    kind: design
+    check: "DC_calc = module_count x module_w / 1000. Flag |DC_calc - dc_kw_stated| > 0.01 kW. dc_kw_stated must be a power unit (W or kW); an energy unit (kWh) is IncompatibleUnit."
+    inputs: [module_count, module_w, dc_kw_stated]
+    tolerance_kw: 0.01
+    severity: Blocking
+    sources: [W03]
+    rationale: "Tolerance is a project design value, not an FPL tolerance."
+
+  - id: R-05
+    name: Tier 1 by gross power rating
+    kind: sourced
+    check: "GPR = DC x 0.85 (unrounded). Pass if 0 < GPR <= 10 kW AC; GPR > 10 kW AC is OutOfScope for RP-1.0 (Tier 2/3 rules not covered)."
+    inputs: [module_count, module_w]
+    severity: OutOfScope
+    sources: [W08, W03, W02]
+    quote: {source: W08, text: "calculated by multiplying the total installed DC nameplate generating capacity by .85"}
+    locator: "Fla. Admin. Code R. 25-6.065(2)(b) and (4)(a)2; FPL Tier 1 agreement sections 1.1 and 2.1(b)"
+
+  - id: R-06
+    name: Ninety percent of service rating
+    kind: interpretation
+    check: "GPR <= 0.90 x service rating. Service rating (kVA) = service_amps x 240 V / 1000 for 120/240 V single-phase service."
+    inputs: [service_amps, service_voltage, module_count, module_w]
+    result: {missing: Unresolved}
+    severity: Blocking
+    sources: [W08, W03]
+    quote: {source: W03, text: "does not exceed 90% of the Customer’s utility distribution service rating"}
+    locator: "Rule 25-6.065(4)(a)1; FPL Tier 1 agreement section 2.1(a)"
+    interpretation_note: "Converting service ampacity to kVA is a project interpretation (AS-04); FPL may define service rating differently."
+
+  - id: R-07
+    name: Annual sizing limit
+    kind: sourced
+    check: "est_annual_production_kwh < 1.15 x annual_consumption_kwh."
+    inputs: [est_annual_production_kwh, annual_consumption_kwh]
+    result: {missing: Unresolved}
+    severity: Blocking
+    sources: [W02]
+    quote: {source: W02, text: "estimated to produce less than 115% of your annual kWh consumption"}
+
+  - id: R-08
+    name: Permit and inspection evidence fields
+    kind: interpretation
+    check: "Permit record shows: permit number, building department name, installation address equal to the service address, description of work mentioning solar/PV, and approved final inspections (ELE Electrical final and STS Solar attachment)."
+    inputs: [permit_number, building_department, service_address, work_description, inspection_ele_final_status, inspection_sts_status]
+    severity: Blocking
+    sources: [W02, W03, W04]
+    quote: {source: W02, text: "Electrical and mechanical inspection signed off / approved by the local inspector"}
+    locator: "FPL net metering guidelines, key guideline 4; Tier 1 agreement section 3.4; Boca Raton checklist inspection list"
+    interpretation_note: "Mapping FPL's 'mechanical' sign-off to the city's STS solar-attachment inspection is a project interpretation (AS-05)."
+
+  - id: R-09
+    name: Inverter listing and utility-interactive statement
+    kind: sourced
+    check: "Equipment summary states a UL 1741 listing and a utility-interactive (automatic isolation) function. Presence of the statement only; certification itself is not verified."
+    inputs: [inverter_ul1741, inverter_utility_interactive]
+    severity: Blocking
+    sources: [W03, W08, W02]
+    quote: {source: W03, text: "shall include a utility-interactive inverter"}
+    locator: "Tier 1 agreement sections 3.1, 3.2, 5.1; rule 25-6.065(4)(b)-(c); FPL key guideline 1"
+
+  - id: R-10
+    name: Pre-approval and agreement recorded
+    kind: sourced
+    check: "Application summary shows an FPL pre-approval reference and date and the customer's interconnection-agreement signature date."
+    inputs: [preapproval_ref, preapproval_date, ia_signed_date]
+    severity: Blocking
+    sources: [W01]
+    quote: {source: W01, text: "Get your system size pre-approved before installation"}
+
+  - id: R-11
+    name: Cross-document consistency
+    kind: design
+    check: "Current normalized values of project_id, account_alias, service_address, permit_number, module_model, module_count, dc_kw_stated and inverter_model agree across documents; every disagreement becomes one conflict flag that links all sources. No winner is chosen automatically."
+    inputs: [project_id, account_alias, service_address, permit_number, module_model, module_count, dc_kw_stated, inverter_model]
+    severity: Blocking
+    sources: [C3]
+    rationale: "G-02: preserve disagreements and their sources."
+
+  - id: R-12
+    name: Current versions and complete review (readiness guard)
+    kind: design
+    check: "At commit: expected document and rule-pack versions are current; all required observations reviewed; zero Blocking, Unresolved or OutOfScope flags; actor holds Reviewer role on the project."
+    severity: Guard
+    sources: [C3]
+
+  - id: R-13
+    name: Internal and external decisions stay separate
+    kind: sourced
+    check: "Internal readiness never writes city permit status, FPL application status, meter installation or permission to operate."
+    severity: Guard
+    sources: [W01]
+    quote: {source: W01, text: "We’ll review and approve your application or return it for deficiencies"}
+
+inactive:
+  - id: R-X1
+    name: Notice of Commencement threshold
+    status: "Not activated: source conflict and different checkpoint"
+    detail: "Two City of Boca Raton checklists state different contract-value thresholds for a Notice of Commencement. RP-1.0 does not pick one; issuer clarification is requested (OQ-02). It also belongs to the permit-application checkpoint, not CP-FINAL."
+    quotes:
+      - {source: W04, text: "required to be submitted when the contract price is greater than $2,500.00"}
+      - {source: W05, text: "A certified NOC is required on Building permits with a value"}

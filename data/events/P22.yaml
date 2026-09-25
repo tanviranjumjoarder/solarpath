@@ -1,0 +1,4 @@
+project: P22
+events:
+- event: provider_malformed_output
+  expect: output quarantined; nothing becomes a candidate

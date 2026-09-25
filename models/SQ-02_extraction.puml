@@ -1,0 +1,44 @@
+@startuml SQ-02
+!include theme.puml
+title SQ-02  Extraction, validation and covered checks (FR-07 to FR-13)
+autonumber
+participant "Workflow\nOrchestrator" as WO
+participant "GenAI Extraction\nService" as GX <<ai>>
+participant "Validation\n(schema, literal, units)" as VAL
+participant "Rule Engine\nRP-1.0" as RE
+database "Fact Store +\nCase Store" as FS <<store>>
+WO -> FS : claimJob(jobId) with lease
+alt GenAI enabled and budget remaining
+  WO -> GX : extract(documentText, fieldSchema, promptVersion)
+  GX --> WO : candidate JSON
+else GenAI off or cap reached
+  WO -> WO : DeterministicReader.extract(documentText)
+end
+WO -> VAL : validateSchema(candidates)
+alt #FEE2E2 unknown fields or malformed JSON
+  VAL --> WO : quarantine whole output (see SQ-05)
+else schema valid
+  loop each observation
+    VAL -> VAL : rawText found on cited page and span?
+    alt #FEE2E2 not found
+      VAL -> VAL : valueStatus = Unsupported
+    else found
+      VAL -> VAL : normalize units (W<->kW only; kWh = IncompatibleUnit)
+    end
+  end
+  VAL -> FS : store observations (reviewStatus = Unreviewed)
+  WO -> RE : evaluate(projectId, currentVersions)
+  RE -> FS : read context and current observations
+  alt #FEE2E2 context unknown / not matching
+    RE -> FS : flag R-01 Unresolved or OutOfScope
+  else context matches RP-1.0
+    RE -> RE : R-02..R-10 checks, R-11 conflicts,\nDC = n x W / 1000, GPR = DC x 0.85
+    RE -> FS : upsert flags (rule, severity, field, sources)
+  end
+end
+WO -> FS : job Succeeded | Failed, audit event
+note over GX
+  Document text is data. Instruction-like text
+  (P19) becomes a Review flag, never an action.
+end note
+@enduml

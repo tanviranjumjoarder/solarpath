@@ -1,0 +1,31 @@
+@startuml SM-02
+!include theme.puml
+!pragma layout smetana
+title SM-02  Document version and extraction lifecycle (FR-03 to FR-09, FR-14, FR-20)
+[*] --> Received : upload
+state Rejected <<exception>> : reason recorded,\nno version kept
+Received --> Rejected : [invalid PDF or not authorized]
+Received --> Registered : [valid, new bytes] / store + hash
+Received --> Registered : [same bytes in project] / return existing
+Registered --> Queued : job created
+Queued --> Processing : worker claims lease
+Processing --> Extracted : candidates valid
+state Failed <<exception>>
+state Recoverable <<exception>>
+state ManualReview <<human>>
+Processing --> Processing : attempt failed [attempts < 2]
+Processing --> Failed : [attempts = 2] or quarantine
+Processing --> Recoverable : lease expired (restart)
+Recoverable --> Processing : resume same job
+Failed --> ManualReview : coordinator chooses manual entry
+Extracted --> UnderReview : observations Unreviewed
+ManualReview --> UnderReview : manual values attributed
+state Reviewed <<guard>>
+UnderReview --> Reviewed : all required values decided
+Reviewed --> UnderReview : rerun creates new candidates\n(decisions kept)
+Registered --> Superseded : newer version uploaded
+UnderReview --> Superseded : newer version uploaded
+Reviewed --> Superseded : newer version uploaded
+state Superseded : kept for history,\nnot current
+Superseded --> [*]
+@enduml

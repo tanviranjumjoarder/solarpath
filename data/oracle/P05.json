@@ -1,0 +1,467 @@
+{
+  "project": "P05",
+  "family": "F2",
+  "split": "dev",
+  "layout": "L1",
+  "rule_pack": "RP-1.0",
+  "gold_record": {
+    "project_id": "ECS-26-1428",
+    "customer_alias": "Lena Marchetti-Vos",
+    "account_alias": "SYN-ACCT-7156-1365",
+    "street_no": 1226,
+    "street": "NW Demo Mangrove Ter",
+    "city": "Boca Raton",
+    "zip": "33434",
+    "jurisdiction": "City of Boca Raton",
+    "utility": "Florida Power & Light (FPL)",
+    "program": "Net metering – new installation",
+    "system_type": "Rooftop photovoltaic (PV)",
+    "storage": "None",
+    "service_amps": 200,
+    "service_voltage": "120/240 V, single-phase",
+    "annual_consumption_kwh": 13900,
+    "est_annual_production_kwh": 9328,
+    "preapproval_ref": "SYN-NM-2026-31344",
+    "permit_number": "SYN-E26-007947",
+    "dc_kw": "6.32",
+    "dc_style": "kw",
+    "installer": "Example Coast Solar LLC",
+    "module_make": "SYNMOD (fictional)",
+    "module_model": "SYN-M395-BF",
+    "module_w": 395,
+    "module_count": 16,
+    "inverter_make": "SYNINV (fictional)",
+    "inverter_model": "SYN-INV S5000",
+    "inverter_type": "String inverter",
+    "inverter_ac_kw": "5.0",
+    "inverter_count": 1,
+    "inverter_ul1741": "Listed to UL 1741 (per datasheet)",
+    "inverter_utility_interactive": "Yes – utility-interactive, automatic isolation on grid outage",
+    "array_config": "2 strings (8 + 8 modules)",
+    "ac_disconnect": "AC disconnect adjacent to meter (educational description)",
+    "interconnection_point": "Load-side breaker in main panel (educational description)",
+    "building_department": "City of Boca Raton Building Department",
+    "work_description": "Install 6.32 kW DC roof-mounted solar photovoltaic (PV) system; utility-interactive inverter; no battery storage",
+    "inspection_sts_status": "Approved",
+    "inspection_ele_rough_status": "Approved",
+    "inspection_ele_final_status": "Approved",
+    "coordinator": "Casey Montrose",
+    "next_owner": "Sam Ortiz-Reyes (internal reviewer)",
+    "fpl_status": "Not yet submitted",
+    "preapproval_date": "2026-04-19",
+    "ia_signed_date": "2026-04-21",
+    "permit_issue_date": "2026-05-20",
+    "inspection_sts_date": "2026-06-13",
+    "inspection_ele_rough_date": "2026-06-18",
+    "inspection_ele_final_date": "2026-06-24",
+    "gross_power_rating_kw_ac": "5.3720"
+  },
+  "documents": {
+    "P05-APP-v1": {
+      "slot": "APP",
+      "version": 1,
+      "arrival": "base",
+      "supersedes": null,
+      "fields": {
+        "project_id": {
+          "raw": "ECS-26-1428",
+          "normalized": "ECS-26-1428",
+          "status": "Present",
+          "page": 1
+        },
+        "customer_alias": {
+          "raw": "Lena Marchetti-Vos",
+          "normalized": "Lena Marchetti-Vos",
+          "status": "Present",
+          "page": 1
+        },
+        "account_alias": {
+          "raw": "SYN-ACCT-7156-1365",
+          "normalized": "SYN-ACCT-7156-1365",
+          "status": "Present",
+          "page": 1
+        },
+        "service_address": {
+          "raw": "1226 NW Demo Mangrove Ter, Boca Raton, FL 33434",
+          "normalized": "1226 NW Demo Mangrove Ter, Boca Raton, FL 33434",
+          "status": "Present",
+          "page": 1
+        },
+        "jurisdiction": {
+          "raw": "City of Boca Raton",
+          "normalized": "City of Boca Raton",
+          "status": "Present",
+          "page": 1
+        },
+        "utility": {
+          "raw": "Florida Power & Light (FPL)",
+          "normalized": "Florida Power & Light (FPL)",
+          "status": "Present",
+          "page": 1
+        },
+        "program": {
+          "raw": "Net metering – new installation",
+          "normalized": "Net metering – new installation",
+          "status": "Present",
+          "page": 1
+        },
+        "system_type": {
+          "raw": "Rooftop photovoltaic (PV)",
+          "normalized": "Rooftop photovoltaic (PV)",
+          "status": "Present",
+          "page": 1
+        },
+        "storage": {
+          "raw": "None",
+          "normalized": "None",
+          "status": "Present",
+          "page": 1
+        },
+        "service_amps": {
+          "raw": "200 A",
+          "normalized": 200,
+          "status": "Present",
+          "page": 1
+        },
+        "service_voltage": {
+          "raw": "120/240 V, single-phase",
+          "normalized": "120/240 V, single-phase",
+          "status": "Present",
+          "page": 1
+        },
+        "annual_consumption_kwh": {
+          "raw": "13,900 kWh",
+          "normalized": 13900,
+          "status": "Present",
+          "page": 1
+        },
+        "est_annual_production_kwh": {
+          "raw": "9,328 kWh",
+          "normalized": 9328,
+          "status": "Present",
+          "page": 1
+        },
+        "preapproval_ref": {
+          "raw": "SYN-NM-2026-31344",
+          "normalized": "SYN-NM-2026-31344",
+          "status": "Present",
+          "page": 1
+        },
+        "preapproval_date": {
+          "raw": "2026-04-19",
+          "normalized": "2026-04-19",
+          "status": "Present",
+          "page": 1
+        },
+        "ia_signed_date": {
+          "raw": "2026-04-21",
+          "normalized": "2026-04-21",
+          "status": "Present",
+          "page": 1
+        },
+        "permit_number": {
+          "raw": "SYN-E26-007947",
+          "normalized": "SYN-E26-007947",
+          "status": "Present",
+          "page": 1
+        },
+        "dc_kw_stated": {
+          "raw": "6.32 kW DC",
+          "normalized": "6.320",
+          "status": "Present",
+          "page": 1
+        },
+        "installer": {
+          "raw": "Example Coast Solar LLC",
+          "normalized": "Example Coast Solar LLC",
+          "status": "Present",
+          "page": 1
+        }
+      }
+    },
+    "P05-EQS-v1": {
+      "slot": "EQS",
+      "version": 1,
+      "arrival": "base",
+      "supersedes": null,
+      "fields": {
+        "project_id": {
+          "raw": "ECS-26-1428",
+          "normalized": "ECS-26-1428",
+          "status": "Present",
+          "page": 1
+        },
+        "module_make": {
+          "raw": "SYNMOD (fictional)",
+          "normalized": "SYNMOD (fictional)",
+          "status": "Present",
+          "page": 1
+        },
+        "module_model": {
+          "raw": "SYN-M395-BF",
+          "normalized": "SYN-M395-BF",
+          "status": "Present",
+          "page": 1
+        },
+        "module_w": {
+          "raw": "395 W",
+          "normalized": 395,
+          "status": "Present",
+          "page": 1
+        },
+        "module_count": {
+          "raw": "16",
+          "normalized": 16,
+          "status": "Present",
+          "page": 1
+        },
+        "dc_kw_stated": {
+          "raw": "6.32 kW DC",
+          "normalized": "6.320",
+          "status": "Present",
+          "page": 1
+        },
+        "inverter_make": {
+          "raw": "SYNINV (fictional)",
+          "normalized": "SYNINV (fictional)",
+          "status": "Present",
+          "page": 1
+        },
+        "inverter_model": {
+          "raw": "SYN-INV S5000",
+          "normalized": "SYN-INV S5000",
+          "status": "Present",
+          "page": 1
+        },
+        "inverter_type": {
+          "raw": "String inverter",
+          "normalized": "String inverter",
+          "status": "Present",
+          "page": 1
+        },
+        "inverter_ac_kw": {
+          "raw": "5.0 kW AC",
+          "normalized": "5.0",
+          "status": "Present",
+          "page": 1
+        },
+        "inverter_count": {
+          "raw": "1",
+          "normalized": 1,
+          "status": "Present",
+          "page": 1
+        },
+        "inverter_ul1741": {
+          "raw": "Listed to UL 1741 (per datasheet)",
+          "normalized": "Listed to UL 1741 (per datasheet)",
+          "status": "Present",
+          "page": 1
+        },
+        "inverter_utility_interactive": {
+          "raw": "Yes – utility-interactive, automatic isolation on grid outage",
+          "normalized": "Yes – utility-interactive, automatic isolation on grid outage",
+          "status": "Present",
+          "page": 1
+        }
+      }
+    },
+    "P05-SLD-v1": {
+      "slot": "SLD",
+      "version": 1,
+      "arrival": "base",
+      "supersedes": null,
+      "fields": {
+        "project_id": {
+          "raw": "ECS-26-1428",
+          "normalized": "ECS-26-1428",
+          "status": "Present",
+          "page": 1
+        },
+        "service_address": {
+          "raw": "1226 NW Demo Mangrove Ter, Boca Raton, FL 33434",
+          "normalized": "1226 NW Demo Mangrove Ter, Boca Raton, FL 33434",
+          "status": "Present",
+          "page": 1
+        },
+        "module_model": {
+          "raw": "SYN-M395-BF",
+          "normalized": "SYN-M395-BF",
+          "status": "Present",
+          "page": 1
+        },
+        "module_count": {
+          "raw": "16",
+          "normalized": 16,
+          "status": "Present",
+          "page": 1
+        },
+        "array_config": {
+          "raw": "2 strings (8 + 8 modules)",
+          "normalized": "2 strings (8 + 8 modules)",
+          "status": "Present",
+          "page": 1
+        },
+        "dc_kw_stated": {
+          "raw": "6.32 kW DC",
+          "normalized": "6.320",
+          "status": "Present",
+          "page": 1
+        },
+        "inverter_model": {
+          "raw": "SYN-INV S5000",
+          "normalized": "SYN-INV S5000",
+          "status": "Present",
+          "page": 1
+        },
+        "ac_disconnect": {
+          "raw": "AC disconnect adjacent to meter (educational description)",
+          "normalized": "AC disconnect adjacent to meter (educational description)",
+          "status": "Present",
+          "page": 1
+        },
+        "interconnection_point": {
+          "raw": "Load-side breaker in main panel (educational description)",
+          "normalized": "Load-side breaker in main panel (educational description)",
+          "status": "Present",
+          "page": 1
+        }
+      }
+    },
+    "P05-HND-v1": {
+      "slot": "HND",
+      "version": 1,
+      "arrival": "base",
+      "supersedes": null,
+      "fields": {
+        "project_id": {
+          "raw": "ECS-26-1428",
+          "normalized": "ECS-26-1428",
+          "status": "Present",
+          "page": 1
+        },
+        "account_alias": {
+          "raw": "SYN-ACCT-7156-1365",
+          "normalized": "SYN-ACCT-7156-1365",
+          "status": "Present",
+          "page": 1
+        },
+        "coordinator": {
+          "raw": "Casey Montrose",
+          "normalized": "Casey Montrose",
+          "status": "Present",
+          "page": 1
+        },
+        "next_owner": {
+          "raw": "Sam Ortiz-Reyes (internal reviewer)",
+          "normalized": "Sam Ortiz-Reyes (internal reviewer)",
+          "status": "Present",
+          "page": 1
+        },
+        "fpl_status": {
+          "raw": "Not yet submitted",
+          "normalized": "Not yet submitted",
+          "status": "Present",
+          "page": 1
+        }
+      }
+    },
+    "P05-PMT-v1": {
+      "slot": "PMT",
+      "version": 1,
+      "arrival": "supplementary",
+      "supersedes": null,
+      "fields": {
+        "permit_number": {
+          "raw": "SYN-E26-007947",
+          "normalized": "SYN-E26-007947",
+          "status": "Present",
+          "page": 1
+        },
+        "building_department": {
+          "raw": "City of Boca Raton Building Department",
+          "normalized": "City of Boca Raton Building Department",
+          "status": "Present",
+          "page": 1
+        },
+        "service_address": {
+          "raw": "1226 NW Demo Mangrove Ter, Boca Raton, FL 33434",
+          "normalized": "1226 NW Demo Mangrove Ter, Boca Raton, FL 33434",
+          "status": "Present",
+          "page": 1
+        },
+        "work_description": {
+          "raw": "Install 6.32 kW DC roof-mounted solar photovoltaic (PV) system; utility-interactive inverter; no battery storage",
+          "normalized": "Install 6.32 kW DC roof-mounted solar photovoltaic (PV) system; utility-interactive inverter; no battery storage",
+          "status": "Present",
+          "page": 1
+        },
+        "installer": {
+          "raw": "Example Coast Solar LLC",
+          "normalized": "Example Coast Solar LLC",
+          "status": "Present",
+          "page": 1
+        },
+        "permit_issue_date": {
+          "raw": "2026-05-20",
+          "normalized": "2026-05-20",
+          "status": "Present",
+          "page": 1
+        },
+        "inspection_sts_status": {
+          "raw": "Approved",
+          "normalized": "Approved",
+          "status": "Present",
+          "page": 1
+        },
+        "inspection_sts_date": {
+          "raw": "2026-06-13",
+          "normalized": "2026-06-13",
+          "status": "Present",
+          "page": 1
+        },
+        "inspection_ele_rough_status": {
+          "raw": "Approved",
+          "normalized": "Approved",
+          "status": "Present",
+          "page": 1
+        },
+        "inspection_ele_rough_date": {
+          "raw": "2026-06-18",
+          "normalized": "2026-06-18",
+          "status": "Present",
+          "page": 1
+        },
+        "inspection_ele_final_status": {
+          "raw": "Approved",
+          "normalized": "Approved",
+          "status": "Present",
+          "page": 1
+        },
+        "inspection_ele_final_date": {
+          "raw": "2026-06-24",
+          "normalized": "2026-06-24",
+          "status": "Present",
+          "page": 1
+        }
+      }
+    }
+  },
+  "expected_flags": [
+    {
+      "rule": "R-02",
+      "severity": "Blocking",
+      "field": "slot.PMT",
+      "docs": []
+    }
+  ],
+  "expected_flags_after_revision": [],
+  "expected_readiness": "Blocked",
+  "mutations": [
+    {
+      "id": "M05a",
+      "op": "drop_slot",
+      "slot": "PMT"
+    }
+  ],
+  "note": ""
+}

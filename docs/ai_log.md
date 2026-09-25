@@ -1,0 +1,16 @@
+# Development AI log
+
+Tools: ChatGPT (early ideation, per the author's notes); Claude (Anthropic) in the Claude Code desktop app, 24-25 Sep 2026. The author directed the work and is responsible for the submitted content.
+
+| ID | Task | AI candidate | Decision | Validation / reason |
+|---|---|---|---|---|
+| AI-01 | Problem ideation | 16 ideas incl. PBS billing review | Revised | Chose US solar interconnection so the instructor can verify the context |
+| AI-02 | Review of report v1 | Found claims of a pack and executed checks not in the submission | Accepted | Folder search confirmed; pack rebuilt and checks re-run |
+| AI-03 | Source verification | Retrieved W01-W08, C2, C3; FPL 7-step process; Rule 25-6.065 text | Accepted | EV-05 checks quotes; hashes recorded |
+| AI-04 | Rule candidates | Fixed 12 kW threshold; single city checklist | Rejected | Tier 1 = 10 kW AC GPR; city checklists conflict, R-X1 inactive |
+| AI-05 | Generator | Generator, spec, oracle | Revised | Validator caught lowercased prose values; review caught P23 rounding |
+| AI-06 | Requirements | 25 FR, 18 NFR, UR, AIR | Revised | Measurability test flagged 6 NFRs; rewritten with numeric targets |
+| AI-07 | UML | 19 PlantUML models | Revised | EV-03 found missing CMP-01 components and SM-01 transition; fixed; ACT-01 and PKG-01 narrowed for print legibility |
+| AI-08 | Report | HTML/PDF report | Revised | Self-review removed overstated rule-sourcing claim and a hand-typed count |
+
+Runtime provenance for GenAI extraction (AIR-09) will be logged separately by the application.

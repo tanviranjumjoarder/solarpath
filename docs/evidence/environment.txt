@@ -1,0 +1,6 @@
+run_utc: 2026-09-25T15:30:12Z
+python: Python 3.14.7
+platform: Darwin arm64
+plantuml: PlantUML version 1.2026.8 / 149874a [2026-09-05 15:59:17 UTC]
+reportlab: 5.0.1
+pdfplumber: 0.11.10

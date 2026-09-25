@@ -1,0 +1,74 @@
+@startuml ACT-01
+!include theme.puml
+skinparam defaultFontSize 16
+skinparam ArrowFontSize 14
+skinparam SwimlaneTitleFontSize 15
+skinparam TitleFontSize 17
+title ACT-01  Current work before the FPL application (no SolarPath)
+
+|#FFFBEB|Coordinator|
+start
+:**TRIGGER** City posts the
+final inspection result; <<#FDE68A>>
+|#F8FAFC|City Building Dept|
+:Publish permit and
+inspection status;
+-> permit record\n(portal screen print);
+|Coordinator|
+repeat
+  :Gather current files from email,
+  shared folder and portal prints
+  (version = file name + email date);
+  :Compare 8+ values across
+  5 documents **by hand**; <<#FEE2E2>>
+  if (Missing or\nconflicting?) then (yes)
+    :Email or call whoever
+might own the gap;
+    -> clarification\nrequest;
+    |#FFFBEB|Field crew / homeowner|
+    :Reply with correction
+or new file;
+    -> reply (email,\ntext message);
+    |Coordinator|
+    :File the reply, note
+which copy is current;
+  else (no)
+  endif
+repeat while (Gap still open?) is (yes) not (no)
+|#FFFBEB|Internal reviewer|
+:Review the assembled package;
+if (Technical\nquestion?) then (yes)
+  :**ESCALATE** to a
+  qualified professional; <<#FEE2E2>>
+  -> referral with evidence;
+  :Record answer,
+request re-check;
+else (no)
+endif
+:**DECISION** Approve
+internal handoff; <<#DCFCE7>>
+-> approved package;
+|Coordinator|
+:Submit in FPL portal
+(FPL step 5);
+|#F8FAFC|FPL|
+:Review application;
+if (Deficient?) then (yes)
+  :Return for deficiencies
+  (notice within 10 business
+  days, Rule 25-6.065(7)(b)); <<#FEE2E2>>
+  -> deficiency notice (email);
+  |Coordinator|
+  :**REWORK LOOP**
+fix and resubmit; <<#FEE2E2>>
+  detach
+else (no)
+  |FPL|
+  :Approve, install
+bi-directional meter;
+  :**OUTCOME** Permission
+  to operate (FPL step 7); <<#DCFCE7>>
+  stop
+endif
+$legend_std()
+@enduml

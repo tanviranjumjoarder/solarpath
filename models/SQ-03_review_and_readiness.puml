@@ -1,0 +1,35 @@
+@startuml SQ-03
+!include theme.puml
+title SQ-03  Correction, re-evaluation and guarded readiness (FR-14 to FR-18)
+autonumber
+actor Reviewer <<human>>
+participant "Review\nWorkbench" as UI <<human>>
+participant "Review\nService" as RV
+participant "Readiness\nGuard" as RG <<guard>>
+database "Case Store +\nDocument Store" as CS <<store>>
+Reviewer -> UI : correct(observation, value, reason, sourceRef)
+UI -> RV : decide(obsId, Corrected, value, reason, sourceRef)
+RV -> CS : appendDecision (candidate kept)
+RV -> CS : re-run affected rules (FR-15)
+CS --> RV : flags now open / closed
+RV --> UI : updated flags and review status (text)
+Reviewer -> UI : accept readiness
+UI -> RG : accept(projectId, expectedVersions, rulePackVersion)
+RG -> CS : BEGIN IMMEDIATE\ncheck role, versions current, all reviewed,\nzero Blocking/Unresolved/OutOfScope flags
+alt #FEE2E2 any guard condition fails
+  CS --> RG : failed conditions
+  RG -> CS : ROLLBACK, audit(refused, reasons)
+  RG --> UI : refused: reasons + re-review task
+else all conditions hold
+  RG -> CS : write ReadinessDecision, freeze snapshot refs, COMMIT
+  RG -> RG : render PDF from frozen refs
+  alt #FEE2E2 render fails
+    RG -> CS : report state Failed (decision kept)
+    RG --> UI : accepted, report failed: retry export
+  else rendered
+    RG -> CS : store report bytes + sha256, audit
+    RG --> UI : accepted, report ready\n("Internal review of covered checks only")
+  end
+end
+UI --> Reviewer : result shown as text
+@enduml

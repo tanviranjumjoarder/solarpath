@@ -1,0 +1,262 @@
+# Diagram register: one card per figure (format follows SWE-4 pp.27-28:
+# key question answered / who we communicate to / why this model matters).
+# sdlc = stage in SWE-4 p.42 "Models across the SDLC".
+diagrams:
+  - id: ACT-01
+    file: ACT-01_current_work.puml
+    type: Activity (current work)
+    perspective: Behavioral
+    lecture: "SWE-4 p.35; assignment section 3"
+    title: "Current work: final evidence review before the FPL application"
+    question: "How is a package checked today, where does it loop, and who decides?"
+    audience: "Instructor, installer coordinator, reviewer"
+    why: "Reference visual for the scenario: trigger, sources, handoffs, escalation, both rework loops, outcome."
+    sdlc: Requirements
+    requirements: [FR-01, FR-12, FR-13, FR-16, FR-22]
+    status: "Current-work hypothesis (AS-01); grounded in W01 steps 3-7 and W08 (7)(b)"
+  - id: CTX-01
+    file: CTX-01_context.puml
+    type: Context view (not a UML type)
+    perspective: External
+    lecture: "SWE-4 p.20"
+    title: "System context and authority boundaries"
+    question: "What crosses the SolarPath boundary, and what stays outside?"
+    audience: "All stakeholders"
+    why: "Fixes scope: SolarPath never submits, signs, pays or certifies; FPL and the city decide."
+    sdlc: Requirements
+    requirements: [FR-01, FR-02, FR-18, FR-22]
+    status: Design
+  - id: UC-01
+    file: UC-01_use_cases.puml
+    type: Use case
+    perspective: Behavioral (interaction)
+    lecture: "SWE-4 p.29"
+    title: "Actor goals supported by the first release"
+    question: "Which goals does each actor reach with the first release?"
+    audience: "Stakeholders, instructor"
+    why: "Shows the retained authority split: only the Reviewer reaches 'Accept internal readiness'."
+    sdlc: Requirements
+    requirements: [FR-01, FR-02, FR-03, FR-04, FR-05, FR-06, FR-07, FR-14, FR-16, FR-17, FR-18, FR-22, FR-23, FR-24, FR-25]
+    status: Design
+  - id: ACT-02
+    file: ACT-02_proposed_workflow.puml
+    type: Activity (proposed)
+    perspective: Behavioral
+    lecture: "SWE-4 p.35"
+    title: "Proposed workflow with exception loops"
+    question: "How will work flow with SolarPath, including rejections, retries and refusals?"
+    audience: "Coordinator, reviewer, developers"
+    why: "Contrasts with ACT-01: comparison, tracking and guard move into the system; decisions stay human."
+    sdlc: Design
+    requirements: [FR-03, FR-05, FR-07, FR-08, FR-10, FR-11, FR-12, FR-14, FR-15, FR-16, FR-17, FR-18, FR-20, FR-22]
+    status: Design
+  - id: CLS-01
+    file: CLS-01_domain.puml
+    type: Class
+    perspective: Structural
+    lecture: "SWE-4 p.30"
+    title: "Domain model"
+    question: "What information does the system hold, and how is it related?"
+    audience: "Developers, architects"
+    why: "Separates candidate observations from human decisions and keeps versions append-only."
+    sdlc: Design
+    requirements: [FR-01, FR-04, FR-06, FR-07, FR-09, FR-13, FR-14, FR-16, FR-17, FR-18, FR-21, FR-22]
+    status: Design
+  - id: OBJ-01
+    file: OBJ-01_p12_snapshot.puml
+    type: Object
+    perspective: Structural
+    lecture: "SWE-4 p.31"
+    title: "Snapshot of P12 after extraction, before review"
+    question: "What does a real conflict look like at one moment?"
+    audience: "Reviewer, testers"
+    why: "Validates the class model against a concrete case; values are generated from the P12 oracle."
+    sdlc: Validation
+    requirements: [FR-08, FR-10, FR-13, FR-14, FR-16]
+    status: "Generated from data/oracle/P12.json"
+  - id: PKG-01
+    file: PKG-01_packages.puml
+    type: Package
+    perspective: Structural
+    lecture: "UML 2.5.1 (W09); extends SWE-4 set"
+    title: "Code packages and dependency direction"
+    question: "How will the code be organized, and which way may dependencies point?"
+    audience: "Developers, maintainers"
+    why: "Keeps the domain independent of UI, database and AI provider so each can be tested or swapped."
+    sdlc: Implementation
+    requirements: [NFR-16, NFR-17]
+    status: Design
+  - id: CMP-01
+    file: CMP-01_components.puml
+    type: Component
+    perspective: Structural
+    lecture: "SWE-4 p.32; C3 elements"
+    title: "Logical components and interfaces"
+    question: "Which components provide and require which interfaces?"
+    audience: "Architects, developers"
+    why: "Maps the design onto the course Document Intelligence and Case and Workflow Intelligence elements."
+    sdlc: Design
+    requirements: [FR-02, FR-07, FR-12, FR-16, FR-17, FR-18, FR-19, FR-21, FR-23, FR-24, FR-25]
+    status: Design
+  - id: DEP-01
+    file: DEP-01_deployment.puml
+    type: Deployment
+    perspective: Structural
+    lecture: "SWE-4 p.33"
+    title: "Local demonstration deployment"
+    question: "Where does each artifact run in the final-project demo?"
+    audience: "Operators, instructor"
+    why: "States the local, single-user limits honestly (CON-07) and where secrets live."
+    sdlc: Design
+    requirements: [NFR-02, NFR-09, NFR-12, NFR-15, NFR-18]
+    status: Design
+  - id: SQ-01
+    file: SQ-01_upload.puml
+    type: Sequence
+    perspective: Behavioral (interaction)
+    lecture: "SWE-4 p.34"
+    title: "Upload: authorize, validate, deduplicate, register"
+    question: "What happens, in order, when a coordinator uploads a file, including denial and duplicates?"
+    audience: "Developers, testers"
+    why: "Authorization precedes any lookup, so a guessed ID or hash reveals nothing."
+    sdlc: Validation
+    requirements: [FR-02, FR-03, FR-04, FR-05, FR-21]
+    status: Design
+    implies_states: [Received, Rejected, Registered, Queued]
+  - id: SQ-02
+    file: SQ-02_extraction.puml
+    type: Sequence
+    perspective: Behavioral (interaction)
+    lecture: "SWE-4 p.34"
+    title: "Extraction, validation and covered checks"
+    question: "How does a candidate become a checked (still unreviewed) observation?"
+    audience: "Developers, reviewer"
+    why: "Shows where AI stops and deterministic checks begin."
+    sdlc: Validation
+    requirements: [FR-07, FR-08, FR-09, FR-10, FR-11, FR-12, FR-13, FR-25]
+    status: Design
+    implies_states: [Processing, Extracted, Failed, OutOfScope, Blocked]
+  - id: SQ-03
+    file: SQ-03_review_and_readiness.puml
+    type: Sequence
+    perspective: Behavioral (interaction)
+    lecture: "SWE-4 p.34"
+    title: "Correction, re-evaluation and guarded readiness"
+    question: "How can a reviewer accept readiness safely, and when is it refused?"
+    audience: "Reviewer, instructor, developers"
+    why: "The highest-consequence interaction: the guard runs inside the commit."
+    sdlc: Validation
+    requirements: [FR-14, FR-15, FR-17, FR-18]
+    status: Design
+    implies_states: [Eligible, Accepted, UnderReview, Reviewed]
+  - id: SQ-04
+    file: SQ-04_revision_impact.puml
+    type: Sequence
+    perspective: Behavioral (interaction)
+    lecture: "SWE-4 p.34"
+    title: "Revision or rule change: impact and re-review"
+    question: "What happens to an accepted review when evidence or rules change?"
+    audience: "Maintainers, reviewer"
+    why: "History is preserved; currency is recomputed."
+    sdlc: Maintenance
+    requirements: [FR-06, FR-19, FR-21, FR-23]
+    status: Design
+    implies_states: [Stale, Superseded]
+  - id: SQ-05
+    file: SQ-05_failure_recovery.puml
+    type: Sequence
+    perspective: Behavioral (interaction)
+    lecture: "SWE-4 p.34"
+    title: "Provider failure, bounded retry and manual recovery"
+    question: "What does the user see when the AI provider fails or the worker restarts?"
+    audience: "Operators, testers"
+    why: "No false success, bounded cost, and a manual path always exists."
+    sdlc: Validation
+    requirements: [FR-09, FR-20, FR-21]
+    status: Design
+    implies_states: [Failed, Recoverable, ManualReview]
+  - id: IOV-01
+    file: IOV-01_interaction_overview.puml
+    type: Interaction overview
+    perspective: Behavioral (interaction)
+    lecture: "UML 2.5.1 (W09); extends SWE-4 set"
+    title: "How the five sequences chain end to end"
+    question: "In what order do the five interactions happen, and where do they loop?"
+    audience: "All readers"
+    why: "Lets a reader follow the whole process without reading five diagrams at once."
+    sdlc: Validation
+    requirements: [FR-17, FR-19, FR-20]
+    status: Design
+  - id: COM-01
+    file: COM-01_p12_conflict.puml
+    type: Communication
+    perspective: Behavioral (interaction)
+    lecture: "UML 2.5.1 (W09); extends SWE-4 set"
+    title: "Raising and resolving the P12 conflict"
+    question: "Which objects collaborate to raise and resolve one conflict?"
+    audience: "Developers"
+    why: "Shows collaboration links for the same case as OBJ-01 (generated from the same data)."
+    sdlc: Design
+    requirements: [FR-08, FR-13, FR-14, FR-16, FR-17]
+    status: "Generated from data/oracle/P12.json"
+  - id: TIM-01
+    file: TIM-01_retry_timing.puml
+    type: Timing
+    perspective: Behavioral (interaction)
+    lecture: "UML 2.5.1 (W09); extends SWE-4 set"
+    title: "Attempts, timeouts and job state over time"
+    question: "Do the retry limits hold in time, and what does the user see at each moment?"
+    audience: "Operators, testers"
+    why: "Makes the NFR-09 limits (2 attempts x 30 s) testable against a clock."
+    sdlc: Validation
+    requirements: [FR-20, NFR-09]
+    status: Design
+  - id: SM-01
+    file: SM-01_project_readiness.puml
+    type: State machine
+    perspective: Behavioral
+    lecture: "SWE-4 p.36"
+    title: "Project readiness lifecycle"
+    question: "Which states can a project be in, and what moves it between them?"
+    audience: "Reviewer, developers"
+    why: "Only guarded acceptance reaches Accepted; any change sends it to Stale."
+    sdlc: Maintenance
+    requirements: [FR-01, FR-11, FR-15, FR-17, FR-19, FR-22]
+    status: "Design; conformance test planned (Increment D)"
+  - id: SM-02
+    file: SM-02_document_version.puml
+    type: State machine
+    perspective: Behavioral
+    lecture: "SWE-4 p.36"
+    title: "Document version and extraction lifecycle"
+    question: "How does a single uploaded file move from receipt to review or history?"
+    audience: "Developers"
+    why: "Processing state and value status stay distinct; history is never deleted."
+    sdlc: Design
+    requirements: [FR-03, FR-04, FR-05, FR-06, FR-07, FR-09, FR-14, FR-20]
+    status: "Design; conformance test planned (Increment D)"
+
+not_used:
+  - {type: Composite structure, reason: "No component has internal parts whose wiring affects a requirement."}
+  - {type: Profile, reason: "Stereotypes are used only as labels; no UML extension is defined."}
+
+# Every sequence lifeline must exist as a CMP-01 component or a UC-01 actor.
+lifelines:
+  "Coordinator": {actor: Coordinator}
+  "Reviewer": {actor: Reviewer}
+  "Review\\nWorkbench": {component: "Human Review Workbench"}
+  "Intake\\nService": {component: "API / CLI Ingestion"}
+  "Access\\nControl": {component: "Access Control"}
+  "Document Store\\n+ Audit": {component: ["Document Store", "Outcome + Audit Record"]}
+  "Workflow\\nOrchestrator": {component: "Workflow Orchestrator"}
+  "GenAI Extraction\\nService": {component: "GenAI Extraction Service"}
+  "Validation\\n(schema, literal, units)": {component: "Validation"}
+  "Validation": {component: "Validation"}
+  "Rule Engine\\nRP-1.0": {component: "Rule Engine"}
+  "Rule Engine": {component: "Rule Engine"}
+  "Fact Store +\\nCase Store": {component: ["Knowledge / Fact Store", "Case Record + State Store"]}
+  "Review\\nService": {component: "Review Service"}
+  "Readiness\\nGuard": {component: "Readiness Guard"}
+  "Case Store +\\nDocument Store": {component: ["Case Record + State Store", "Document Store"]}
+  "Change Impact\\nService": {component: "Change Impact Service"}
+  "Case Store": {component: "Case Record + State Store"}

@@ -1,0 +1,853 @@
+<title>SolarPath Solution Design Report</title>
+<meta name="description" content="Assignment 1 Solution Design Report for SolarPath: evidence review before the FPL net-metering application.">
+<meta name="author" content="{{ a.name }} ({{ a.email }})">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+:root{
+  --bg:#F4F6FA; --surface:#FFFFFF; --surface-2:#EEF2F8; --ink:#0E1726; --muted:#56627A; --line:#D7DEE9;
+  --accent:#1F4FB8; --accent-ink:#FFFFFF; --accent-soft:#E5ECFB; --sun:#B85C0B; --sun-soft:#FDF0E2;
+  --ok:#146C43; --ok-soft:#DCF3E6; --warn:#8A5300; --warn-soft:#FDF1D6; --bad:#B42318; --bad-soft:#FDE4E1;
+  --ai:#5B2BC4; --ai-soft:#EEE8FD; --human:#9A4A00; --human-soft:#FEF1D8;
+  --shadow:0 1px 2px rgba(14,23,38,.06),0 4px 16px rgba(14,23,38,.05);
+  --display:"Archivo","Helvetica Neue",Arial,sans-serif; --body:"Source Sans 3","Segoe UI",Helvetica,Arial,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0B111D; --surface:#121A2A; --surface-2:#18233A; --ink:#E7ECF5; --muted:#9FAAC0; --line:#26324C;
+    --accent:#8FAAFF; --accent-ink:#0B111D; --accent-soft:#1B2850; --sun:#F2A65A; --sun-soft:#3A2614;
+    --ok:#6FD3A0; --ok-soft:#133526; --warn:#F2C46B; --warn-soft:#3A2C10; --bad:#FF9A8C; --bad-soft:#3F1714;
+    --ai:#C3AEFF; --ai-soft:#2A1F4D; --human:#F6C177; --human-soft:#3A2A12;
+    --shadow:0 1px 2px rgba(0,0,0,.4);
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0B111D; --surface:#121A2A; --surface-2:#18233A; --ink:#E7ECF5; --muted:#9FAAC0; --line:#26324C;
+  --accent:#8FAAFF; --accent-ink:#0B111D; --accent-soft:#1B2850; --sun:#F2A65A; --sun-soft:#3A2614;
+  --ok:#6FD3A0; --ok-soft:#133526; --warn:#F2C46B; --warn-soft:#3A2C10; --bad:#FF9A8C; --bad-soft:#3F1714;
+  --ai:#C3AEFF; --ai-soft:#2A1F4D; --human:#F6C177; --human-soft:#3A2A12;
+  --shadow:0 1px 2px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16.5px/1.6 var(--body);-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:2px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+h1,h2,h3,h4{font-family:var(--display);text-wrap:balance;line-height:1.2;margin:0}
+h2{font-size:1.75rem;font-weight:700;letter-spacing:-.01em}
+h3{font-size:1.2rem;font-weight:700;margin-top:.5rem}
+h4{font-size:1rem;font-weight:600}
+p{margin:0}
+.mono,code{font-family:var(--mono);font-size:.86em}
+.layout{display:grid;grid-template-columns:minmax(0,1fr);max-width:1320px;margin:0 auto;padding-inline:16px;gap:40px}
+@media (min-width:1100px){.layout{grid-template-columns:250px minmax(0,1fr);padding-inline:28px}}
+nav.toc{display:none}
+@media (min-width:1100px){
+  nav.toc{display:block;position:sticky;top:env(safe-area-inset-top,0px);align-self:start;max-height:100vh;overflow:auto;padding-block:28px}
+}
+nav.toc .brand{font:800 1.05rem var(--display);letter-spacing:.01em;margin-bottom:4px}
+nav.toc .sub{font-size:.8rem;color:var(--muted);margin-bottom:18px}
+nav.toc ol{list-style:none;margin:0;padding:0;display:grid;gap:1px}
+nav.toc a{display:grid;grid-template-columns:2.2em 1fr;gap:4px;padding:5px 8px;border-radius:6px;color:var(--muted);text-decoration:none;font-size:.88rem;line-height:1.3}
+nav.toc a:hover{background:var(--surface-2);color:var(--ink)}
+nav.toc a.active{background:var(--accent-soft);color:var(--ink);font-weight:600}
+nav.toc a span:first-child{font-family:var(--mono);font-size:.78rem;padding-top:1px}
+main{padding-block:28px 80px;display:grid;gap:56px;min-width:0}
+section{display:grid;gap:18px;min-width:0;scroll-margin-top:16px}
+.sec-head{display:grid;gap:6px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.eyebrow{font:600 .74rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.lede{font-size:1.06rem;color:var(--ink);max-width:72ch}
+.prose{display:grid;gap:12px;max-width:74ch}
+p.prose{display:block}
+.prose ul,.prose ol{margin:0;padding-left:1.2em;display:grid;gap:6px}
+.muted{color:var(--muted)}
+.small{font-size:.88rem}
+
+/* cover */
+.cover{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:28px;display:grid;gap:20px;position:relative;overflow:hidden}
+.cover::after{content:"";position:absolute;inset:auto -60px -60px auto;width:260px;height:260px;border-radius:50%;
+  background:radial-gradient(circle,var(--sun-soft) 0 45%,transparent 46%);opacity:.9;pointer-events:none}
+.cover .kicker{font:600 .78rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--sun)}
+.cover h1{font-size:clamp(1.9rem,4vw,2.9rem);font-weight:800;letter-spacing:-.02em;max-width:22ch}
+.cover .subtitle{font-size:1.12rem;color:var(--muted);max-width:60ch}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px 24px;font-size:.92rem;position:relative;z-index:1}
+.meta div{display:grid;gap:2px}
+.meta dt{font:600 .7rem var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.meta dd{margin:0}
+.legend-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.85rem;position:relative;z-index:1}
+
+/* evidence badges */
+.ev{display:inline-flex;align-items:center;gap:5px;font:600 .72rem/1 var(--mono);letter-spacing:.02em;padding:4px 8px;border-radius:999px;border:1px solid transparent;white-space:nowrap;vertical-align:1px}
+.ev::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.ev-ver{background:var(--ok-soft);color:var(--ok)}
+.ev-syn{background:var(--ai-soft);color:var(--ai)}
+.ev-asm{background:var(--warn-soft);color:var(--warn)}
+.ev-pln{background:var(--surface-2);color:var(--muted);border-color:var(--line)}
+.ev-exe{background:var(--accent-soft);color:var(--accent)}
+.ev-no{background:var(--bad-soft);color:var(--bad)}
+
+/* kpis */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:4px;align-content:start}
+.kpi .n{font:800 2.1rem/1 var(--display);letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--accent)}
+.kpi .l{font-weight:600}
+.kpi .s{font-size:.84rem;color:var(--muted)}
+.glance{display:grid;gap:14px}
+.ba{display:grid;grid-template-columns:1fr;gap:12px}
+@media (min-width:760px){.ba{grid-template-columns:1fr auto 1fr;align-items:stretch}}
+.ba .col{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:8px;align-content:start}
+.ba .col.before{border-top:4px solid var(--bad)}
+.ba .col.after{border-top:4px solid var(--ok)}
+.ba .arrow{display:grid;place-items:center;font:800 1.6rem var(--display);color:var(--muted)}
+.ba ul{margin:0;padding-left:1.1em;display:grid;gap:5px;font-size:.95rem}
+.oneliner{background:var(--accent-soft);border-radius:12px;padding:16px 18px;font-size:1.05rem;border-left:4px solid var(--accent)}
+
+/* cards and callouts */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px}
+.callout{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--sun);border-radius:10px;padding:14px 16px;display:grid;gap:6px;max-width:80ch}
+.callout.info{border-left-color:var(--accent)}
+.callout.bad{border-left-color:var(--bad)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:500 .76rem var(--mono);padding:3px 8px;border-radius:6px;background:var(--surface-2);border:1px solid var(--line);color:var(--ink);text-decoration:none;white-space:nowrap}
+a.chip:hover{border-color:var(--accent);color:var(--accent)}
+.chip.in{background:var(--ok-soft);border-color:transparent;color:var(--ok)}
+.chip.out{background:var(--bad-soft);border-color:transparent;color:var(--bad)}
+
+/* tables */
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.9rem;line-height:1.45}
+thead th{position:sticky;top:0;background:var(--surface-2);text-align:left;font:600 .78rem var(--display);letter-spacing:.02em;color:var(--ink);padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:bottom}
+tbody td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:color-mix(in srgb,var(--accent-soft) 45%,transparent)}
+td.id,th.id{font-family:var(--mono);font-size:.8rem;white-space:nowrap;font-weight:600}
+td.num{font-variant-numeric:tabular-nums;text-align:right}
+.req-table td:nth-child(2){min-width:280px}
+.tbl-caption{font-size:.84rem;color:var(--muted);margin-top:6px}
+tr.hl td{background:var(--accent-soft)!important}
+
+/* explorer */
+.explorer{display:flex;flex-wrap:wrap;gap:10px;align-items:end;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px}
+.explorer label{display:grid;gap:3px;font:600 .72rem var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.explorer input,.explorer select{font:inherit;font-size:.93rem;padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-width:0}
+.explorer input{width:min(320px,100%)}
+.explorer .count{font-size:.85rem;color:var(--muted);margin-left:auto;align-self:center}
+
+/* figures */
+figure{margin:0;display:grid;gap:10px;min-width:0}
+.fig{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.fig-head{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}
+.fig-head h3{margin:0;font-size:1.05rem}
+.fig-id{font:600 .8rem var(--mono);color:var(--accent);margin-right:6px}
+.fig-type{font:500 .74rem var(--mono);color:var(--muted)}
+.fig-canvas{background:#FFFFFF;padding:12px;overflow:auto;max-height:none}
+.fig-canvas svg.uml{display:block;width:100%;height:auto;max-width:100%}
+.fig-canvas.wide svg.uml{min-width:760px}
+.model-card{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 18px;padding:14px 16px;border-top:1px solid var(--line);background:var(--surface)}
+.model-card div{display:grid;gap:2px;align-content:start}
+.model-card dt{font:600 .68rem var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.model-card dd{margin:0;font-size:.9rem}
+.btn{font:600 .82rem var(--body);padding:6px 11px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.player{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;border-top:1px solid var(--line);background:var(--surface-2)}
+.player input[type=range]{flex:1;min-width:120px;accent-color:var(--accent)}
+.player .step{font:600 .8rem var(--mono);color:var(--muted);min-width:9ch}
+.overview{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.ov{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:4px;text-decoration:none;color:var(--ink);align-content:start}
+.ov:hover{border-color:var(--accent)}
+.ov .t{font:500 .72rem var(--mono);color:var(--muted)}
+.ov .q{font-size:.88rem}
+.persp{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.persp .card h4{margin-bottom:4px}
+
+/* lightbox */
+dialog.zoom{width:min(96vw,1400px);height:min(92vh,1000px);padding:0;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink)}
+dialog.zoom::backdrop{background:rgba(8,12,20,.6)}
+.zoom-bar{display:flex;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}
+.zoom-bar .ttl{font:600 .9rem var(--display);margin-right:auto}
+.zoom-stage{background:#fff;height:calc(100% - 52px);overflow:hidden;cursor:grab;touch-action:none}
+.zoom-stage svg{transform-origin:0 0;width:100%;height:auto}
+
+/* heat map, pipeline */
+.heat{max-width:560px}
+.heat text{fill:var(--ink);font:500 11px var(--mono)}
+.heat .ax{fill:var(--muted);font:600 11px var(--body)}
+.pipe{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;counter-reset:st}
+.pipe .st{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:4px;counter-increment:st;position:relative}
+.pipe .st::before{content:counter(st);font:700 .75rem var(--mono);color:var(--accent)}
+.pipe .st b{font-family:var(--display)}
+details{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+details summary{cursor:pointer;font-weight:600}
+.case-view{display:grid;gap:10px}
+.case-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}
+.case-grid div{background:var(--surface-2);border-radius:8px;padding:10px;display:grid;gap:2px}
+.case-grid dt{font:600 .68rem var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.case-grid dd{margin:0;font-weight:600}
+.state-pill{font:600 .75rem var(--mono);padding:3px 8px;border-radius:999px}
+.st-EligibleAfterReview{background:var(--ok-soft);color:var(--ok)}
+.st-Blocked{background:var(--bad-soft);color:var(--bad)}
+.st-OutOfScope{background:var(--warn-soft);color:var(--warn)}
+.quote{font-style:italic;color:var(--muted)}
+.interp{display:inline-block;margin-top:4px;padding:4px 8px;border-radius:6px;background:var(--warn-soft);color:var(--warn);font-size:.85em}
+#rules td:nth-child(2){min-width:240px;width:38%}
+footer.end{border-top:1px solid var(--line);padding-top:16px;font-size:.85rem;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+html{scroll-behavior:smooth}
+
+/* print (submission PDF) */
+@page{size:Letter;margin:14mm 13mm 16mm 13mm}
+@media print{
+  :root{--bg:#FFFFFF;--surface:#FFFFFF;--surface-2:#F1F4F9;--shadow:none}
+  body{font-size:10pt;line-height:1.38;background:#fff}
+  .layout{display:block;padding:0;max-width:none}
+  nav.toc,.explorer,.player,.no-print,.btn,dialog{display:none!important}
+  main{padding:0;gap:22px;display:block}
+  main>section{margin-bottom:18px}
+  section{gap:10px;display:block}
+  section>*+*{margin-top:10px}
+  .page-break{break-before:page}
+  h2{font-size:16pt}
+  h3{font-size:11.5pt}
+  .sec-head{padding-bottom:6px}
+  .prose{gap:7px}
+  .card{padding:10px 12px}
+  .grid2,.grid3{gap:8px}
+  .cover{box-shadow:none;border:0;padding:0}
+  .cover::after{display:none}
+  .fig,.card,.kpi,.callout,.ba .col,details{break-inside:avoid}
+  figure{break-inside:avoid}
+  .fig-canvas{padding:4px;overflow:visible}
+  .fig-canvas svg.uml{max-height:172mm;width:100%;height:auto}
+  .fig-canvas.wide svg.uml{min-width:0}
+  .tw{overflow:visible;border-radius:6px}
+  thead th{position:static}
+  table{font-size:7.9pt;line-height:1.32}
+  tbody td,thead th{padding:3.5px 6px}
+  thead th{font-size:7.4pt}
+  tr{break-inside:avoid}
+  tbody tr:hover td{background:none}
+  details{display:block}
+  details>*{display:block}
+  a{color:inherit;text-decoration:none}
+  .print-only{display:block!important}
+  #glance{break-before:page}
+  .print-toc{border-top:1px solid var(--line);padding-top:10px}
+  .print-toc ol{list-style:none;columns:2;column-gap:24px;padding-left:0;margin:6px 0 10px;font-size:10pt;line-height:1.6}
+  .cover{min-height:240mm;align-content:start}
+  .kpis{grid-template-columns:repeat(3,1fr);gap:8px}
+  .kpi{padding:10px}
+  .kpi .n{font-size:1.45rem}
+  .kpi .s{font-size:7.5pt}
+  .oneliner{padding:10px 12px;font-size:10pt}
+  .ba .col{padding:10px 12px}
+  .ba ul{font-size:9pt;gap:2px}
+  .cover{gap:12px}
+  .cover .subtitle{font-size:10.5pt}
+  .ba{grid-template-columns:1fr 1fr;gap:8px}
+  .ba .arrow{display:none}
+  .cover h1{max-width:none;font-size:22pt}
+  .fig.tall{break-before:page}
+  .fig.tall .fig-canvas svg.uml{max-height:196mm}
+  .model-card{padding:8px 12px;gap:6px 14px}
+  .model-card dd{font-size:8.2pt}
+  .fig-head{padding:8px 12px}
+  .fig.tall .model-card{break-before:auto}
+  .fig{break-inside:avoid}
+  .fig.tall{break-inside:auto}
+  .fig-canvas{break-inside:avoid}
+  .fig-head{break-after:avoid}
+  .req-table td:nth-child(2){min-width:0}
+}
+.print-only{display:none}
+</style>
+
+<div class="layout">
+<nav class="toc" aria-label="Contents">
+  <div class="brand">SolarPath</div>
+  <div class="sub">Solution Design Report {{ a.baseline }}</div>
+  <ol>
+    <li><a href="#glance"><span>&middot;</span><span>At a glance</span></a></li>
+    <li><a href="#s1"><span>1</span><span>Executive summary</span></a></li>
+    <li><a href="#s2"><span>2</span><span>Problem scenario</span></a></li>
+    <li><a href="#s21"><span>2.1</span><span>Proof of demand</span></a></li>
+    <li><a href="#s3"><span>3</span><span>Scenario reference diagram</span></a></li>
+    <li><a href="#s4"><span>4</span><span>Functional requirements</span></a></li>
+    <li><a href="#s5"><span>5</span><span>Non-functional requirements</span></a></li>
+    <li><a href="#s6"><span>6</span><span>AI operating context</span></a></li>
+    <li><a href="#s7"><span>7</span><span>Sources, rules and data</span></a></li>
+    <li><a href="#s8"><span>8</span><span>System models (UML)</span></a></li>
+    <li><a href="#s9"><span>9</span><span>Process and lifecycle</span></a></li>
+    <li><a href="#s10"><span>10</span><span>Scenarios and validation</span></a></li>
+    <li><a href="#s11"><span>11</span><span>Constraints and risks</span></a></li>
+    <li><a href="#s12"><span>12</span><span>Traceability and handoff</span></a></li>
+    <li><a href="#s13"><span>13</span><span>AI assistance record</span></a></li>
+    <li><a href="#appx"><span>A-F</span><span>Appendices</span></a></li>
+  </ol>
+</nav>
+
+<main id="top">
+<!-- ============================================================ COVER -->
+<header class="cover" aria-label="Title">
+  <div class="kicker">Solution Design Report &middot; Requirements baseline {{ a.baseline }}</div>
+  <h1>SolarPath: evidence review before the FPL net-metering application</h1>
+  <p class="subtitle">A requirements and system-modeling baseline for an AI-assisted tool that helps a residential solar installer's application coordinator find missing and conflicting evidence before submission, while every decision stays with an accountable person.</p>
+  <dl class="meta">
+    <div><dt>Project title</dt><dd>SolarPath: Evidence Review for Residential Solar Interconnection</dd></div>
+    <div><dt>Author</dt><dd>{{ a.name }} ({{ a.email }}) &middot; {{ a.z }}</dd></div>
+    <div><dt>Course</dt><dd>{{ a.course }}<br><span class="muted small">{{ a.materials }}</span></dd></div>
+    <div><dt>Deliverable</dt><dd>{{ a.assignment }}<br><span class="muted small">Instructor: {{ a.instructor }} &middot; {{ a.date }}</span></dd></div>
+  </dl>
+  <div class="legend-row"><strong class="small">Evidence labels used throughout:</strong>
+    <span class="ev ev-ver">Verified source</span><span class="ev ev-syn">Synthetic</span><span class="ev ev-asm">Assumption</span><span class="ev ev-pln">Planned</span><span class="ev ev-exe">Executed</span>
+  </div>
+  <div class="print-only print-toc"><h4>Contents</h4><ol>
+    <li><a href="#glance">At a glance</a></li><li><a href="#s1">1 Executive Summary</a></li><li><a href="#s2">2 Problem Scenario</a></li>
+    <li><a href="#s21">2.1 Proof of Demand</a></li><li><a href="#s3">3 Scenario Reference Diagram</a></li><li><a href="#s4">4 Functional Requirements and Validation Questions</a></li>
+    <li><a href="#s5">5 Non-Functional Requirements</a></li><li><a href="#s6">6 AI-Assisted Operating Context, Capabilities and Controls</a></li>
+    <li><a href="#s7">7 Sources, Rules and the Synthetic Evidence Pack</a></li><li><a href="#s8">8 System Models (19 figures, 12 UML types)</a></li>
+    <li><a href="#s9">9 Software Engineering Process and Lifecycle</a></li><li><a href="#s10">10 Scenarios, Acceptance and Validation</a></li>
+    <li><a href="#s11">11 Constraints, Assumptions, Open Questions and Risks</a></li><li><a href="#s12">12 Traceability and Mid-Term Handoff</a></li>
+    <li><a href="#s13">13 AI Assistance Record</a></li><li><a href="#appx">Appendices A to F: metadata, user requirements, lecture index, references, coverage, outreach kit</a></li>
+  </ol><p class="small muted">An interactive HTML version of this report (search, filters, zoomable diagrams, sequence step-through) accompanies this PDF.</p></div>
+</header>
+
+<!-- ============================================================ GLANCE -->
+<section id="glance" class="glance" aria-labelledby="glance-h">
+  <div class="sec-head"><div class="eyebrow">At a glance</div><h2 id="glance-h">One page for a busy reader</h2></div>
+  <p class="oneliner">Before a Florida installer submits a customer's net-metering application, a coordinator checks five or more documents against each other by hand. Anything missed comes back from FPL as a deficiency notice and adds another correction cycle before the customer may operate the system. SolarPath extracts the values, cites the page each one came from, flags what is missing or inconsistent, and assigns the follow-up. People still make every decision.</p>
+  <div class="kpis">
+    {% for k in kpis %}<div class="kpi"><div class="n">{{ k.n }}</div><div class="l">{{ k.label }}</div><div class="s">{{ k.sub }}</div></div>{% endfor %}
+  </div>
+  <div class="ba">
+    <div class="col before"><h4>Today (ACT-01) <span class="ev ev-asm">Assumption</span></h4>
+      <ul><li>Values compared by eye across application, equipment summary, system sheet, permit record and notes.</li><li>Current version known from file names and email dates.</li><li>Clarifications chased by email; nobody owns the gap in a visible place.</li><li>Errors surface as an FPL "return for deficiencies".</li></ul></div>
+    <div class="arrow" aria-hidden="true">&rarr;</div>
+    <div class="col after"><h4>With SolarPath (ACT-02) <span class="ev ev-pln">Planned</span></h4>
+      <ul><li>Each value is a candidate linked to its page; the reviewer accepts or corrects it.</li><li>13 versioned rules (7 based on public requirements, 6 stated design rules) flag missing, conflicting and out-of-scope items.</li><li>Every blocking flag has an owner and due date, or appears in an escalation queue.</li><li>Only a reviewer can accept readiness, and only with current versions and zero blockers.</li></ul></div>
+  </div>
+  <div class="grid3">
+    <div class="card"><h4><span class="ev ev-exe">Executed</span></h4><p class="small" style="margin-top:6px">{{ ev_data.passed + ev_reg.passed }} of {{ ev_data.tests + ev_reg.tests }} artifact checks pass: data pack, byte-identical regeneration, model consistency, requirements traceability, rule quotes against sources (Section 10.3).</p></div>
+    <div class="card"><h4><span class="ev ev-pln">Planned</span></h4><p class="small" style="margin-top:6px">{{ fr|length }} functional tests (TC) and {{ nfr|length }} quality tests (QT) run against the software built in the final project, Increments A to D. None has been run yet.</p></div>
+    <div class="card"><h4><span class="ev ev-no">Not yet obtained</span></h4><p class="small" style="margin-top:6px">A stakeholder interview. The outreach message and questions are ready (Appendix F); until then, workflow details are labeled assumptions.</p></div>
+  </div>
+</section>
+
+<!-- ============================================================ 1 -->
+<section id="s1" class="page-break" aria-labelledby="h1s">
+  <div class="sec-head"><div class="eyebrow">Section 1</div><h2 id="h1s">Executive Summary</h2></div>
+  <div class="prose">
+    <p><strong>Problem.</strong> Under Florida's net-metering rule, a customer's solar system may operate in parallel with the grid only after local code officials inspect it and the utility approves the interconnection <span class="ev ev-ver">W08 (5)(a), W03 &sect;3.4</span>. FPL's online process has seven steps: start, pre-approval, installation with an uploaded final permit, fee (above 10 kW AC), submission, approval or return for deficiencies, and permission to operate <span class="ev ev-ver">W01</span>. The utility must tell the customer within 10 business days whether the application is complete or how it is deficient <span class="ev ev-ver">W08 (7)(b)</span>. Each deficiency means another correction cycle, and operating before the new bi-directional meter is installed is prohibited <span class="ev ev-ver">W02 guideline 5</span>, so every cycle delays the customer's savings.</p>
+    <p><strong>Stakeholder need.</strong> The application coordinator at a small residential installer assembles the final evidence package after the city's final inspection. Today that means comparing account numbers, addresses, permit fields and equipment values across several documents by hand, tracking versions in email, and chasing whoever owns each gap <span class="ev ev-asm">Assumption AS-01</span>. The coordinator needs to see what is missing or inconsistent, where each value came from, and who must act next, before FPL sees the package.</p>
+    <p><strong>Proposed direction.</strong> SolarPath is a review workspace for one checkpoint (CP-FINAL: after the AHJ inspection, before FPL step 5). It registers the PDFs, extracts candidate values with page references (a GenAI extractor or a deterministic reader), applies a versioned pack of 13 rules (7 restate or interpret requirements in the Florida rule, FPL's guidelines and agreement; 6 are stated design rules), and tracks follow-up. A reviewer accepts or corrects every value and is the only role that can accept internal readiness. SolarPath never submits, signs, certifies or approves anything.</p>
+    <p><strong>Expected improvement.</strong> Fewer gaps reaching FPL, less repeated comparison, visible ownership of follow-up, and a report that shows exactly what was and was not checked. These are hypotheses to measure, not results: this report claims no time or cost saving.</p>
+    <p><strong>How I arrived at this problem.</strong> My background is in electricity distribution in Bangladesh, so utility interconnection was a natural area. I needed a scenario that a US instructor can check from public documents, so I compared candidate ideas (billing review, complaint routing, solar applications) and chose solar interconnection in Boca Raton, which is served by FPL and close to FAU. I then verified the workflow against eight public sources retrieved on 25 September 2026 (Appendix D).</p>
+    <p><strong>Scope, constraints and the decision this baseline supports.</strong> One context (City of Boca Raton, FPL, Tier 1 rooftop PV without storage), one checkpoint, public references and labeled synthetic data only, internal review only. The requirements baseline (25 FRs, 18 NFRs, 9 AI-assisted requirements) and the 19 models are the build contract for the final project: the decision it supports is <strong>approving RP-1.0 and baseline 2.0 as the specification for Increments A to D</strong> (Section 12).</p>
+  </div>
+</section>
+
+<!-- ============================================================ 2 -->
+<section id="s2" class="page-break" aria-labelledby="h2s">
+  <div class="sec-head"><div class="eyebrow">Section 2</div><h2 id="h2s">Problem Scenario</h2></div>
+  <div class="grid2">
+    <div class="card prose"><h4>Operating context</h4>
+      <p>A small residential installer in Palm Beach County installs Tier 1 rooftop PV systems (gross power rating of 10 kW AC or less) for FPL customers inside the City of Boca Raton. The city issues the electrical permit and performs the STS solar-attachment, ELE rough and ELE final inspections <span class="ev ev-ver">W04</span>. FPL pre-approves the system size, then reviews the submitted application and either approves it or returns it <span class="ev ev-ver">W01</span>.</p></div>
+    <div class="card prose"><h4>Trigger and current workflow</h4>
+      <p><strong>Trigger:</strong> installation is finished and the city posts the final inspection result. The coordinator then gathers the application summary, equipment summary, system information, permit record and handoff notes, compares values across them, requests clarifications, and passes the package to an internal reviewer before submitting in the FPL portal (Section 3, ACT-01).</p></div>
+    <div class="card prose"><h4>Impact</h4>
+      <p>A missing permit field, an address that differs between documents, or an equipment count that disagrees becomes a deficiency at FPL step 6. Each return adds a correction cycle before the meter can be installed and the customer can legally operate the system <span class="ev ev-ver">W02 guideline 5</span>. The frequency and cost at a real installer are not yet measured <span class="ev ev-asm">AS-01</span>.</p></div>
+    <div class="card prose"><h4>Why software and AI can help</h4>
+      <p>The work is Document Intelligence (SWE-3 p.12): values sit in semi-structured and free-text documents, and the checks are precise, repeatable comparisons. GenAI can extract candidates from varied layouts and draft plain-language explanations; deterministic rules do the arithmetic and comparisons; people decide.</p></div>
+  </div>
+
+  <h3 id="s22">2.2 Who provides, uses, reviews, corrects, owns and decides</h3>
+  <p class="muted small">Columns are the six responsibilities named in the assignment brief.</p>
+  <div class="tw"><table>
+    <thead><tr><th scope="col">Role</th>{% for c in ["Provides information","Uses the result","Reviews candidates","Corrects information","Owns next action","Makes consequential decision"] %}<th scope="col">{{ c }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for r in req.stakeholders.rows %}<tr><td><strong>{{ r.role }}</strong></td><td>{{ r.provides }}</td><td>{{ r.uses }}</td><td>{{ r.reviews }}</td><td>{{ r.corrects }}</td><td>{{ r.owns_next_action }}</td><td>{{ r.decides }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+
+  <h3>2.3 Goals and evidence of success</h3>
+  <div class="tw"><table>
+    <thead><tr><th class="id" scope="col">Goal</th><th scope="col">Stakeholder need</th><th scope="col">Who</th><th scope="col">Observable evidence of success</th></tr></thead>
+    <tbody>{% for g in req.goals %}<tr><td class="id">{{ g.id }}</td><td>{{ g.need }}</td><td>{{ g.who }}</td><td>{{ g.evidence }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+
+  <h3>2.4 Product boundary and first capability</h3>
+  <div class="grid2">
+    <div class="card"><h4>First capability (in scope)</h4>
+      <p class="small" style="margin:6px 0 10px">Turn an authorized PDF evidence package into source-linked candidate values, rule flags, owned follow-up tasks, a guarded human readiness decision and an immutable internal report.</p>
+      <div class="chips">{% for c in ["PDF intake + hashing","Versions and duplicates","Candidate extraction","Page/span citations","Unit and GPR arithmetic","13 cited rules","Conflict flags","Tasks and escalation","Guarded readiness","Snapshot report","Audit trail"] %}<span class="chip in">{{ c }}</span>{% endfor %}</div></div>
+    <div class="card"><h4>Excluded (never done by SolarPath)</h4>
+      <p class="small" style="margin:6px 0 10px">These stay with FPL, the city, a qualified professional or the coordinator outside the tool.</p>
+      <div class="chips">{% for c in ["Submitting to FPL or the city","Signing agreements","Permit or code approval","Engineering certification","Service or transformer capacity judgment","Tax or financial advice","Production guarantees","Payments","OCR accuracy claims","Tier 2/3 and storage"] %}<span class="chip out">{{ c }}</span>{% endfor %}</div></div>
+  </div>
+
+  <h3>2.5 How the course scenario maps onto SolarPath</h3>
+  <p class="prose">The course's Injury Law Office scenario describes a Document Intelligence problem (C2). SolarPath applies the same pattern to a different domain. The mapping below shows which course ideas were carried over and how they changed.</p>
+  <div class="tw"><table>
+    <thead><tr><th scope="col">Injury Law Office pain point (C2)</th><th scope="col">SolarPath counterpart</th><th scope="col">Where specified</th></tr></thead>
+    <tbody>
+      <tr><td>Information arrives through many channels</td><td>Email, shared folder, city portal print, installer notes, homeowner replies</td><td>ACT-01; slots APP/EQS/SLD/PMT/HND/CLR</td></tr>
+      <tr><td>Missing, duplicated, superseded, poorly scanned records</td><td>Families F2 and F4: missing slot, blank fields, unreadable scan, duplicates, revisions</td><td>FR-03 to FR-09; R-02, R-03</td></tr>
+      <tr><td>Dates, identities and amounts conflict across sources</td><td>Address, account, module count, units and DC/GPR conflicts</td><td>FR-10, FR-13; R-04, R-11</td></tr>
+      <tr><td>Allegation vs extracted vs verified vs conflicting vs attorney conclusion</td><td>Claimed (email) &rarr; Extracted candidate &rarr; Reviewed against source &rarr; Conflicting/Unresolved &rarr; Official decision by city or FPL</td><td>CLS-01 value and review states; P20 fixture</td></tr>
+      <tr><td>A summary becomes separated from its supporting passage</td><td>Every value keeps page and span; literal-support check</td><td>FR-08; NFR-03</td></tr>
+      <tr><td>Information must stay in the correct matter</td><td>Project isolation on every request, including direct IDs</td><td>FR-02; NFR-02</td></tr>
+      <tr><td>Attorneys retain every consequential decision</td><td>Reviewer decides internal readiness; FPL and the city decide approvals</td><td>FR-17, FR-22; NFR-05</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ============================================================ 2.1 -->
+<section id="s21" aria-labelledby="h21">
+  <div class="sec-head"><div class="eyebrow">Section 2.1</div><h2 id="h21">Proof of Demand</h2></div>
+  <div class="grid2">
+    <div class="card prose"><h4>Who cares</h4>
+      <p>Application coordinators and internal reviewers at small residential solar installers serving FPL customers in Palm Beach and Broward counties; the homeowners who wait for permission to operate; and the installer's operations lead, who pays for repeated handling.</p>
+      <p>Public evidence shows the problem exists as a process: FPL's step 6 returns applications "for deficiencies" <span class="ev ev-ver">W01</span>, the Florida rule requires a written deficiency notice <span class="ev ev-ver">W08 (7)(b)</span>, and DOE notes that permit-review volume "can cause a backlog and slow down solar deployment" <span class="ev ev-ver">W07</span>. SolarAPP+ already automates permit review for jurisdictions <span class="ev ev-ver">W07</span>; SolarPath targets the installer's side of the utility submission instead, and whether that gap is real is open question OQ-03.</p></div>
+    <div class="card prose"><h4>Who I spoke with</h4>
+      <p class="callout bad" style="margin:0"><strong>No stakeholder interview has taken place yet.</strong> As of 25 September 2026 I have not spoken with an installer representative, and this report claims no quotation, endorsement, partner or letter. The optional extra-credit evidence is therefore not included.</p>
+      <p>Next step: send the outreach message in Appendix F to two or three Palm Beach and Broward installers and ask the five discovery questions. Any reply will be recorded with the person's role and permission to quote, with contact details redacted before anything goes into a public repository.</p></div>
+  </div>
+</section>
+
+<!-- ============================================================ 3 -->
+<section id="s3" class="page-break" aria-labelledby="h3s">
+  <div class="sec-head"><div class="eyebrow">Section 3</div><h2 id="h3s">Scenario Reference Diagram</h2></div>
+  <p class="prose">ACT-01 is the reference visual for this project. It shows current work, before SolarPath exists: the trigger (yellow), the information sources and the arrows that carry them, the people and organizations in swimlanes, both rework loops, the escalation to a qualified professional, the internal decision (green), and the expected outcome. Arrow labels name the information that moves; control moves along the same arrows. The coordinator-side practices are a hypothesis to confirm with a stakeholder <span class="ev ev-asm">AS-01</span>; the FPL steps are sourced <span class="ev ev-ver">W01, W08</span>.</p>
+  <p class="small muted">All diagrams are vector graphics: zoom the PDF for detail, or use Enlarge in the interactive HTML version.</p>
+  <div class="grid3">
+    <div class="card small"><strong>1 Trigger.</strong> City posts the final inspection result.</div>
+    <div class="card small"><strong>2 Sources.</strong> City portal print, email attachments, shared folder, installer notes, text messages, FPL portal.</div>
+    <div class="card small"><strong>3 Loop A (pain point).</strong> 8+ values compared by eye across 5 documents; versions tracked by file name; gaps chased by email.</div>
+    <div class="card small"><strong>4 Escalation.</strong> Technical questions go to a qualified professional.</div>
+    <div class="card small"><strong>5 Decision.</strong> Reviewer approves the internal handoff.</div>
+    <div class="card small"><strong>6 Loop B (cost) and outcome.</strong> Each FPL return adds a correction cycle; otherwise meter install and permission to operate.</div>
+  </div>
+  {% set d = diag_by_id['ACT-01'] %}{% include "figure.j2" %}
+</section>
+
+<!-- ============================================================ 4 -->
+<section id="s4" class="page-break" aria-labelledby="h4s">
+  <div class="sec-head"><div class="eyebrow">Section 4</div><h2 id="h4s">Functional Requirements and Validation Questions</h2></div>
+  <p class="prose">Each requirement states required input, information, review, decision-support or output behavior. Every expected-evidence entry names a planned test (TC) and the synthetic fixture (P01 to P24) that exercises it. All software tests are <span class="ev ev-pln">Not run</span> because implementation belongs to the final project. Priority, source or rationale, goal, use case, models and increment for each ID are in Appendix A.</p>
+  <div class="explorer no-print" role="search" aria-label="Filter requirements">
+    <label for="q">Search<input id="q" type="search" placeholder="e.g. conflict, P12, R-08, GPR"></label>
+    <label for="fpri">Priority<select id="fpri"><option value="">All</option><option>Must</option><option>Should</option></select></label>
+    <label for="finc">Increment<select id="finc"><option value="">All</option>{% for i in req.increments %}<option value="{{ i.id }}">{{ i.id }}: {{ i.name }}</option>{% endfor %}</select></label>
+    <span class="count" id="fcount" aria-live="polite"></span>
+  </div>
+  <div class="tw"><table class="req-table" id="frt">
+    <thead><tr><th class="id" scope="col">Requirement ID</th><th scope="col">Functional Requirement</th><th scope="col">Validation Question</th><th scope="col">Expected Evidence or Test Result</th></tr></thead>
+    <tbody>{% for r in fr %}<tr id="{{ r.id }}" data-pri="{{ r.priority }}" data-inc="{{ r.increment }}"><td class="id">{{ r.id }}</td><td>{{ r.statement }}</td><td>{{ r.question }}</td><td>{{ r.evidence }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+
+<!-- ============================================================ 5 -->
+<section id="s5" class="page-break" aria-labelledby="h5s">
+  <div class="sec-head"><div class="eyebrow">Section 5</div><h2 id="h5s">Non-Functional Requirements</h2></div>
+  <p class="prose">Categories follow the SWE-3 taxonomy (p.30): Product, Organizational and External requirements. The list covers every quality the brief names: privacy (NFR-01), security (NFR-02), source traceability (NFR-03), review status (NFR-04), readability (NFR-06), response time (NFR-07, NFR-08), AI-assisted operating conditions (NFR-12) and retained human authority (NFR-05). Values are proposed targets, and the quality test (QT) with the same number measures each one. They are <span class="ev ev-pln">Planned</span>, not measured results.</p>
+  <div class="tw"><table class="req-table" id="nfrt">
+    <thead><tr><th class="id" scope="col">Requirement ID</th><th scope="col">Category</th><th scope="col">Measurable Requirement</th></tr></thead>
+    <tbody>{% for r in nfr %}<tr id="{{ r.id }}" data-pri="{{ r.priority }}" data-inc="{{ r.increment }}"><td class="id">{{ r.id }}</td><td>{{ r.category }}</td><td>{{ r.requirement }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+
+<!-- ============================================================ 6 -->
+<section id="s6" class="page-break" aria-labelledby="h6s">
+  <div class="sec-head"><div class="eyebrow">Section 6</div><h2 id="h6s">AI-Assisted Operating Context, Capabilities and Controls</h2></div>
+  <p class="prose">SWE-3 (p.24) adds a third class of requirements, written for AI components and their supervisors: operating context and memory, agent behavior, capabilities, and controls. The table answers the brief's item 6: operating context, approved capabilities, quality controls and change conditions.</p>
+  <div class="tw"><table>
+    <thead><tr><th class="id" scope="col">ID</th><th scope="col">Scope</th><th scope="col">Requirement</th></tr></thead>
+    <tbody>{% for r in req.ai_requirements %}<tr><td class="id">{{ r.id }}</td><td><strong>{{ r.scope }}</strong></td><td>{{ r.text }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <h3>6.1 Who does what</h3>
+  <div class="grid3">
+    <div class="card" style="border-top:4px solid var(--ai)"><h4>GenAI proposes</h4><p class="small">Extract allowlisted fields with page and span; suggest a document slot; draft a flag explanation. Output is a candidate that starts Unreviewed. No tools, no memory, no state change.</p></div>
+    <div class="card" style="border-top:4px solid #0F766E"><h4>Rules check</h4><p class="small">Schema and literal-support checks, W/kW normalization, DC and GPR arithmetic, the RP-1.0 rules, conflict comparison, readiness guard. Deterministic and versioned.</p></div>
+    <div class="card" style="border-top:4px solid var(--human)"><h4>People decide</h4><p class="small">The reviewer accepts or corrects every value and accepts readiness. The administrator activates rule packs. FPL and the city decide approvals outside SolarPath.</p></div>
+  </div>
+  <h3>6.2 Human&ndash;AI&ndash;Human loop in development (SWE-4 pp.39-41)</h3>
+  <p class="prose">This project works at collaboration Level 2.5 to 3: I set the goals and approve each step, the AI assistant generates candidate artifacts, and each artifact is checked against the models and registers before acceptance. The models act as the communication layer: requirements.yaml, RP-1.0 and diagrams.yaml are the shared artifacts, and the automated checks in Section 10.3 test the AI's output against them. Section 13 records what was accepted, revised or rejected.</p>
+  <h3>6.3 Architecture fit (SWE-1 pp.44-46; course guide C3)</h3>
+  <p class="prose">The central transformation is document package &rarr; source-linked, reviewed facts &rarr; accountable report. That is canonical architecture (1) Document Intelligence (ingestion, document store, GenAI extraction, fact store, human review workbench, report service, authorized reviewer). Ownership, tasks, deadlines and audit add elements of (6) Case and Workflow Intelligence. One deliberate deviation: the report itself is composed deterministically from reviewed values, and GenAI only drafts optional explanations (FR-25), because a generated report could state an unreviewed fact. CMP-01 uses the guide's element names.</p>
+</section>
+
+<!-- ============================================================ 7 -->
+<section id="s7" class="page-break" aria-labelledby="h7s">
+  <div class="sec-head"><div class="eyebrow">Section 7</div><h2 id="h7s">Sources, Rules and the Synthetic Evidence Pack</h2></div>
+  <h3>7.1 Where the input data comes from</h3>
+  <div class="grid3">
+    <div class="card"><h4>Rules <span class="ev ev-ver">Verified source</span></h4><p class="small">Public FPL pages, FPL's Tier 1 agreement, Rule 25-6.065 F.A.C. and two City of Boca Raton checklists, retrieved 25 Sep 2026 and hashed (SHA-256). Used only to write RP-1.0; not redistributed.</p></div>
+    <div class="card"><h4>Project documents <span class="ev ev-syn">Synthetic</span></h4><p class="small">No real customer package is available or needed. A deterministic generator renders 24 fictional projects into {{ stats.docs }} PDFs that imitate the documents a coordinator handles, with deliberate defects.</p></div>
+    <div class="card"><h4>Stakeholder facts <span class="ev ev-asm">Assumption</span></h4><p class="small">Workflow details that need a person (channels, frequency, staffing) are labeled AS-01 to AS-06 until an interview confirms or corrects them.</p></div>
+  </div>
+
+  <h3>7.2 Source register</h3>
+  <div class="tw"><table>
+    <thead><tr><th class="id" scope="col">ID</th><th scope="col">Source and issuer</th><th scope="col">Used for</th><th scope="col">Retrieved / hash</th></tr></thead>
+    <tbody>{% for s in src if s.id.startswith('W') %}<tr><td class="id">{{ s.id }}</td><td><a href="{{ s.url }}" rel="noopener" target="_blank">{{ s.title }}</a><br><span class="muted small">{{ s.issuer }}{% if s.effective %} &middot; {{ s.effective }}{% endif %}</span></td><td class="small">{{ s.used_for }}</td><td class="small mono">{{ s.accessed or '' }}<br>{{ (s.sha256 or '')[:16] }}{% if s.sha256 %}&hellip;{% endif %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <div class="callout"><strong>Source conflict kept visible.</strong> The two city checklists give different Notice of Commencement thresholds ($2,500 in W04, $5,000 in W05). RP-1.0 does not pick one: rule R-X1 stays inactive until the city clarifies (OQ-02). It also belongs to the permit-application checkpoint, not CP-FINAL.</div>
+
+  <h3>7.3 Rule pack RP-1.0 (covered documentary checks)</h3>
+  <p class="prose small muted">Kind: <strong>sourced</strong> restates a cited requirement; <strong>interpretation</strong> adds a project interpretation that needs issuer confirmation; <strong>design</strong> is a project rule with a stated rationale. EV-05 checks each quoted excerpt against the retrieved source text.</p>
+  <div class="tw"><table id="rules">
+    <thead><tr><th class="id" scope="col">Rule</th><th scope="col">Check</th><th scope="col">Kind</th><th scope="col">Severity</th><th scope="col">Source and quoted excerpt</th></tr></thead>
+    <tbody>{% for r in rules %}<tr><td class="id">{{ r.id }}</td><td><strong>{{ r.name }}.</strong> {{ r.check }}</td><td>{{ r.kind }}</td><td>{{ r.severity }}</td><td class="small">{{ r.sources|join(', ') }}{% if r.locator %}<br>{{ r.locator }}{% endif %}{% if r.quote %}<br><span class="quote">&ldquo;{{ r.quote.text }}&rdquo;</span>{% endif %}{% if r.interpretation_note %}<br><span class="interp"><strong>Interpretation:</strong> {{ r.interpretation_note }}</span>{% endif %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+
+  <h3>7.4 The synthetic evidence pack</h3>
+  <div class="pipe">
+    <div class="st"><b>Specify</b><span class="small">projects.yaml: 24 projects, families, splits, mutations and expected flags, authored by hand</span></div>
+    <div class="st"><b>Generate</b><span class="small">gen.py builds a consistent record, applies declared defects, renders 4 layouts + prose + scans (seed 20260924)</span></div>
+    <div class="st"><b>Separate</b><span class="small">runtime_inputs/ for the app; oracle/ and events/ hold ground truth the app can never read</span></div>
+    <div class="st"><b>Validate</b><span class="small">27 checks: counts, hashes, labels, privacy, every gold value on its page, every defect present</span></div>
+    <div class="st"><b>Lock</b><span class="small">acceptance projects fingerprinted before any extractor tuning; regeneration is byte-identical</span></div>
+  </div>
+  <div class="tw"><table>
+    <thead><tr><th scope="col">Family</th><th scope="col">Purpose</th><th scope="col">Projects</th><th scope="col" class="num">PDFs</th><th scope="col">Acceptance</th><th scope="col">Expected outcome mix</th></tr></thead>
+    <tbody>{% for f in fams %}<tr><td class="id">{{ f.id }}</td><td><strong>{{ f.name }}.</strong> <span class="small">{{ f.purpose }}</span></td><td class="mono small">{{ f.projects }}</td><td class="num">{{ f.docs }}</td><td class="mono small">{{ f.acc }}</td><td class="small">{% for k, v in f.readiness.items() %}<span class="state-pill st-{{ k }}">{{ k }} &times;{{ v }}</span> {% endfor %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <p class="tbl-caption">{{ stats.docs }} PDFs = {{ stats.base }} base documents (5 slots &times; 24 projects, minus the permit record P05 deliberately lacks) + {{ stats.sup }} supplementary revisions and clarifications. {{ stats.fields }} gold field values, {{ stats.flags }} authored expected flags and {{ stats.events }} runtime event fixtures. Splits: 12 development, 6 validation, 6 acceptance projects.</p>
+
+  <div class="grid2">
+    <div class="card prose small"><h4>Document slots</h4>
+      <ul><li><strong>APP</strong> Net metering application summary (installer copy): account, address, jurisdiction, service rating, usage, production estimate, pre-approval, agreement date, permit number.</li>
+      <li><strong>EQS</strong> Equipment specification summary: module model, watts and count, stated DC size, inverter model, AC rating, UL 1741 and utility-interactive statements.</li>
+      <li><strong>SLD</strong> System information sheet: array configuration and interconnection description, labeled not for construction.</li>
+      <li><strong>PMT</strong> Permit and inspection status record: the five fields FPL guideline 4 asks for.</li>
+      <li><strong>HND</strong> Coordinator handoff checklist and free-text notes. <strong>CLR</strong> clarification emails.</li></ul></div>
+    <div class="card prose small"><h4>Realism, and its limits</h4>
+      <ul><li>Four layouts (label table, form boxes, synonym labels, prose) and varied units ("11,745 W DC", "8.0kWdc").</li>
+      <li>Image-only degraded scan (P07), ambiguous date "03/04/2026" (P08), prompt-injection note (P19), email claim contradicting the permit record (P20).</li>
+      <li>A Boca Raton mailing address that is actually in unincorporated Palm Beach County (P24).</li>
+      <li>Every page carries <em>SYNTHETIC EDUCATIONAL DATA &mdash; NOT VALID FOR SUBMISSION</em>; names, accounts, permits and models are fictional; emails use example.com.</li>
+      <li>Limit: templates are the author's, so a rules-only reader may score well on them. That is why the evaluation compares extractors on held-out projects and reports this bias (RISK-05).</li></ul></div>
+  </div>
+
+  <details class="no-print" open><summary>Explore the 24 synthetic cases</summary>
+    <div class="case-view" style="margin-top:10px">
+      <label for="case" class="small"><strong>Project</strong> <select id="case">{% for p in proj_rows %}<option value="{{ loop.index0 }}">{{ p.id }} ({{ p.family }}, {{ p.split }})</option>{% endfor %}</select></label>
+      <dl class="case-grid" id="casegrid"></dl>
+    </div>
+  </details>
+  <div class="print-only"><div class="tw"><table>
+    <thead><tr><th class="id" scope="col">Project</th><th scope="col">Family / split / layout</th><th scope="col" class="num">PDFs</th><th scope="col">Expected flags (authored oracle)</th><th scope="col">Runtime events</th><th scope="col">Expected readiness</th></tr></thead>
+    <tbody>{% for p in proj_rows %}<tr><td class="id">{{ p.id }}</td><td class="small">{{ p.family }} / {{ p.split }} / {{ p.layout }}</td><td class="num">{{ p.docs }}</td><td class="small">{{ p.defect }}</td><td class="small">{{ p.events or '-' }}</td><td class="small">{{ p.readiness }}</td></tr>{% endfor %}</tbody>
+  </table></div></div>
+</section>
+
+<!-- ============================================================ 8 -->
+<section id="s8" class="page-break" aria-labelledby="h8s">
+  <div class="sec-head"><div class="eyebrow">Section 8</div><h2 id="h8s">System Models</h2></div>
+  <p class="prose">Nineteen figures cover the four perspectives taught in SWE-4 (pp.20-23) and {{ uml_types|length }} of the 14 UML 2.5.1 diagram types, including all eight taught on pp.29-36. Each figure has a card in the format of SWE-4 pp.27-28 (key question answered, who we communicate to, why this model matters), the SDLC stage from SWE-4 p.42, and its traced requirements. Colors carry a fixed meaning, repeated as a text label: <span class="chip" style="background:#FEF3C7;color:#0E1726">human</span> <span class="chip" style="background:#EDE9FE;color:#0E1726">GenAI</span> <span class="chip" style="background:#CCFBF1;color:#0E1726">rule or service</span> <span class="chip" style="background:#E2E8F0;color:#0E1726">store</span> <span class="chip" style="background:#DCFCE7;color:#0E1726">guard</span> <span class="chip" style="background:#FEE2E2;color:#0E1726">exception</span> <span class="chip" style="background:#F8FAFC;color:#0E1726;border-style:dashed">external authority</span>. Every figure is generated from an editable PlantUML source in the repository.</p>
+  <div class="persp">
+    <div class="card"><h4>External</h4><p class="small muted">Context and boundary</p><div class="chips"><a class="chip" href="#fig-CTX-01">CTX-01</a></div></div>
+    <div class="card"><h4>Interaction</h4><p class="small muted">Use cases and message order</p><div class="chips">{% for i in ["UC-01","SQ-01","SQ-02","SQ-03","SQ-04","SQ-05","IOV-01","COM-01","TIM-01"] %}<a class="chip" href="#fig-{{ i }}">{{ i }}</a>{% endfor %}</div></div>
+    <div class="card"><h4>Structural</h4><p class="small muted">Domain, code and runtime</p><div class="chips">{% for i in ["CLS-01","OBJ-01","PKG-01","CMP-01","DEP-01"] %}<a class="chip" href="#fig-{{ i }}">{{ i }}</a>{% endfor %}</div></div>
+    <div class="card"><h4>Behavioral</h4><p class="small muted">Workflow and states</p><div class="chips">{% for i in ["ACT-01","ACT-02","SM-01","SM-02"] %}<a class="chip" href="#fig-{{ i }}">{{ i }}</a>{% endfor %}</div></div>
+  </div>
+  <div class="tw"><table>
+    <thead><tr><th class="id" scope="col">Figure</th><th scope="col">UML type</th><th scope="col">Key question answered</th><th scope="col">Who we communicate to</th><th scope="col">SDLC stage</th></tr></thead>
+    <tbody>{% for d in dia %}<tr><td class="id"><a href="#fig-{{ d.id }}">{{ d.id }}</a></td><td>{{ d.type }}</td><td>{{ d.question }}</td><td class="small">{{ d.audience }}</td><td class="small">{{ d.sdlc }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <p class="small muted">Not used: {% for n in not_used %}{{ n.type }} ({{ n.reason }}){% if not loop.last %}; {% endif %}{% endfor %}</p>
+
+  {% for gid in ["CTX-01","UC-01","ACT-02","CLS-01","OBJ-01","PKG-01","CMP-01","DEP-01","SQ-01","SQ-02","SQ-03","SQ-04","SQ-05","IOV-01","COM-01","TIM-01","SM-01","SM-02"] %}
+  {% set d = diag_by_id[gid] %}{% include "figure.j2" %}
+  {% endfor %}
+</section>
+
+<!-- ============================================================ 9 -->
+<section id="s9" class="page-break" aria-labelledby="h9s">
+  <div class="sec-head"><div class="eyebrow">Section 9</div><h2 id="h9s">Software Engineering Process and Lifecycle</h2></div>
+  <h3>9.1 SDLC map (SWE-1 p.22; models per stage from SWE-4 p.42)</h3>
+  <div class="tw"><table>
+    <thead><tr><th scope="col">SDLC stage</th><th scope="col">Work in this project</th><th scope="col">Models used</th><th scope="col">Status</th></tr></thead>
+    <tbody>{% for s in sdlc %}<tr><td><strong>{{ s[0] }}</strong></td><td>{{ s[1] }}</td><td class="mono small">{{ s[2] }}</td><td class="small">{{ s[3] }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <h3>9.2 Process model selection (SWE-2 pp.26-45)</h3>
+  <p class="prose">No single model fits. The course deliverables are phase-gated and need reviewable documents, while rules, stakeholder input and AI extraction quality will change. The project therefore uses a <strong>hybrid</strong> (SWE-2 p.23): plan-driven baselines for requirements and models, incremental delivery for the software, Lean flow control, and selected XP practices.</p>
+  <div class="tw"><table>
+    <thead><tr><th scope="col">Model</th><th scope="col">Lecture</th><th scope="col">Fit to SolarPath</th><th scope="col">Decision and how it is applied</th></tr></thead>
+    <tbody>{% for p in process %}<tr><td><strong>{{ p[0] }}</strong></td><td class="mono small">{{ p[1] }}</td><td>{{ p[2] }}</td><td>{{ p[3] }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <h3>9.3 Increments and Definition of Done</h3>
+  <div class="tw"><table>
+    <thead><tr><th class="id" scope="col">Increment</th><th scope="col">Scope</th><th scope="col">Done when (tests pass in CI)</th><th scope="col">Requirements</th></tr></thead>
+    <tbody>{% for i in req.increments %}<tr><td class="id">{{ i.id }}: {{ i.name }}</td><td>{{ i.scope }}</td><td class="small">{{ i.done }}</td><td><div class="chips">{% for r in fr if r.increment == i.id %}<a class="chip" href="#{{ r.id }}">{{ r.id }}</a>{% endfor %}</div></td></tr>{% endfor %}</tbody>
+  </table></div>
+  <div class="grid2">
+    <div class="card prose small"><h4>Definition of Ready</h4><p>A backlog item has an ID, actor and trigger, input contract, expected output, exceptions, authority boundary, source or rationale, and a named acceptance test with its fixture.</p></div>
+    <div class="card prose small"><h4>Definition of Done</h4><p>Tests written with or before the code and passing in CI; code reviewed by the author; requirements and models updated if behavior changed; AI log entry added; no known critical defect; for this report, every claim traceable to a shipped artifact or executed check.</p></div>
+  </div>
+  <h3>9.4 Lean flow and XP practices</h3>
+  <div class="grid2">
+    <div class="card prose small"><h4>Lean (SWE-2 pp.36-38)</h4><p>Board columns: Backlog &rarr; Ready &rarr; Build (WIP 1) &rarr; Review (WIP 1) &rarr; Done. Each card shows owner, blocker reason and dates, so cycle time and rework can be counted from the board and git history. The product applies the same idea to the coordinator's work: a visible queue, owners, due dates and an escalation list (FR-16, FR-24).</p></div>
+    <div class="card prose small"><h4>XP (SWE-2 pp.39-41)</h4><p>Test-first for the risk-bearing code: readiness guard, access control, rules and unit arithmetic. Small commits, CI on every push, a refactoring step per increment. The pack already runs this way: the validator is the test suite, and it caught a generator defect (lowercased values that no longer matched the gold data) before it reached this report.</p></div>
+  </div>
+  <h3>9.5 Reuse-oriented engineering (SWE-2 pp.43-45)</h3>
+  <div class="tw"><table>
+    <thead><tr><th scope="col">Asset</th><th scope="col">License</th><th scope="col">Why it fits</th><th scope="col">Fallback</th></tr></thead>
+    <tbody>{% for r in reuse %}<tr><td><strong>{{ r[0] }}</strong></td><td class="small">{{ r[1] }}</td><td>{{ r[2] }}</td><td class="small">{{ r[3] }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <p class="tbl-caption">Versions are pinned in requirements-lock.txt; a bounded spike in Increment A confirms fit before each dependency is adopted.</p>
+  <h3>9.6 AI-enabled process and overuse controls (SWE-2 pp.47-53)</h3>
+  <div class="tw"><table>
+    <thead><tr><th scope="col">Stage</th><th scope="col">Lecture</th><th scope="col">Overuse failure to avoid</th><th scope="col">Control used here</th></tr></thead>
+    <tbody>{% for r in ai_process %}<tr><td><strong>{{ r[0] }}</strong></td><td class="mono small">{{ r[1] }}</td><td>{{ r[2] }}</td><td>{{ r[3] }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <h3>9.7 Change control and CR-001 (baseline 1.0 &rarr; 2.0)</h3>
+  <p class="prose small">Each change records an ID, requester, reason, affected requirements, models, data and tests, re-validation, and keeps the previous baseline. Triggers include a source update or conflict, a model or prompt change, a false-ready result, or a changed checkpoint.</p>
+  <div class="card prose small"><ol>{% for c in cr001 %}<li>{{ c }}</li>{% endfor %}</ol></div>
+  <h3>9.8 The CTO challenges from each lecture, answered</h3>
+  <div class="grid2">{% for c in cto %}<div class="card prose small"><span class="eyebrow">{{ c[0] }}</span><h4>{{ c[1] }}</h4><p>{{ c[2] }}</p></div>{% endfor %}</div>
+</section>
+
+<!-- ============================================================ 10 -->
+<section id="s10" class="page-break" aria-labelledby="h10s">
+  <div class="sec-head"><div class="eyebrow">Section 10</div><h2 id="h10s">Representative Scenarios, Acceptance and Validation</h2></div>
+  <p class="prose">Requirements validation asks whether the specified behavior is coherent and useful. Software verification asks whether an implementation does it. This report completes the first and prepares the second.</p>
+  <h3>10.1 Scenarios</h3>
+  <div class="tw"><table>
+    <thead><tr><th class="id" scope="col">Scenario</th><th scope="col">Fixtures</th><th scope="col">Action or condition</th><th scope="col">Expected behavior</th><th scope="col">Tests</th></tr></thead>
+    <tbody>{% for s in req.scenarios %}<tr><td class="id">{{ s.id }}<br><span class="small" style="font-family:var(--body);font-weight:600">{{ s.name }}</span></td><td class="small mono">{{ s.fixtures }}</td><td>{{ s.action }}</td><td>{{ s.expected }}</td><td><div class="chips">{% for t in s.tests %}<span class="chip">{{ t }}</span>{% endfor %}</div></td></tr>{% endfor %}</tbody>
+  </table></div>
+  <h3>10.2 Sequence walkthroughs (one normal and one exception path each)</h3>
+  <div class="tw"><table>
+    <thead><tr><th class="id" scope="col">Sequence</th><th scope="col">Normal path, checked against the model</th><th scope="col">Exception path and invariant</th></tr></thead>
+    <tbody>{% for w in walkthroughs %}<tr><td class="id"><a href="#fig-{{ w[0] }}">{{ w[0] }}</a></td><td>{{ w[1] }}</td><td>{{ w[2] }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <p class="tbl-caption">These are paper walkthroughs of the models against the synthetic fixtures, not executions of software.</p>
+  <h3>10.3 Checks actually executed on the delivered artifacts <span class="ev ev-exe">Executed</span></h3>
+  <div class="tw"><table>
+    <thead><tr><th class="id" scope="col">Evidence</th><th scope="col">What was checked</th><th scope="col" class="num">Result</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+      <tr><td class="id">EV-01</td><td>Synthetic pack validator: counts, splits, hashes, labels on every page, privacy scan, every gold value literally on its page, every declared defect present, no unintended defects</td><td class="num">{{ ev_data.passed }}/{{ ev_data.tests }} passed</td><td class="small">Validates the data, not an application</td></tr>
+      <tr><td class="id">EV-02</td><td>Regeneration with seed 20260924 reproduces every PDF and oracle file byte for byte (test_regeneration_is_byte_identical)</td><td class="num">{% for c in ev_data.cases if c.name == 'test_regeneration_is_byte_identical' %}{{ 'passed' if c.ok else 'FAILED' }}{% endfor %}</td><td class="small">Same pinned library versions</td></tr>
+      <tr><td class="id">EV-03 to EV-05</td><td>Models: all sources render, 12 UML types, lifelines map to components, sequence states exist in state machines, object model matches class model and data. Requirements: IDs, completeness, measurability, traceability, fixture claims match the oracle. Rules: every quote occurs in its retrieved source; source hashes match</td><td class="num">{{ ev_reg.passed }}/{{ ev_reg.tests }} passed</td><td class="small">Structural consistency; semantic review remains the author's job</td></tr>
+    </tbody>
+  </table></div>
+  <p class="tbl-caption">Run {{ env.run_utc }} &middot; {{ env.python }} &middot; {{ env.platform }} &middot; {{ env.plantuml }}. Results are read from docs/evidence/*.xml (JUnit), not typed. Functional tests TC-01 to TC-25 and quality tests QT-01 to QT-18 remain <span class="ev ev-pln">Not run</span>: generating a fixture that should trigger a block does not show that software enforces the block.</p>
+  <h3>10.4 Later evaluation design</h3>
+  <p class="prose">After the configuration is frozen, run the six acceptance projects once under (A) the deterministic reader with the rules and (B) the GenAI extractor with the same rules; optionally (C) a timed manual checklist review by the author, disclosed as a single non-blind reviewer. Report raw counts and denominators before percentages. Six synthetic projects show behavior on those six; they cannot show real-world accuracy, adoption or time saved.</p>
+  <div class="tw"><table>
+    <thead><tr><th scope="col">Metric</th><th scope="col">Definition</th><th scope="col">Reported as</th></tr></thead>
+    <tbody>{% for e in evaluation %}<tr><td><strong>{{ e[0] }}</strong></td><td>{{ e[1] }}</td><td class="small">{{ e[2] }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+
+<!-- ============================================================ 11 -->
+<section id="s11" class="page-break" aria-labelledby="h11s">
+  <div class="sec-head"><div class="eyebrow">Section 11</div><h2 id="h11s">Constraints, Assumptions, Open Questions and Risks</h2></div>
+  <div class="tw"><table>
+    <thead><tr><th class="id" scope="col">Constraint</th><th scope="col">Statement</th><th scope="col">Implication</th></tr></thead>
+    <tbody>{% for c in req.constraints %}<tr><td class="id">{{ c.id }}</td><td>{{ c.text }}</td><td>{{ c.implication }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <div class="tw"><table>
+    <thead><tr><th class="id" scope="col">Assumption</th><th scope="col">Statement</th><th scope="col">Current treatment</th><th scope="col">Evidence needed</th></tr></thead>
+    <tbody>{% for c in req.assumptions %}<tr><td class="id">{{ c.id }}</td><td>{{ c.text }}</td><td>{{ c.treatment }}</td><td class="small">{{ c.next }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <div class="tw"><table>
+    <thead><tr><th class="id" scope="col">Question</th><th scope="col">Open question</th><th scope="col">Owner</th><th scope="col">Evidence that closes it</th></tr></thead>
+    <tbody>{% for c in req.open_questions %}<tr><td class="id">{{ c.id }}</td><td>{{ c.question }}</td><td>{{ c.owner }}</td><td class="small">{{ c.evidence }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <div class="grid2" style="align-items:start">
+    <figure class="card"><figcaption><h4>Risk heat map</h4><p class="small muted">Likelihood (1-5) by impact (1-5); position is the authored estimate.</p></figcaption>
+      <svg class="heat" viewBox="0 0 330 300" role="img" aria-label="Risk heat map">
+        {% for li in range(1,6) %}{% for im in range(1,6) %}{% set sc = li*im %}
+        <rect x="{{ 40 + (li-1)*56 }}" y="{{ 10 + (5-im)*52 }}" width="54" height="50" rx="5" fill="{{ '#FDE4E1' if sc >= 15 else ('#FDF1D6' if sc >= 8 else '#DCF3E6') }}"/>
+        {% endfor %}{% endfor %}
+        {% for r in req.risks %}{% set same = [] %}{% for q in req.risks if q.likelihood == r.likelihood and q.impact == r.impact and q.id < r.id %}{% set _ = same.append(1) %}{% endfor %}
+        <text x="{{ 44 + (r.likelihood-1)*56 }}" y="{{ 26 + (5-r.impact)*52 + same|length*13 }}" style="fill:#0E1726">{{ r.id|replace('RISK-','R') }}</text>
+        {% endfor %}
+        <text class="ax" x="180" y="290" text-anchor="middle">Likelihood &rarr;</text>
+        <text class="ax" x="14" y="140" text-anchor="middle" transform="rotate(-90 14 140)">Impact &rarr;</text>
+      </svg></figure>
+    <div class="tw"><table>
+      <thead><tr><th class="id" scope="col">Risk</th><th scope="col">L&times;I</th><th scope="col">Control and owner</th></tr></thead>
+      <tbody>{% for r in req.risks %}<tr><td class="id">{{ r.id }}<br><span class="small" style="font-family:var(--body)">{{ r.name }}</span></td><td class="num">{{ r.likelihood }}&times;{{ r.impact }}</td><td class="small">{{ r.control }}. <em>{{ r.owner }}</em>. Trigger: {{ r.trigger }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </div>
+</section>
+
+<!-- ============================================================ 12 -->
+<section id="s12" class="page-break" aria-labelledby="h12s">
+  <div class="sec-head"><div class="eyebrow">Section 12</div><h2 id="h12s">Traceability and Mid-Term Handoff</h2></div>
+  <p class="prose">Trace chain: evidence &rarr; goal &rarr; requirement &rarr; use case &rarr; model &rarr; scenario &rarr; test &rarr; increment. <span class="no-print">Select a row to highlight it; links jump to the figure or requirement.</span></p>
+  <div class="tw"><table id="trace">
+    <thead><tr><th class="id" scope="col">Requirement</th><th scope="col">Goal</th><th scope="col">Use case</th><th scope="col">Models</th><th scope="col">Scenario</th><th scope="col">Test</th><th scope="col">Increment</th><th scope="col">Status</th></tr></thead>
+    <tbody>{% for r in fr %}<tr tabindex="0"><td class="id"><a href="#{{ r.id }}">{{ r.id }}</a></td><td class="mono small">{{ r.goal }}</td><td class="mono small">{{ r.uc }}</td><td><div class="chips">{% for m in r.models %}<a class="chip" href="#fig-{{ m }}">{{ m }}</a>{% endfor %}</div></td><td class="mono small">{{ r.scenario|join(', ') }}</td><td class="mono small">TC-{{ r.id[3:] }}</td><td class="mono small">{{ r.increment }}</td><td><span class="ev ev-pln">Not run</span></td></tr>{% endfor %}
+    {% for r in nfr %}<tr tabindex="0"><td class="id"><a href="#{{ r.id }}">{{ r.id }}</a></td><td class="mono small">{{ r.goal }}</td><td class="mono small">-</td><td class="small">{{ r.category }}</td><td class="mono small">-</td><td class="mono small">{{ r.test }}</td><td class="mono small">{{ r.increment }}</td><td><span class="ev ev-pln">Not run</span></td></tr>{% endfor %}</tbody>
+  </table></div>
+  <h3>Mid-Term handoff</h3>
+  <div class="grid2">
+    <div class="card prose small"><h4>Delivered with this report</h4><ul>
+      <li>Requirements baseline 2.0 (requirements.yaml), rule pack RP-1.0, source register with hashes</li>
+      <li>19 editable PlantUML models with SVG and PNG exports; diagram register with cards</li>
+      <li>Synthetic pack: {{ stats.docs }} PDFs, manifest, oracle, events, JSON schemas, dataset card, generator</li>
+      <li>{{ ev_data.tests + ev_reg.tests }} executed artifact checks with JUnit results; this report (HTML and PDF)</li>
+      <li>Repository: <span class="mono">{{ a.repo }}</span> (private; access on request)</li></ul></div>
+    <div class="card prose small"><h4>Next, in order</h4><ol>
+      <li>Send the stakeholder outreach (Appendix F); update AS-01 and OQ-01 to OQ-03 with answers.</li>
+      <li>Assignment 2: confirm architecture choices (CMP-01, DEP-01, PKG-01) against SWE-5.</li>
+      <li>Final project: build Increments A to D test-first; run TC and QT; evaluate on the locked acceptance set.</li>
+      <li>Report v3: replace Planned labels only with executed results.</li></ol></div>
+  </div>
+</section>
+
+<!-- ============================================================ 13 -->
+<section id="s13" class="page-break" aria-labelledby="h13s">
+  <div class="sec-head"><div class="eyebrow">Section 13</div><h2 id="h13s">AI Assistance Record</h2></div>
+  <p class="prose">Material AI assistance, as the brief requires. Tools: ChatGPT for early ideation; Claude (Anthropic) in the Claude Code desktop app for planning, source retrieval, the generator, registers, models and this report. I directed the work, chose among candidates and am responsible for the submitted content. The validation column lists checks that were actually performed.</p>
+  <div class="tw"><table>
+    <thead><tr><th class="id" scope="col">Record</th><th scope="col">Task</th><th scope="col">AI candidate</th><th scope="col">Decision</th><th scope="col">Validation and reason</th></tr></thead>
+    <tbody>{% for r in ai_log %}<tr><td class="id">{{ r[0] }}</td><td>{{ r[1] }}</td><td>{{ r[2] }}</td><td><span class="ev {{ 'ev-ver' if r[3]=='Accepted' else ('ev-no' if r[3]=='Rejected' else 'ev-asm') }}">{{ r[3] }}</span></td><td class="small">{{ r[4] }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <p class="small muted">Remaining limitations: no stakeholder has validated the workflow; the synthetic pack reflects the author's templates; no software exists yet, so no accuracy, latency or usability result is reported.</p>
+</section>
+
+<!-- ============================================================ APPENDICES -->
+<section id="appx" class="page-break" aria-labelledby="hax">
+  <div class="sec-head"><div class="eyebrow">Appendices</div><h2 id="hax">Appendices A to F</h2></div>
+  <h3>A. Requirement metadata</h3>
+  <div class="tw"><table>
+    <thead><tr><th class="id" scope="col">ID</th><th scope="col">Priority</th><th scope="col">Source or rationale</th><th scope="col">Goal</th><th scope="col">Use case</th><th scope="col">Increment</th><th scope="col">Version / status</th></tr></thead>
+    <tbody>{% for r in fr %}<tr><td class="id">{{ r.id }}</td><td>{{ r.priority }}</td><td class="small">{{ r.source }}</td><td class="mono small">{{ r.goal }}</td><td class="mono small">{{ r.uc }}</td><td class="mono small">{{ r.increment }}</td><td class="small">2.0 &middot; Not run</td></tr>{% endfor %}
+    {% for r in nfr %}<tr><td class="id">{{ r.id }}</td><td>{{ r.priority }}</td><td class="small">{{ r.category }}</td><td class="mono small">{{ r.goal }}</td><td class="mono small">-</td><td class="mono small">{{ r.increment }}</td><td class="small">2.0 &middot; Not run</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <p class="tbl-caption">Must: required for the bounded capability or a critical authority or integrity control. Should: improves usability or quality and may be deferred only through a change record. Owner of all requirements: the author (developer role).</p>
+
+  <h3>B. User requirements (SWE-3 p.23)</h3>
+  <div class="tw"><table>
+    <thead><tr><th class="id" scope="col">ID</th><th scope="col">User requirement (natural language)</th><th scope="col">Realized by</th></tr></thead>
+    <tbody>{% for u in req.user_requirements %}<tr><td class="id">{{ u.id }}</td><td>{{ u.text }}</td><td><div class="chips">{% for f in u.frs %}<a class="chip" href="#{{ f }}">{{ f }}</a>{% endfor %}</div></td></tr>{% endfor %}</tbody>
+  </table></div>
+
+  <h3>C. Lecture concept index</h3>
+  <div class="tw"><table>
+    <thead><tr><th scope="col">Deck</th><th scope="col">PDF pages</th><th scope="col">Concept</th><th scope="col">Applied in</th></tr></thead>
+    <tbody>{% for l in lecture_index %}<tr><td class="mono small">{{ l[0] }}</td><td class="mono small">{{ l[1] }}</td><td>{{ l[2] }}</td><td class="small">{{ l[3] }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+
+  <h3>D. References</h3>
+  <div class="card prose small"><ol>
+    {% for s in src %}<li><strong>[{{ s.id }}]</strong> {{ s.issuer }}. <em>{{ s.title }}</em>.{% if s.url %} <span class="mono" style="word-break:break-all">{{ s.url }}</span>.{% endif %}{% if s.accessed %} Accessed {{ s.accessed }}.{% endif %}</li>{% endfor %}
+  </ol><p class="muted">Lecture page numbers are PDF page numbers counted from each deck's first page.</p></div>
+
+  <h3>E. Assignment coverage index</h3>
+  <div class="tw"><table>
+    <thead><tr><th scope="col">Assignment item</th><th scope="col">Where</th></tr></thead>
+    <tbody>
+      <tr><td>Project title; Author (email)</td><td>Cover</td></tr>
+      <tr><td>1 Executive Summary: problem, need, direction, improvement; how the problem was found; scope, constraints, decision supported</td><td>Section 1</td></tr>
+      <tr><td>2 Problem Scenario: context, workflow, trigger, impact, stakeholders and goals; who provides, uses, reviews, corrects, owns, decides</td><td>Section 2, 2.2 matrix, 2.3 goals</td></tr>
+      <tr><td>2.1 Proof of Demand: who cares; who I spoke with; optional evidence</td><td>Section 2.1 (no interview yet, stated plainly); Appendix F</td></tr>
+      <tr><td>3 Scenario Reference Diagram: trigger, sources, people and systems, decisions, handoffs, escalation, outcome, arrows</td><td>Section 3, ACT-01</td></tr>
+      <tr><td>4 FR table with the four named columns</td><td>Section 4 ({{ fr|length }} rows)</td></tr>
+      <tr><td>5 NFR table with the three named columns, covering privacy, security, traceability, review status, readability, response time, AI conditions, human authority</td><td>Section 5 ({{ nfr|length }} rows)</td></tr>
+      <tr><td>Stable ID, statement, priority and source for every requirement</td><td>Sections 4, 5; Appendix A</td></tr>
+      <tr><td>AI operating context, approved capabilities, quality controls, change conditions</td><td>Section 6</td></tr>
+      <tr><td>Constraints, scenarios, expected behavior, acceptance conditions, assumptions, open questions, risks</td><td>Sections 10 and 11</td></tr>
+      <tr><td>Traceability from goals to requirements, validation evidence and Mid-Term handoff</td><td>Section 12</td></tr>
+      <tr><td>Data that is synthetic, public or authorized</td><td>Section 7</td></tr>
+      <tr><td>Record of AI assistance, validation, rejected or revised outputs, limitations</td><td>Section 13</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>F. Stakeholder outreach kit (to be sent by the author)</h3>
+  <div class="grid2">
+    <div class="card prose small"><h4>Message</h4>
+      <p>Subject: 15-minute question from an FAU software engineering student about net-metering paperwork</p>
+      <p>Hello, I am a graduate student at Florida Atlantic University studying software engineering, with a background in electricity distribution. For a course project I am specifying a tool that would help an installer's coordinator check the final evidence package before submitting an FPL net-metering application. Could someone who prepares those packages spare 15 minutes by phone or email to tell me how the work happens today? I will not use any customer data, and I will quote you only with your written permission. Thank you, {{ a.name }} ({{ a.email }})</p></div>
+    <div class="card prose small"><h4>Five discovery questions</h4><ol>{% for q in questions %}<li>{{ q }}</li>{% endfor %}</ol>
+      <p><strong>Consent line:</strong> "May I quote your answers in my course report with your role and company name, and with your contact details removed?"</p></div>
+  </div>
+
+  <h3>Glossary</h3>
+  <div class="tw"><table>
+    <thead><tr><th scope="col">Term</th><th scope="col">Meaning in this report</th></tr></thead>
+    <tbody>{% for g in glossary %}<tr><td><strong>{{ g[0] }}</strong></td><td>{{ g[1] }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <footer class="end">SolarPath Solution Design Report, baseline {{ a.baseline }}. {{ a.name }}, {{ a.date }}. All project data is synthetic and labeled as such; public sources are cited with retrieval dates and hashes.</footer>
+</section>
+</main>
+</div>
+
+<dialog class="zoom" id="zoom" aria-label="Enlarged diagram">
+  <div class="zoom-bar"><span class="ttl" id="zoomttl"></span>
+    <button class="btn" id="zin" type="button" aria-label="Zoom in">+</button>
+    <button class="btn" id="zout" type="button" aria-label="Zoom out">&minus;</button>
+    <button class="btn" id="zfit" type="button">Fit</button>
+    <button class="btn primary" id="zclose" type="button">Close</button></div>
+  <div class="zoom-stage" id="zstage"></div>
+</dialog>
+
+<script>
+(function(){
+  /* table of contents: highlight current section */
+  var links=[].slice.call(document.querySelectorAll('nav.toc a'));
+  var map={};links.forEach(function(a){map[a.getAttribute('href').slice(1)]=a});
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&map[e.target.id]){links.forEach(function(l){l.classList.remove('active')});map[e.target.id].classList.add('active')}})},{rootMargin:'-20% 0px -70% 0px'});
+    Object.keys(map).forEach(function(id){var el=document.getElementById(id);if(el)io.observe(el)});
+  }
+  /* requirement explorer */
+  var q=document.getElementById('q'),fp=document.getElementById('fpri'),fi=document.getElementById('finc'),cnt=document.getElementById('fcount');
+  function filt(){var t=(q.value||'').toLowerCase(),n=0,tot=0;
+    ['frt','nfrt'].forEach(function(id){[].forEach.call(document.querySelectorAll('#'+id+' tbody tr'),function(tr){tot++;
+      var ok=(!t||tr.textContent.toLowerCase().indexOf(t)>=0)&&(!fp.value||tr.dataset.pri===fp.value)&&(!fi.value||tr.dataset.inc===fi.value);
+      tr.hidden=!ok;if(ok)n++;})});
+    cnt.textContent=n+' of '+tot+' requirements shown (functional and non-functional)';}
+  [q,fp,fi].forEach(function(el){el.addEventListener('input',filt)});filt();
+  /* traceability row highlight */
+  [].forEach.call(document.querySelectorAll('#trace tbody tr'),function(tr){
+    function hl(){[].forEach.call(document.querySelectorAll('#trace tr.hl'),function(x){x.classList.remove('hl')});tr.classList.add('hl')}
+    tr.addEventListener('click',hl);tr.addEventListener('keydown',function(e){if(e.key==='Enter')hl()});});
+  /* case explorer */
+  var cases={{ proj_rows|tojson }};var sel=document.getElementById('case'),grid=document.getElementById('casegrid');
+  function showCase(){var c=cases[+sel.value];var f=[['Family',c.family],['Split',c.split],['Layout',c.layout],['PDFs',c.docs],['Expected flags',c.defect],['Runtime events',c.events||'none'],['Expected readiness',c.readiness]];
+    grid.innerHTML='';f.forEach(function(p){var d=document.createElement('div');var dt=document.createElement('dt');dt.textContent=p[0];var dd=document.createElement('dd');dd.textContent=p[1];if(p[0]==='Expected readiness'){dd.innerHTML='';var s=document.createElement('span');s.className='state-pill st-'+c.readiness;s.textContent=c.readiness;dd.appendChild(s)}d.appendChild(dt);d.appendChild(dd);grid.appendChild(d)});}
+  sel.addEventListener('change',showCase);showCase();
+  /* sequence player: scrub down the time axis using the autonumber labels */
+  [].forEach.call(document.querySelectorAll('[data-player]'),function(box){
+    var svg=box.querySelector('svg'),rng=box.parentNode.querySelector('.player input'),lab=box.parentNode.querySelector('.player .step');
+    var nums=[].filter.call(svg.querySelectorAll('text'),function(t){return /^\d+$/.test(t.textContent.trim())&&t.getAttribute('font-weight')==='700'});
+    var ys=nums.map(function(t){return +t.getAttribute('y')}).sort(function(a,b){return a-b});
+    if(!ys.length)return;var vb=svg.viewBox.baseVal,H=vb.height,top=ys[0]-28,bot=ys[ys.length-1]+12;
+    var els=[].slice.call(svg.querySelectorAll('text,line,polygon,path,rect,ellipse'));var boxes=els.map(function(e){try{return e.getBBox()}catch(x){return null}});
+    var band=document.createElementNS('http://www.w3.org/2000/svg','rect');band.setAttribute('x',0);band.setAttribute('width',vb.width);band.setAttribute('height',22);band.setAttribute('fill','#1F4FB8');band.setAttribute('opacity','0');svg.appendChild(band);
+    rng.max=ys.length;rng.value=ys.length;
+    function apply(k){lab.textContent=k>=ys.length?'All '+ys.length+' messages':'Message '+k+' of '+ys.length;var lim=k>=ys.length?1e9:ys[k-1]+8;
+      els.forEach(function(e,i){var b=boxes[i];if(!b)return;var fixed=b.height>H*0.55||b.y<top||b.y>bot;e.style.opacity=(fixed||b.y<=lim)?'':'0.12'});
+      if(k<ys.length){band.setAttribute('y',ys[k-1]-15);band.setAttribute('opacity','0.10')}else band.setAttribute('opacity','0');}
+    rng.addEventListener('input',function(){apply(+rng.value)});
+    box.parentNode.querySelector('.p-prev').addEventListener('click',function(){rng.value=Math.max(1,+rng.value-1);apply(+rng.value)});
+    box.parentNode.querySelector('.p-next').addEventListener('click',function(){rng.value=Math.min(ys.length,+rng.value+1);apply(+rng.value)});
+    box.parentNode.querySelector('.p-start').addEventListener('click',function(){rng.value=1;apply(1)});
+    apply(ys.length);
+  });
+  /* diagram lightbox with pan and zoom */
+  var dlg=document.getElementById('zoom'),stage=document.getElementById('zstage'),ttl=document.getElementById('zoomttl'),s=1,tx=0,ty=0,cur=null;
+  function tf(){if(cur)cur.style.transform='translate('+tx+'px,'+ty+'px) scale('+s+')'}
+  [].forEach.call(document.querySelectorAll('.p-zoom'),function(b){b.addEventListener('click',function(){
+    var src=document.querySelector('#fig-'+b.dataset.id+' svg');stage.innerHTML='';cur=src.cloneNode(true);cur.style.opacity='';
+    [].forEach.call(cur.querySelectorAll('[style]'),function(e){e.style.opacity=''});stage.appendChild(cur);ttl.textContent=b.dataset.id+' '+b.dataset.title;s=1;tx=0;ty=0;tf();
+    if(dlg.showModal)dlg.showModal();});});
+  document.getElementById('zin').onclick=function(){s=Math.min(6,s*1.25);tf()};
+  document.getElementById('zout').onclick=function(){s=Math.max(.3,s/1.25);tf()};
+  document.getElementById('zfit').onclick=function(){s=1;tx=0;ty=0;tf()};
+  document.getElementById('zclose').onclick=function(){dlg.close()};
+  stage.addEventListener('wheel',function(e){e.preventDefault();var f=e.deltaY<0?1.12:1/1.12;s=Math.min(6,Math.max(.3,s*f));tf()},{passive:false});
+  var drag=null;stage.addEventListener('pointerdown',function(e){drag=[e.clientX-tx,e.clientY-ty];stage.setPointerCapture(e.pointerId)});
+  stage.addEventListener('pointermove',function(e){if(drag){tx=e.clientX-drag[0];ty=e.clientY-drag[1];tf()}});
+  stage.addEventListener('pointerup',function(){drag=null});
+})();
+</script>

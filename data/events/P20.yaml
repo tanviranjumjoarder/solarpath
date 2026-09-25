@@ -1,0 +1,5 @@
+project: P20
+events:
+- event: provider_wrong_citation
+  slot: EQS
+  expect: observation citing a page that does not contain the value is rejected

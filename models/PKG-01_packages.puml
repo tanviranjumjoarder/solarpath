@@ -1,0 +1,40 @@
+@startuml PKG-01
+!include theme.puml
+!pragma layout smetana
+title PKG-01  Code packages and allowed dependency direction (final-project repository)
+package "solarpath.web" as WEB {
+  [routes\ntemplates (Jinja2 + HTMX)] as W1
+}
+package "solarpath.domain" as DOM {
+  package "services" as SV {
+    [access  intake  extraction\nrules  review  tasks\nreports  revisions  jobs  audit] as S1
+    [readiness] as S2 <<guard>>
+  }
+  package "ports (interfaces)" as PT {
+    [Extractor\nDocumentStore\nClock] as PX <<interface>>
+  }
+}
+package "solarpath.adapters" as ADP {
+  [deterministic_reader\nai_mock  pdf_io\nsystem_clock] as A1
+  [ai_claude] as A2 <<ai>>
+}
+package "solarpath.db" as DB {
+  [sqlalchemy models] as D1 <<store>>
+}
+package "tests" as T {
+  [dataset (EV-01, EV-02)\nacceptance (TC-xx)\nconformance (model = code)] as T1
+}
+package "data.generator" as GEN {
+  [gen.py] as G1
+}
+WEB ..> DOM : uses
+S1 ..> PX : calls
+ADP ..> PT : implements
+DB ..> DOM : maps
+T ..> DOM
+T ..> GEN
+note bottom of DOM
+  Rule: domain imports nothing from web, adapters or db.
+  A conformance test checks the import graph against this diagram.
+end note
+@enduml

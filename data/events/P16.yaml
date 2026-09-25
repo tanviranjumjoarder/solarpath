@@ -1,0 +1,5 @@
+project: P16
+events:
+- event: concurrent_revision_during_accept
+  slot: EQS
+  expect: acceptance with the old expected versions is refused; re-review required

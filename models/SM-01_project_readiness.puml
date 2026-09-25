@@ -1,0 +1,30 @@
+@startuml SM-01
+!include theme.puml
+!pragma layout smetana
+title SM-01  Project readiness lifecycle (internal only; FR-01, FR-11, FR-15, FR-17, FR-19)
+[*] --> Collecting : project registered
+Collecting --> Processing : context complete\n[jurisdiction, utility, checkpoint known]
+Collecting --> Collecting : evidence uploaded\n[context incomplete]
+Processing --> UnderReview : jobs finished, rules evaluated
+state OutOfScope <<exception>>
+state Blocked <<exception>>
+state Eligible <<guard>> : all reviewed, zero blocking flags
+state Accepted <<guard>> : reviewer committed;\nsnapshot frozen
+state Stale <<exception>> : a used version or\nrule pack changed
+UnderReview --> OutOfScope : R-01 or R-05 OutOfScope
+UnderReview --> Blocked : Blocking or Unresolved flag open
+Blocked --> UnderReview : flag closes after re-evaluation\n[evidence resolves rule]
+UnderReview --> UnderReview : acceptReadiness()\n/ refused (guard: not eligible)
+UnderReview --> Eligible : [all required observations reviewed\nand zero open flags]
+Eligible --> UnderReview : new flag or new version
+Eligible --> Accepted : acceptReadiness()\n[Reviewer role and versions current]
+Eligible --> Eligible : acceptReadiness()\n[guard fails] / refuse with reasons
+Accepted --> Stale : versionChanged or rulePackActivated
+Stale --> UnderReview : re-review task opened
+OutOfScope --> Collecting : context corrected (new version)
+note right of Accepted
+  Internal readiness only. City permit,
+  FPL approval and permission to operate
+  are separate ExternalMilestone records.
+end note
+@enduml

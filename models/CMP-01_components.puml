@@ -1,0 +1,63 @@
+@startuml CMP-01
+!include theme.puml
+!pragma layout smetana
+title CMP-01  Logical components (names follow the course canonical architectures C3)
+component "Human Review Workbench\n(web UI)" as UI <<human>>
+component "Access Control" as AC <<guard>>
+component "API / CLI Ingestion\n(Intake Service)" as IN
+component "Document Store" as DS <<store>>
+component "Workflow Orchestrator\n(job queue + worker)" as WO
+component "GenAI Extraction Service\n(adapter)" as GX <<ai>>
+component "Deterministic Reader" as DR
+component "Validation\n(schema + literal support + units)" as VAL
+component "Knowledge / Fact Store\n(observations)" as FS <<store>>
+component "Rule Engine\n(RP-1.0 policy)" as RE
+component "Case Record + State Store" as CS <<store>>
+component "Task + Queue Service" as TQ
+component "Deadline + SLA Monitor" as DL
+component "Review Service" as RV
+component "Change Impact Service" as CI
+component "Readiness Guard" as RG <<guard>>
+component "Report Service" as RS
+component "Outcome + Audit Record" as AU <<store>>
+component "LLM provider API" as EXT <<external>>
+interface IUpload
+interface IReview
+interface IExtractor
+interface IRules
+UI -- IUpload
+IUpload )-- IN
+UI -- IReview
+IReview )-- RV
+RV --> FS : append decisions
+RV --> RE : re-evaluate
+RV --> RG : accept request
+IN --> CI : version changed
+CI --> CS : mark Stale, re-review task
+CI --> RE : re-evaluate
+UI ..> AC : every request
+IN --> DS
+IN --> WO : enqueue job
+WO --> IExtractor
+IExtractor -- GX
+IExtractor -- DR
+GX ..> EXT : HTTPS (off by default)
+WO --> VAL
+VAL --> FS
+FS --> IRules
+IRules -- RE
+RE --> CS : flags
+CS --> TQ
+TQ --> DL
+RG --> CS : atomic commit
+RG --> RS
+RS --> DS : snapshot file
+IN --> AU
+RG --> AU
+AC --> AU : denied actions
+note bottom of GX
+  Candidate output only. No tools, no state change.
+  Replaceable by the Deterministic Reader or a mock.
+end note
+$legend_std()
+@enduml

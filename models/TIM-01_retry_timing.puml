@@ -1,0 +1,28 @@
+@startuml TIM-01
+!include theme.puml
+title TIM-01  Timing: extraction attempts, timeouts and job state (NFR-09, P21)
+scale 10 as 90 pixels
+robust "Extraction job" as J
+concise "Provider attempt" as A
+robust "Review workbench shows" as U
+@0
+J is Queued
+A is Idle
+U is "Queued"
+@2
+J is Processing
+A is "Attempt 1"
+U is "Processing"
+@32
+A is "Attempt 2"
+@62
+J is Failed
+A is Idle
+U is "Failed: manual path offered"
+@90
+J is Failed
+@A
+@2 <-> @32 : 30 s timeout
+@32 <-> @62 : 30 s timeout
+highlight 62 to 90 #FEE2E2 : no further provider calls (limit = 2)
+@enduml

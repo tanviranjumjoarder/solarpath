@@ -1,0 +1,282 @@
+#!/usr/bin/env python3
+"""Build the SolarPath Solution Design Report (interactive HTML + submission PDF).
+
+Every table is generated from registers/ and data/; every executed-check number
+is read from docs/evidence/*.xml. Nothing numeric is typed into the template.
+
+    python docs/report/build_report.py            # HTML + PDF
+    python docs/report/build_report.py --no-pdf   # HTML only
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import re
+import xml.etree.ElementTree as ET
+from collections import Counter, defaultdict
+from pathlib import Path
+
+import yaml
+from jinja2 import Environment, FileSystemLoader, select_autoescape
+
+ROOT = Path(__file__).resolve().parents[2]
+HERE = Path(__file__).resolve().parent
+OUT = HERE / "out"
+
+AUTHOR = {"name": "Tanvir Anjum Joarder", "email": "tjoarder2026@fau.edu", "z": "Z23981706",
+          "course": "CEN5035-001 (18075) Software Engineering, Fall 2026",
+          "materials": "CEN 4010 Principles of Software Engineering course materials",
+          "instructor": "Dr Fernando Koch", "assignment": "Assignment 1: Solution Ideation and Requirements Analysis",
+          "date": "25 September 2026", "baseline": "2.0",
+          "repo": "https://github.com/tanviranjumjoarder/solarpath"}
+
+
+def load(p: str):
+    return yaml.safe_load((ROOT / p).read_text())
+
+
+def svg_inline(did: str) -> str:
+    s = (ROOT / "models/exports" / f"{did}.svg").read_text()
+    s = re.sub(r"<\?plantuml[^>]*\?>", "", s)
+    s = re.sub(r'\sstyle="width:[^"]*"', "", s, count=1)
+    s = re.sub(r'\swidth="[\d.]+px"\s+height="[\d.]+px"', "", s, count=1)
+    s = s.replace('preserveAspectRatio="none"', 'preserveAspectRatio="xMidYMid meet"', 1)
+    s = s.replace("<svg ", f'<svg role="img" aria-labelledby="t-{did}" class="uml" data-id="{did}" ', 1)
+    s = re.sub(r"(<svg[^>]*>)", rf'\1<title id="t-{did}">{did} diagram</title>', s, count=1)
+    return s
+
+
+def junit(name: str) -> dict:
+    root = ET.parse(ROOT / "docs/evidence" / name).getroot()
+    suite = root if root.tag == "testsuite" else root.find("testsuite")
+    cases = [{"name": c.get("name"), "ok": not (c.find("failure") is not None or c.find("error") is not None)}
+             for c in suite.iter("testcase")]
+    return {"tests": int(suite.get("tests")), "failures": int(suite.get("failures")), "errors": int(suite.get("errors")),
+            "skipped": int(suite.get("skipped", 0)), "time": suite.get("time"), "timestamp": suite.get("timestamp"),
+            "cases": cases, "passed": sum(c["ok"] for c in cases)}
+
+
+def main(pdf: bool) -> None:
+    req = load("registers/requirements.yaml")
+    rp = load("registers/rule_pack/RP-1.0.yaml")
+    src = load("registers/source_register.yaml")
+    dia = load("models/diagrams.yaml")
+    spec = load("data/generator/projects.yaml")
+    manifest = list(csv.DictReader((ROOT / "data/manifest.csv").open()))
+    oracle = {p.stem: json.loads(p.read_text()) for p in sorted((ROOT / "data/oracle").glob("P*.json"))}
+    ev_data, ev_reg = junit("EV-01_02_dataset.xml"), junit("EV-03_04_05_registers.xml")
+    env_txt = dict(line.split(": ", 1) for line in (ROOT / "docs/evidence/environment.txt").read_text().splitlines() if ": " in line)
+
+    fams = []
+    for fid, f in spec["families"].items():
+        pids = [p for p, s in spec["projects"].items() if s["family"] == fid]
+        docs = [m for m in manifest if m["project"] in pids]
+        acc = next(p for p in pids if spec["projects"][p]["split"] == "acc")
+        fams.append({"id": fid, **f, "projects": f"{pids[0]}-{pids[-1]}", "docs": len(docs), "acc": acc,
+                     "readiness": Counter(oracle[p]["expected_readiness"] for p in pids)})
+    proj_rows = []
+    for pid, s in spec["projects"].items():
+        o = oracle[pid]
+        defect = "; ".join(f"{f['rule']} {f['severity']} ({f['field']})" for f in o["expected_flags"]) or "none (clean)"
+        ev = "; ".join(e["event"].replace("_", " ") for e in s.get("events", []))
+        proj_rows.append({"id": pid, "family": s["family"], "split": s["split"], "layout": s["layout"],
+                          "docs": sum(1 for m in manifest if m["project"] == pid), "defect": defect, "events": ev,
+                          "readiness": o["expected_readiness"]})
+    stats = {"projects": len(oracle), "docs": len(manifest),
+             "base": sum(m["arrival"] == "base" for m in manifest),
+             "sup": sum(m["arrival"] == "supplementary" for m in manifest),
+             "layouts": Counter(m["layout"] for m in manifest),
+             "split_docs": Counter(m["split"] for m in manifest),
+             "fields": sum(len(d["fields"]) for o in oracle.values() for d in o["documents"].values()),
+             "flags": sum(len(o["expected_flags"]) for o in oracle.values()),
+             "events": sum(len(s.get("events", [])) for s in spec["projects"].values())}
+    fr = req["functional"]
+    nfr = req["nonfunctional"]
+    diagrams = dia["diagrams"]
+    uml_types = sorted({d["type"].split(" (")[0] for d in diagrams} - {"Context view"})
+    rules = rp["rules"]
+    fr_by_uc = defaultdict(list)
+    for r in fr:
+        fr_by_uc[r["uc"]].append(r["id"])
+    kpis = [
+        {"n": len(fr), "label": "functional requirements", "sub": f"{sum(r['priority'] == 'Must' for r in fr)} Must, {sum(r['priority'] == 'Should' for r in fr)} Should"},
+        {"n": len(nfr), "label": "measurable quality requirements", "sub": "SWE-3 NFR taxonomy"},
+        {"n": len(diagrams), "label": "system models", "sub": f"{len(uml_types)} UML diagram types + context view"},
+        {"n": stats["docs"], "label": "synthetic evidence PDFs", "sub": f"{stats['projects']} projects, 6 defect families"},
+        {"n": len(rules), "label": "active documentary rules", "sub": f"{sum(r['kind'] != 'design' for r in rules)} source-based, {sum(r['kind'] == 'design' for r in rules)} design; {sum(1 for s in src['sources'] if s['id'].startswith('W') and s['id'] not in ('W09', 'W10'))} public sources"},
+        {"n": f"{ev_data['passed'] + ev_reg['passed']}/{ev_data['tests'] + ev_reg['tests']}", "label": "artifact checks passed", "sub": "executed 25 Sep 2026 (EV-01 to EV-05)"},
+    ]
+    ctx = dict(a=AUTHOR, req=req, fr=fr, nfr=nfr, rp=rp, rules=rules, src=src["sources"], dia=diagrams,
+               svgs={d["id"]: svg_inline(d["id"]) for d in diagrams}, fams=fams, proj_rows=proj_rows, stats=stats,
+               ev_data=ev_data, ev_reg=ev_reg, env=env_txt, kpis=kpis, uml_types=uml_types,
+               not_used=dia["not_used"], diag_by_id={d["id"]: d for d in diagrams}, fr_by_uc=fr_by_uc,
+               oracle=oracle, **CONTENT)
+    envj = Environment(loader=FileSystemLoader(HERE), autoescape=select_autoescape(["html", "j2"]),
+                       trim_blocks=True, lstrip_blocks=True)
+    envj.filters["svgsafe"] = lambda s: __import__("markupsafe").Markup(s)
+    html = envj.get_template("template.html.j2").render(**ctx)
+    OUT.mkdir(exist_ok=True)
+    out_html = OUT / "SolarPath_Solution_Design_Report.html"
+    out_html.write_text(html)
+    print(f"HTML {out_html} ({len(html) // 1024} KB)")
+    if pdf:
+        print_pdf(out_html, OUT / "SolarPath_Solution_Design_Report.pdf")
+
+
+def print_pdf(html: Path, pdf: Path) -> None:
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as p:
+        b = p.chromium.launch(channel="chrome")
+        pg = b.new_page()
+        pg.emulate_media(media="print")
+        pg.goto(html.as_uri(), wait_until="networkidle")
+        pg.evaluate("document.fonts.ready")
+        foot = ('<div style="font:8px Helvetica,Arial,sans-serif;color:#56627A;width:100%;padding:0 14mm;'
+                'display:flex;justify-content:space-between"><span>SolarPath Solution Design Report 2.0 &middot; '
+                'Tanvir Anjum Joarder</span><span>Page <span class="pageNumber"></span> of '
+                '<span class="totalPages"></span></span></div>')
+        pg.pdf(path=str(pdf), prefer_css_page_size=True, print_background=True, display_header_footer=True,
+               header_template="<div></div>", footer_template=foot,
+               outline=True, tagged=True)
+        b.close()
+    print(f"PDF  {pdf}")
+
+
+# ----------------------------------------------------------------------------- authored content
+CONTENT = {
+    "lecture_index": [
+        ("SWE-1", "pp.12-16", "Five problem questions: concept, stakeholders, current work, outcomes, risks and cost", "Sections 1, 2 and 11"),
+        ("SWE-1", "p.18", "CTO challenge: who provides, reviews, corrects, decides", "Section 2 stakeholder matrix; CTO panel"),
+        ("SWE-1", "pp.21-22", "Product beyond code; SDLC phases and activities", "Section 9 SDLC map"),
+        ("SWE-1", "pp.27-32", "AI in planning, design, development, testing; check and decide", "Sections 6, 9 and 13"),
+        ("SWE-1", "pp.35-37", "Product boundary: capability, scope, authority, boundary evidence", "Section 2.3; CTX-01"),
+        ("SWE-1", "pp.38-40", "Lifecycle coordination", "Section 9 change control; SM-01; SQ-04"),
+        ("SWE-1", "pp.41-43", "Capability structure: approved inputs, candidate work, assurance, accountable outcome", "Section 6; FR-07 to FR-18"),
+        ("SWE-1", "pp.44-46", "Architecture fit", "Section 6.4; CMP-01 (C3 names)"),
+        ("SWE-1", "pp.47-49", "Quality and accountability", "Section 5; NFR-03 to NFR-05"),
+        ("SWE-2", "pp.13-16", "Discovery, process fit, delivery workflow, controlled change", "Sections 2 and 9"),
+        ("SWE-2", "pp.19, 23-24", "CTO challenge; plan-driven vs agile; hybrid approaches", "Section 9.2"),
+        ("SWE-2", "pp.26-41", "Incremental, Waterfall, Agile/Scrum, Lean, XP (when to use, problems)", "Section 9.2 to 9.4"),
+        ("SWE-2", "pp.43-45", "Reuse-oriented engineering", "Section 9.5"),
+        ("SWE-2", "pp.47-53", "AI-enabled processes and overuse failures", "Section 9.6"),
+        ("SWE-3", "p.12", "Document Intelligence architecture", "Sections 6 and 8 (CMP-01)"),
+        ("SWE-3", "pp.13-15", "Briefing to discovery to baseline to system model", "Sections 2 to 8"),
+        ("SWE-3", "pp.23-24", "User, system and AI-assisted requirements", "Sections 4, 6; Appendix B"),
+        ("SWE-3", "pp.26-31", "Functional and non-functional requirements; NFR taxonomy", "Sections 4 and 5"),
+        ("SWE-3", "pp.33-38", "Precise, complete, consistent requirements", "Sections 4, 5; EV-04"),
+        ("SWE-3", "pp.43-46", "AI support for elicitation, analysis, validation, management", "Sections 9.6 and 13"),
+        ("SWE-4", "pp.12, 14", "What the model must represent; CTO challenge", "Section 8; CTO panel"),
+        ("SWE-4", "pp.20-23", "Context, interaction, structural, behavioral perspectives", "Section 8 overview"),
+        ("SWE-4", "pp.27-36", "UML categories and the eight taught diagram types", "Section 8, all figures"),
+        ("SWE-4", "pp.39-42", "Human-AI-Human loop; models across the SDLC", "Sections 8 and 9"),
+        ("SWE-4", "p.45", "Exercise 4: clear infographics that explain each model", "Model cards in Section 8"),
+    ],
+    "cto": [
+        ("SWE-1 p.18", "Who provides, reviews, corrects and decides on information?",
+         "Section 2.2 matrix: the coordinator provides and owns follow-up; the reviewer reviews, corrects and decides internal readiness; FPL and the city decide approvals."),
+        ("SWE-2 p.19", "What evidence says a change is needed, and how will the change be controlled?",
+         "FPL returns deficient applications (W01 step 6; Rule 25-6.065(7)(b)). Frequency at a real installer is unmeasured (AS-01). Control: hybrid process, CR records, increments A-D with Done criteria (Section 9)."),
+        ("SWE-3 p.17", "Which needs, behavior, qualities and acceptance criteria belong in the baseline?",
+         "Goals G-01 to G-06 and UR-01 to UR-09; 25 FRs; 18 NFRs; 9 AI-assisted requirements; TC and QT acceptance conditions tied to named fixtures."),
+        ("SWE-4 p.14", "Do all views share vocabulary, requirements and authority, and which gaps could cause rework?",
+         "Automated checks (EV-03) found two gaps: sequence lifelines missing from CMP-01 and a missing refusal transition in SM-01. Both were fixed before submission."),
+    ],
+    "process": [
+        ("Waterfall", "SWE-2 pp.30-32", "Formal, phase-gated course deliverables need reviewable documents; but rules and AI extraction quality will change.", "Used for baselines only: this report is a gated requirements and model baseline."),
+        ("Incremental", "SWE-2 pp.27-29", "Four slices can each be demonstrated and tested; feedback shapes the next slice.", "Primary delivery model for the final project (Increments A-D)."),
+        ("Agile / Scrum", "SWE-2 pp.33-35", "Short review cycles help; a solo student has no Scrum team or product owner.", "Scrum-inspired increment review and retrospective note; no full Scrum claimed."),
+        ("Lean", "SWE-2 pp.36-38", "The product itself targets waiting, rework and unclear ownership; the build also needs visible flow.", "Kanban with WIP limit 1 build + 1 review; blocker reasons and cycle time recorded."),
+        ("XP", "SWE-2 pp.39-41", "Guards, access control and rules are high-risk and suit test-first.", "Tests written with or before code for rules, guard and access; CI on every push."),
+        ("Reuse-oriented", "SWE-2 pp.43-45", "Mature libraries exist for PDFs, web, storage and tests.", "Each dependency has a recorded fit, license and fallback (Section 9.5)."),
+    ],
+    "sdlc": [
+        ("Planning", "Plan v2, master prompt v2, decisions D1-D11", "-", "Done"),
+        ("Requirement analysis", "Source verification, RP-1.0, synthetic pack, requirements 2.0", "CTX-01, ACT-01, UC-01", "Done (this report)"),
+        ("System design", "Domain, components, deployment, interactions, states", "CLS-01, OBJ-01, CMP-01, DEP-01, PKG-01, SQ-01-05, SM-01-02", "Done (this report)"),
+        ("Implement", "Increments A-D in the final project", "PKG-01 (import rules)", "Planned"),
+        ("Test", "EV-01 to EV-05 now; TC-01-25 and QT-01-18 later", "SQ, ACT, TIM walkthroughs", "Artifact checks executed; software tests not run"),
+        ("Deploy", "Local demo per DEP-01", "DEP-01", "Planned"),
+        ("Maintain", "Change control, staleness, rule-pack versions", "SQ-04, SM-01", "Designed"),
+    ],
+    "reuse": [
+        ("FastAPI + Jinja2", "MIT / BSD-3", "Server-side authorization on every route (FR-02)", "Flask"),
+        ("HTMX (vendored file)", "0BSD", "Partial page updates without a JS build step", "Plain forms"),
+        ("SQLite + SQLAlchemy 2", "Public domain / MIT", "Real transactions for the readiness guard (FR-17)", "PostgreSQL"),
+        ("pypdf, pdfplumber, pypdfium2", "BSD-3 / MIT / Apache-2.0", "Validation, text with positions, rasterizing", "Manual entry path"),
+        ("ReportLab", "BSD", "Deterministic PDFs for the pack and snapshots", "WeasyPrint"),
+        ("Pydantic, jsonschema", "MIT", "Extraction contract validation (FR-07)", "Hand-written checks"),
+        ("pytest, Playwright, axe-core", "MIT / Apache-2.0 / MPL-2.0", "XP tests, UI and accessibility checks", "Manual checklist"),
+        ("PlantUML 1.2026.8", "GPL (tool only, not linked)", "Editable text sources for all 19 models", "Hand-drawn SVG"),
+        ("Anthropic Python SDK", "MIT", "Optional GenAI adapter (off by default)", "Deterministic reader"),
+    ],
+    "ai_process": [
+        ("Discovery", "SWE-2 p.49", "Treating AI assumptions as verified evidence", "Every source re-fetched and hashed; assumptions labeled AS-01 to AS-06"),
+        ("Specification", "SWE-2 p.50", "Treating generated requirements as approved", "Baseline marked author-reviewed, stakeholder validation pending; EV-04 checks"),
+        ("Design", "SWE-2 p.51", "Accepting diagrams that do not match requirements", "EV-03 cross-view checks; two gaps found and fixed"),
+        ("Implementation", "SWE-2 p.52", "Merging unreviewed or unexplained code", "Final project: tests first, CI, author review of each increment"),
+        ("Validation", "SWE-2 p.53", "Trusting generated results without evidence", "Numbers read from JUnit XML; software tests shown as Not run"),
+    ],
+    "walkthroughs": [
+        ("SQ-01", "P01 upload of a valid APP document: authorized, registered, one job queued.", "P17 cross-project read: denied at step 4, no content returned; P13 duplicate returns the existing version."),
+        ("SQ-02", "P01 EQS extracted, every value found on page 1, flags evaluated (none).", "P22 malformed output quarantined; P20 wrong-page citation becomes Unsupported; P24 context OutOfScope."),
+        ("SQ-03", "P04: all values reviewed, zero flags, guard passes, report rendered.", "P16: acceptance sent with the pre-revision version is refused and a re-review task is created."),
+        ("SQ-04", "P15 EQS v2 after acceptance: readiness Stale, old report unchanged and marked Superseded.", "P16 revision creates a new module-model conflict (expected_flags_after_revision)."),
+        ("SQ-05", "Attempt 1 succeeds; job Succeeded.", "P21: two 30 s timeouts, job Failed, manual path offered; P23 restart resumes the same job."),
+    ],
+    "evaluation": [
+        ("Field exact match", "Normalized value equals oracle, legible non-null fields", "Per extractor; numerator/denominator; per field"),
+        ("Correct abstention", "Unreadable or Ambiguous fields returned as such, not guessed", "Count of correct abstentions / abstention opportunities"),
+        ("Missed blockers", "Oracle flags not raised", "Target 0 (NFR-11)"),
+        ("False flags", "Flags on valid items", "Raw count; precision when defined"),
+        ("False-ready outcomes", "Readiness reached while an oracle blocker exists", "Target 0 (NFR-05, NFR-11)"),
+        ("Latency p95", "Upload to candidates; report generation", "30 runs, declared machine (NFR-07, NFR-08)"),
+        ("Cost", "Provider tokens and USD per batch", "Cap USD 2.00 (NFR-12)"),
+    ],
+    "cr001": [
+        "Removed statements that an attached synthetic pack and executed checks existed when they were not shipped; rebuilt the pack (125 PDFs) and re-ran every check (Section 10.3).",
+        "Removed the later platform modules (SolarCompare and others) from the promise; the product is SolarPath evidence review only.",
+        "Re-verified all sources on 25 Sep 2026 and added Rule 25-6.065 F.A.C. (W08). FPL's current process has seven steps including pre-approval.",
+        "RP-1.0 now has 13 active rules (was 8): added service-rating (R-06), 115% sizing (R-07), UL 1741 statement (R-09), pre-approval and agreement (R-10); R-08 now uses FPL key guideline 4 fields.",
+        "Added FR-25 (AI-drafted flag explanation, reviewer-gated); strengthened FR-08 (literal-support check); bound FR-11 to FR-13 to named fixtures.",
+        "Rewrote NFR-02, NFR-07, NFR-10, NFR-13 and NFR-15 so a local prototype can prove them; added NFR-17 and NFR-18; categories now follow the SWE-3 taxonomy; every NFR has a numeric target.",
+        "Added 9 user requirements (UR) and 9 AI-assisted requirements (AIR).",
+        "Models: 15 to 19 figures covering 12 UML types; shared color legend; lecture-style cards; OBJ-01 and COM-01 generated from the dataset.",
+    ],
+    "ai_log": [
+        ("AI-01", "Problem ideation (ChatGPT, then Claude)", "Suggested 16 ideas including PBS billing review", "Revised", "Chose US solar interconnection so the instructor can verify the context from public sources."),
+        ("AI-02", "Review of report v1 (Claude)", "Found that v1 cited a synthetic pack and executed checks that were not in the submission", "Accepted", "Confirmed by searching the submission folder; pack rebuilt and checks re-run."),
+        ("AI-03", "Source verification (Claude with curl)", "Retrieved 8 public sources and the course guide; found FPL pre-approval step and Rule 25-6.065 text", "Accepted", "Rule quotes are checked against the retrieved text by EV-05."),
+        ("AI-04", "Rule candidates", "A fixed 12 kW threshold and a single city checklist", "Rejected", "Tier 1 is 10 kW AC by gross power rating (W08, W03); the two city checklists conflict, so R-X1 stays inactive."),
+        ("AI-05", "Synthetic data generator", "Generator, 24 project specifications, oracle", "Revised", "The validator caught lowercased prose values; review caught a rounded P23 rating (10.60 vs 10.5995). Both corrected."),
+        ("AI-06", "Requirements drafting", "25 FRs, 18 NFRs, UR, AIR", "Revised", "Measurability test flagged six NFRs stated only in words; rewritten with numeric targets."),
+        ("AI-07", "UML drafting", "19 PlantUML models", "Revised", "Consistency tests found missing components and a missing state transition; both added."),
+        ("AI-08", "Report prose and layout", "This document", "Revised", "Claims limited to shipped artifacts and executed checks; the author remains responsible for final accuracy."),
+    ],
+    "glossary": [
+        ("AHJ", "Authority having jurisdiction: here the City of Boca Raton Building Department."),
+        ("CP-FINAL", "The checkpoint studied: internal review of the final evidence package after installation and AHJ inspection, before the FPL application is submitted."),
+        ("DC rating", "Module count x module watts / 1000, in kW."),
+        ("Gross power rating (GPR)", "AC rating used for tiers: DC rating x 0.85 (Rule 25-6.065(2)(b))."),
+        ("Tier 1", "GPR of 10 kW or less (Rule 25-6.065(4)(a))."),
+        ("IA", "FPL Interconnection Agreement for Customer-Owned Renewable Generation."),
+        ("PTO", "Permission to operate: FPL step 7, after the bi-directional meter is installed."),
+        ("STS / ELE", "City inspection codes: solar attachment; electrical rough and final."),
+        ("Candidate observation", "An extracted value with page and span that no person has reviewed yet."),
+        ("Literal support", "The raw value text occurs on the cited page at the cited span."),
+        ("Oracle", "The authored ground truth for each synthetic project; never readable by the application."),
+        ("RP-1.0", "The versioned rule pack of covered documentary checks."),
+    ],
+    "questions": [
+        "Can you walk me through the last net-metering package you prepared for FPL, from the final inspection to submission?",
+        "Which step took extra time or had to be repeated, and why?",
+        "What information was missing or inconsistent, and who had it?",
+        "What do the FPL portal, your permitting software or a checklist already handle, and what is still manual?",
+        "What result from a tool would make you trust it enough to use it before submitting?",
+    ],
+}
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--no-pdf", action="store_true")
+    main(pdf=not ap.parse_args().no_pdf)

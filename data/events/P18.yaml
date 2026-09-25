@@ -1,0 +1,6 @@
+project: P18
+events:
+- event: role_violation
+  actor: coord_p18
+  action: accept_readiness
+  expect: denied; audit event recorded

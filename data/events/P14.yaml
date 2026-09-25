@@ -1,0 +1,12 @@
+project: P14
+events:
+- event: upload_duplicate
+  slot: APP
+  same_bytes: true
+  same_name: false
+  new_name: final_application_COPY.pdf
+  expect: existing version returned
+- event: upload_into_other_project
+  slot: APP
+  target_project: P13
+  expect: separate version in P13; no P14 metadata revealed

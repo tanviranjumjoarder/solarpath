@@ -1,0 +1,35 @@
+@startuml SQ-05
+!include theme.puml
+title SQ-05  Provider failure, bounded retry and manual recovery (FR-09, FR-20, NFR-09)
+autonumber
+participant "Workflow\nOrchestrator" as WO
+participant "GenAI Extraction\nService" as GX <<ai>>
+participant "Validation" as VAL
+database "Case Store" as CS <<store>>
+actor Coordinator <<human>>
+WO -> CS : claimJob(jobId, lease 120 s)
+loop attempt = 1..2 (30 s timeout each)
+  WO -> GX : extract(...)
+  alt #FEE2E2 timeout
+    GX --> WO : no response in 30 s
+    WO -> CS : attempt failed (logged, cost counted)
+  else #FEE2E2 malformed output
+    GX --> WO : invalid JSON
+    WO -> VAL : validate
+    VAL --> WO : quarantine (nothing becomes a candidate)
+  else valid
+    GX --> WO : candidates
+    WO -> VAL : validate and store (SQ-02)
+    WO -> CS : job Succeeded
+  end
+end
+opt both attempts failed
+  WO -> CS : job Failed, audit
+  CS --> Coordinator : "Extraction failed: review by hand or run\nthe deterministic reader" (no partial facts)
+  Coordinator -> CS : manual entry with source page (attributed)
+end
+== Worker restart during Processing (P23) ==
+WO -> CS : on start: find jobs with expired lease
+CS --> WO : job Recoverable (same jobId)
+WO -> CS : resume job; replace unreviewed candidates\nof this job only (no duplicates, decisions kept)
+@enduml

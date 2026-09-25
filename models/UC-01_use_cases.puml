@@ -1,0 +1,54 @@
+@startuml UC-01
+!include theme.puml
+!pragma layout smetana
+title UC-01  Actor goals supported by the first release
+left to right direction
+actor Coordinator <<human>>
+actor Reviewer <<human>>
+actor "Rule maintainer" as RM <<human>>
+actor Administrator <<human>>
+actor "GenAI provider" as GP <<ai>>
+rectangle "SolarPath" {
+  usecase "UC-01 Register project\nand context" as UC01
+  usecase "UC-02 Upload evidence\ndocument" as UC02
+  usecase "UC-03 Upload revised\ndocument" as UC03
+  usecase "UC-12 Extract candidate\nobservations" as UC12 <<ai>>
+  usecase "UC-04 Review and correct\nobservations" as UC04
+  usecase "UC-13 Draft flag\nexplanation" as UC13 <<ai>>
+  usecase "UC-05 Track and resolve\nfollow-up" as UC05
+  usecase "UC-06 Accept internal\nreadiness" as UC06 <<guard>>
+  usecase "UC-07 Verify current\nversions and blockers" as UC07 <<guard>>
+  usecase "UC-08 Export review\nreport" as UC08
+  usecase "UC-09 Record external\nmilestone" as UC09
+  usecase "UC-10 Maintain rule\npack" as UC10
+  usecase "UC-11 Manage project\nmembership" as UC11
+}
+Coordinator --> UC01
+Coordinator --> UC02
+Coordinator --> UC03
+Coordinator --> UC05
+Coordinator --> UC09
+Coordinator --> UC08
+Reviewer --> UC04
+Reviewer --> UC06
+Reviewer --> UC08
+RM --> UC10
+Administrator --> UC10
+Administrator --> UC11
+UC02 ..> UC12 : <<include>>
+UC03 ..> UC02 : <<extend>>\n[file revises a slot]
+UC06 ..> UC07 : <<include>>
+UC13 ..> UC04 : <<extend>>\n[reviewer asks for draft]
+UC12 --> GP
+UC13 --> GP
+note right of UC06
+  Only the Reviewer role; the included
+  guard re-checks versions, reviews and
+  blockers at commit time (FR-17).
+end note
+note right of GP
+  Secondary actor. Supplies
+  candidates only; never decides.
+end note
+$legend_std()
+@enduml

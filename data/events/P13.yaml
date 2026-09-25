@@ -1,0 +1,7 @@
+project: P13
+events:
+- event: upload_duplicate
+  slot: EQS
+  same_bytes: true
+  same_name: true
+  expect: existing version and job returned; no second job

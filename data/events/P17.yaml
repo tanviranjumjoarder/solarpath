@@ -1,0 +1,6 @@
+project: P17
+events:
+- event: cross_project_read
+  actor: coord_p01
+  target: P17-APP-v1
+  expect: denied; no project content in response

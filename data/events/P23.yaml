@@ -1,0 +1,4 @@
+project: P23
+events:
+- event: worker_interrupted
+  expect: job resumes under the same identity; no duplicate observations

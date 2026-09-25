@@ -1,0 +1,5 @@
+project: P21
+events:
+- event: provider_timeout
+  attempts: 2
+  expect: job Failed after 2 attempts; manual review offered; no partial facts accepted

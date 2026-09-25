@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/solarpath/candidate_observation.schema.json",
+  "title": "SolarPath candidate observation (extraction contract, FR-07/FR-08/FR-09, AIR-03)",
+  "description": "What any extractor (deterministic reader, mock, or GenAI adapter) must return. A candidate is never an accepted fact; it starts Unreviewed.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["project_id", "document_version_id", "extraction_run_id", "observations"],
+  "properties": {
+    "project_id": {"type": "string"},
+    "document_version_id": {"type": "string"},
+    "extraction_run_id": {"type": "string"},
+    "observations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["field", "raw_text", "value_status", "source"],
+        "properties": {
+          "field": {"enum": ["project_id", "customer_alias", "account_alias", "service_address", "jurisdiction", "utility",
+                             "program", "system_type", "storage", "service_amps", "service_voltage", "annual_consumption_kwh",
+                             "est_annual_production_kwh", "preapproval_ref", "preapproval_date", "ia_signed_date",
+                             "permit_number", "dc_kw_stated", "installer", "module_make", "module_model", "module_w",
+                             "module_count", "inverter_make", "inverter_model", "inverter_type", "inverter_ac_kw",
+                             "inverter_count", "inverter_ul1741", "inverter_utility_interactive", "array_config",
+                             "ac_disconnect", "interconnection_point", "building_department", "work_description",
+                             "permit_issue_date", "inspection_sts_status", "inspection_sts_date",
+                             "inspection_ele_rough_status", "inspection_ele_rough_date", "inspection_ele_final_status",
+                             "inspection_ele_final_date", "coordinator", "next_owner", "fpl_status"]},
+          "raw_text": {"type": ["string", "null"], "maxLength": 500},
+          "value_status": {"enum": ["Present", "Missing", "Unreadable", "Ambiguous", "Unsupported"]},
+          "source": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["page"],
+            "properties": {
+              "page": {"type": "integer", "minimum": 1},
+              "char_start": {"type": "integer", "minimum": 0},
+              "char_end": {"type": "integer", "minimum": 0}
+            }
+          },
+          "explanation": {"type": "string", "maxLength": 300, "description": "Optional plain-language note; never an instruction"}
+        }
+      }
+    }
+  }
+}

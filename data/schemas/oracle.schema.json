@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/solarpath/oracle.schema.json",
+  "title": "SolarPath synthetic project oracle (ground truth; never readable by the application)",
+  "type": "object",
+  "required": ["project", "family", "split", "layout", "rule_pack", "gold_record", "documents",
+               "expected_flags", "expected_flags_after_revision", "expected_readiness", "mutations"],
+  "properties": {
+    "project": {"type": "string", "pattern": "^P[0-9]{2}$"},
+    "family": {"enum": ["F1", "F2", "F3", "F4", "F5", "F6"]},
+    "split": {"enum": ["dev", "val", "acc"]},
+    "layout": {"enum": ["L1", "L2", "L3", "L4"]},
+    "rule_pack": {"const": "RP-1.0"},
+    "gold_record": {"type": "object"},
+    "documents": {
+      "type": "object",
+      "patternProperties": {
+        "^P[0-9]{2}-(APP|EQS|SLD|PMT|HND|CLR)-v[0-9]+$": {
+          "type": "object",
+          "required": ["slot", "version", "arrival", "fields"],
+          "properties": {
+            "slot": {"enum": ["APP", "EQS", "SLD", "PMT", "HND", "CLR"]},
+            "version": {"type": "integer", "minimum": 1},
+            "arrival": {"enum": ["base", "supplementary"]},
+            "supersedes": {"type": ["string", "null"]},
+            "fields": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "required": ["raw", "normalized", "status", "page"],
+                "properties": {
+                  "raw": {"type": ["string", "null"]},
+                  "normalized": {"type": ["string", "integer", "null"]},
+                  "status": {"enum": ["Present", "Missing", "Unreadable", "Ambiguous", "Conflict", "IncompatibleUnit"]},
+                  "page": {"const": 1}
+                }
+              }
+            }
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "expected_flags": {"type": "array", "items": {"$ref": "#/$defs/flag"}},
+    "expected_flags_after_revision": {"type": "array", "items": {"$ref": "#/$defs/flag"}},
+    "expected_readiness": {"enum": ["EligibleAfterReview", "Blocked", "OutOfScope"]},
+    "mutations": {"type": "array"},
+    "note": {"type": "string"}
+  },
+  "$defs": {
+    "flag": {
+      "type": "object",
+      "required": ["rule", "severity", "field", "docs"],
+      "properties": {
+        "rule": {"type": "string", "pattern": "^R-[0-9X]+[0-9]*$"},
+        "severity": {"enum": ["Blocking", "Review", "OutOfScope"]},
+        "field": {"type": "string"},
+        "docs": {"type": "array", "items": {"enum": ["APP", "EQS", "SLD", "PMT", "HND", "CLR"]}},
+        "status": {"type": "string"},
+        "note": {"type": "string"}
+      }
+    }
+  }
+}

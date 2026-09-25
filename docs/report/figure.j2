@@ -1,0 +1,25 @@
+<figure class="fig{% if d.id in ['ACT-01','ACT-02','CMP-01'] %} tall{% endif %}" id="fig-{{ d.id }}">
+  <div class="fig-head">
+    <h3><span class="fig-id">{{ d.id }}</span>{{ d.title }}</h3>
+    <span class="fig-type">{{ d.type }} &middot; {{ d.perspective }}</span>
+    <button class="btn p-zoom no-print" type="button" data-id="{{ d.id }}" data-title="{{ d.title }}">Enlarge</button>
+  </div>
+  <div class="fig-canvas{% if d.id in ['TIM-01','PKG-01','CLS-01','ACT-01','CTX-01'] %} wide{% endif %}"{% if d.type == 'Sequence' %} data-player{% endif %}>{{ svgs[d.id]|svgsafe }}</div>
+  {% if d.type == 'Sequence' %}
+  <div class="player no-print" aria-label="Step through {{ d.id }}">
+    <button class="btn p-start" type="button">Start</button>
+    <button class="btn p-prev" type="button" aria-label="Previous message">&larr;</button>
+    <input type="range" min="1" value="1" aria-label="Message number in {{ d.id }}">
+    <button class="btn p-next" type="button" aria-label="Next message">&rarr;</button>
+    <span class="step"></span>
+  </div>
+  {% endif %}
+  <dl class="model-card">
+    <div><dt>Key question answered</dt><dd>{{ d.question }}</dd></div>
+    <div><dt>Who we communicate to</dt><dd>{{ d.audience }}</dd></div>
+    <div><dt>Why this model matters</dt><dd>{{ d.why }}</dd></div>
+    <div><dt>Requirements traced</dt><dd class="mono small">{{ d.requirements|join(', ') }}</dd></div>
+    <div><dt>SDLC stage &middot; lecture</dt><dd>{{ d.sdlc }} &middot; <span class="small">{{ d.lecture }}</span></dd></div>
+    <div><dt>Status</dt><dd class="small">{{ d.status }}</dd></div>
+  </dl>
+</figure>

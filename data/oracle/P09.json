@@ -1,0 +1,472 @@
+{
+  "project": "P09",
+  "family": "F3",
+  "split": "dev",
+  "layout": "L1",
+  "rule_pack": "RP-1.0",
+  "gold_record": {
+    "project_id": "ECS-26-1456",
+    "customer_alias": "Emeric Tanaka-Hale",
+    "account_alias": "SYN-ACCT-3368-5132",
+    "street_no": 8266,
+    "street": "NW Example Palm Way",
+    "city": "Boca Raton",
+    "zip": "33432",
+    "jurisdiction": "City of Boca Raton",
+    "utility": "Florida Power & Light (FPL)",
+    "program": "Net metering – new installation",
+    "system_type": "Rooftop photovoltaic (PV)",
+    "storage": "None",
+    "service_amps": 150,
+    "service_voltage": "120/240 V, single-phase",
+    "annual_consumption_kwh": 17710,
+    "est_annual_production_kwh": 12965,
+    "preapproval_ref": "SYN-NM-2026-14124",
+    "permit_number": "SYN-E26-006362",
+    "dc_kw": "8.69",
+    "dc_style": "kw",
+    "installer": "Example Coast Solar LLC",
+    "module_make": "SYNMOD (fictional)",
+    "module_model": "SYN-M395-HB",
+    "module_w": 395,
+    "module_count": 22,
+    "inverter_make": "SYNINV (fictional)",
+    "inverter_model": "SYN-INV S7600",
+    "inverter_type": "String inverter",
+    "inverter_ac_kw": "7.6",
+    "inverter_count": 1,
+    "inverter_ul1741": "Listed to UL 1741 (per datasheet)",
+    "inverter_utility_interactive": "Yes – utility-interactive, automatic isolation on grid outage",
+    "array_config": "2 strings (11 + 11 modules)",
+    "ac_disconnect": "AC disconnect adjacent to meter (educational description)",
+    "interconnection_point": "Load-side breaker in main panel (educational description)",
+    "building_department": "City of Boca Raton Building Department",
+    "work_description": "Install 8.69 kW DC roof-mounted solar photovoltaic (PV) system; utility-interactive inverter; no battery storage",
+    "inspection_sts_status": "Approved",
+    "inspection_ele_rough_status": "Approved",
+    "inspection_ele_final_status": "Approved",
+    "coordinator": "Riley Ashdown",
+    "next_owner": "Sam Ortiz-Reyes (internal reviewer)",
+    "fpl_status": "Not yet submitted",
+    "preapproval_date": "2026-04-17",
+    "ia_signed_date": "2026-04-23",
+    "permit_issue_date": "2026-05-16",
+    "inspection_sts_date": "2026-06-16",
+    "inspection_ele_rough_date": "2026-06-20",
+    "inspection_ele_final_date": "2026-06-24",
+    "gross_power_rating_kw_ac": "7.3865"
+  },
+  "documents": {
+    "P09-APP-v1": {
+      "slot": "APP",
+      "version": 1,
+      "arrival": "base",
+      "supersedes": null,
+      "fields": {
+        "project_id": {
+          "raw": "ECS-26-1456",
+          "normalized": "ECS-26-1456",
+          "status": "Present",
+          "page": 1
+        },
+        "customer_alias": {
+          "raw": "Emeric Tanaka-Hale",
+          "normalized": "Emeric Tanaka-Hale",
+          "status": "Present",
+          "page": 1
+        },
+        "account_alias": {
+          "raw": "SYN-ACCT-3368-5132",
+          "normalized": "SYN-ACCT-3368-5132",
+          "status": "Present",
+          "page": 1
+        },
+        "service_address": {
+          "raw": "8266 NW Example Palm Way, Boca Raton, FL 33432",
+          "normalized": "8266 NW Example Palm Way, Boca Raton, FL 33432",
+          "status": "Present",
+          "page": 1
+        },
+        "jurisdiction": {
+          "raw": "City of Boca Raton",
+          "normalized": "City of Boca Raton",
+          "status": "Present",
+          "page": 1
+        },
+        "utility": {
+          "raw": "Florida Power & Light (FPL)",
+          "normalized": "Florida Power & Light (FPL)",
+          "status": "Present",
+          "page": 1
+        },
+        "program": {
+          "raw": "Net metering – new installation",
+          "normalized": "Net metering – new installation",
+          "status": "Present",
+          "page": 1
+        },
+        "system_type": {
+          "raw": "Rooftop photovoltaic (PV)",
+          "normalized": "Rooftop photovoltaic (PV)",
+          "status": "Present",
+          "page": 1
+        },
+        "storage": {
+          "raw": "None",
+          "normalized": "None",
+          "status": "Present",
+          "page": 1
+        },
+        "service_amps": {
+          "raw": "150 A",
+          "normalized": 150,
+          "status": "Present",
+          "page": 1
+        },
+        "service_voltage": {
+          "raw": "120/240 V, single-phase",
+          "normalized": "120/240 V, single-phase",
+          "status": "Present",
+          "page": 1
+        },
+        "annual_consumption_kwh": {
+          "raw": "17,710 kWh",
+          "normalized": 17710,
+          "status": "Present",
+          "page": 1
+        },
+        "est_annual_production_kwh": {
+          "raw": "12,965 kWh",
+          "normalized": 12965,
+          "status": "Present",
+          "page": 1
+        },
+        "preapproval_ref": {
+          "raw": "SYN-NM-2026-14124",
+          "normalized": "SYN-NM-2026-14124",
+          "status": "Present",
+          "page": 1
+        },
+        "preapproval_date": {
+          "raw": "2026-04-17",
+          "normalized": "2026-04-17",
+          "status": "Present",
+          "page": 1
+        },
+        "ia_signed_date": {
+          "raw": "2026-04-23",
+          "normalized": "2026-04-23",
+          "status": "Present",
+          "page": 1
+        },
+        "permit_number": {
+          "raw": "SYN-E26-006362",
+          "normalized": "SYN-E26-006362",
+          "status": "Present",
+          "page": 1
+        },
+        "dc_kw_stated": {
+          "raw": "8.69 kW DC",
+          "normalized": "8.690",
+          "status": "Present",
+          "page": 1
+        },
+        "installer": {
+          "raw": "Example Coast Solar LLC",
+          "normalized": "Example Coast Solar LLC",
+          "status": "Present",
+          "page": 1
+        }
+      }
+    },
+    "P09-EQS-v1": {
+      "slot": "EQS",
+      "version": 1,
+      "arrival": "base",
+      "supersedes": null,
+      "fields": {
+        "project_id": {
+          "raw": "ECS-26-1456",
+          "normalized": "ECS-26-1456",
+          "status": "Present",
+          "page": 1
+        },
+        "module_make": {
+          "raw": "SYNMOD (fictional)",
+          "normalized": "SYNMOD (fictional)",
+          "status": "Present",
+          "page": 1
+        },
+        "module_model": {
+          "raw": "SYN-M395-HB",
+          "normalized": "SYN-M395-HB",
+          "status": "Present",
+          "page": 1
+        },
+        "module_w": {
+          "raw": "395 W",
+          "normalized": 395,
+          "status": "Present",
+          "page": 1
+        },
+        "module_count": {
+          "raw": "22",
+          "normalized": 22,
+          "status": "Present",
+          "page": 1
+        },
+        "dc_kw_stated": {
+          "raw": "8.69 kW DC",
+          "normalized": "8.690",
+          "status": "Present",
+          "page": 1
+        },
+        "inverter_make": {
+          "raw": "SYNINV (fictional)",
+          "normalized": "SYNINV (fictional)",
+          "status": "Present",
+          "page": 1
+        },
+        "inverter_model": {
+          "raw": "SYN-INV S7600",
+          "normalized": "SYN-INV S7600",
+          "status": "Present",
+          "page": 1
+        },
+        "inverter_type": {
+          "raw": "String inverter",
+          "normalized": "String inverter",
+          "status": "Present",
+          "page": 1
+        },
+        "inverter_ac_kw": {
+          "raw": "7.6 kW AC",
+          "normalized": "7.6",
+          "status": "Present",
+          "page": 1
+        },
+        "inverter_count": {
+          "raw": "1",
+          "normalized": 1,
+          "status": "Present",
+          "page": 1
+        },
+        "inverter_ul1741": {
+          "raw": "Listed to UL 1741 (per datasheet)",
+          "normalized": "Listed to UL 1741 (per datasheet)",
+          "status": "Present",
+          "page": 1
+        },
+        "inverter_utility_interactive": {
+          "raw": "Yes – utility-interactive, automatic isolation on grid outage",
+          "normalized": "Yes – utility-interactive, automatic isolation on grid outage",
+          "status": "Present",
+          "page": 1
+        }
+      }
+    },
+    "P09-SLD-v1": {
+      "slot": "SLD",
+      "version": 1,
+      "arrival": "base",
+      "supersedes": null,
+      "fields": {
+        "project_id": {
+          "raw": "ECS-26-1456",
+          "normalized": "ECS-26-1456",
+          "status": "Present",
+          "page": 1
+        },
+        "service_address": {
+          "raw": "8266 NW Example Palm Way, Boca Raton, FL 33432",
+          "normalized": "8266 NW Example Palm Way, Boca Raton, FL 33432",
+          "status": "Present",
+          "page": 1
+        },
+        "module_model": {
+          "raw": "SYN-M395-HB",
+          "normalized": "SYN-M395-HB",
+          "status": "Present",
+          "page": 1
+        },
+        "module_count": {
+          "raw": "22",
+          "normalized": 22,
+          "status": "Present",
+          "page": 1
+        },
+        "array_config": {
+          "raw": "2 strings (11 + 11 modules)",
+          "normalized": "2 strings (11 + 11 modules)",
+          "status": "Present",
+          "page": 1
+        },
+        "dc_kw_stated": {
+          "raw": "8.69 kW DC",
+          "normalized": "8.690",
+          "status": "Present",
+          "page": 1
+        },
+        "inverter_model": {
+          "raw": "SYN-INV S7600",
+          "normalized": "SYN-INV S7600",
+          "status": "Present",
+          "page": 1
+        },
+        "ac_disconnect": {
+          "raw": "AC disconnect adjacent to meter (educational description)",
+          "normalized": "AC disconnect adjacent to meter (educational description)",
+          "status": "Present",
+          "page": 1
+        },
+        "interconnection_point": {
+          "raw": "Load-side breaker in main panel (educational description)",
+          "normalized": "Load-side breaker in main panel (educational description)",
+          "status": "Present",
+          "page": 1
+        }
+      }
+    },
+    "P09-PMT-v1": {
+      "slot": "PMT",
+      "version": 1,
+      "arrival": "base",
+      "supersedes": null,
+      "fields": {
+        "permit_number": {
+          "raw": "SYN-E26-006362",
+          "normalized": "SYN-E26-006362",
+          "status": "Present",
+          "page": 1
+        },
+        "building_department": {
+          "raw": "City of Boca Raton Building Department",
+          "normalized": "City of Boca Raton Building Department",
+          "status": "Present",
+          "page": 1
+        },
+        "service_address": {
+          "raw": "2866 NW Example Palm Way, Boca Raton, FL 33432",
+          "normalized": "2866 NW Example Palm Way, Boca Raton, FL 33432",
+          "status": "Conflict",
+          "page": 1
+        },
+        "work_description": {
+          "raw": "Install 8.69 kW DC roof-mounted solar photovoltaic (PV) system; utility-interactive inverter; no battery storage",
+          "normalized": "Install 8.69 kW DC roof-mounted solar photovoltaic (PV) system; utility-interactive inverter; no battery storage",
+          "status": "Present",
+          "page": 1
+        },
+        "installer": {
+          "raw": "Example Coast Solar LLC",
+          "normalized": "Example Coast Solar LLC",
+          "status": "Present",
+          "page": 1
+        },
+        "permit_issue_date": {
+          "raw": "2026-05-16",
+          "normalized": "2026-05-16",
+          "status": "Present",
+          "page": 1
+        },
+        "inspection_sts_status": {
+          "raw": "Approved",
+          "normalized": "Approved",
+          "status": "Present",
+          "page": 1
+        },
+        "inspection_sts_date": {
+          "raw": "2026-06-16",
+          "normalized": "2026-06-16",
+          "status": "Present",
+          "page": 1
+        },
+        "inspection_ele_rough_status": {
+          "raw": "Approved",
+          "normalized": "Approved",
+          "status": "Present",
+          "page": 1
+        },
+        "inspection_ele_rough_date": {
+          "raw": "2026-06-20",
+          "normalized": "2026-06-20",
+          "status": "Present",
+          "page": 1
+        },
+        "inspection_ele_final_status": {
+          "raw": "Approved",
+          "normalized": "Approved",
+          "status": "Present",
+          "page": 1
+        },
+        "inspection_ele_final_date": {
+          "raw": "2026-06-24",
+          "normalized": "2026-06-24",
+          "status": "Present",
+          "page": 1
+        }
+      }
+    },
+    "P09-HND-v1": {
+      "slot": "HND",
+      "version": 1,
+      "arrival": "base",
+      "supersedes": null,
+      "fields": {
+        "project_id": {
+          "raw": "ECS-26-1456",
+          "normalized": "ECS-26-1456",
+          "status": "Present",
+          "page": 1
+        },
+        "account_alias": {
+          "raw": "SYN-ACCT-3368-5132",
+          "normalized": "SYN-ACCT-3368-5132",
+          "status": "Present",
+          "page": 1
+        },
+        "coordinator": {
+          "raw": "Riley Ashdown",
+          "normalized": "Riley Ashdown",
+          "status": "Present",
+          "page": 1
+        },
+        "next_owner": {
+          "raw": "Sam Ortiz-Reyes (internal reviewer)",
+          "normalized": "Sam Ortiz-Reyes (internal reviewer)",
+          "status": "Present",
+          "page": 1
+        },
+        "fpl_status": {
+          "raw": "Not yet submitted",
+          "normalized": "Not yet submitted",
+          "status": "Present",
+          "page": 1
+        }
+      }
+    }
+  },
+  "expected_flags": [
+    {
+      "rule": "R-11",
+      "severity": "Blocking",
+      "field": "service_address",
+      "docs": [
+        "APP",
+        "PMT"
+      ]
+    }
+  ],
+  "expected_flags_after_revision": [],
+  "expected_readiness": "Blocked",
+  "mutations": [
+    {
+      "id": "M09a",
+      "op": "set_field",
+      "slot": "PMT",
+      "field": "street",
+      "value_from": "transposed_street_number"
+    }
+  ],
+  "note": ""
+}

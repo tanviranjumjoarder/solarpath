@@ -1,0 +1,97 @@
+@startuml OBJ-01
+!include theme.puml
+!pragma layout smetana
+title OBJ-01  Object snapshot: project P12 after extraction, before review (values from the synthetic pack)
+object "p12 : Project" as P {
+  projectId = "ECS-26-1477"
+  state = Blocked
+  checkpoint = "CP-FINAL"
+}
+object "ctx : ProjectContext" as C {
+  jurisdiction = "City of Boca Raton"
+  utility = "FPL"
+  storage = false
+}
+object "eqsV1 : DocumentVersion" as E {
+  documentId = "P12-EQS"
+  versionNo = 1
+  sha256 = "04d0932a6fd6..."
+}
+object "sldV1 : DocumentVersion" as S {
+  documentId = "P12-SLD"
+  versionNo = 1
+  sha256 = "08abcbe94f8e..."
+}
+object "o1 : Observation" as O1 {
+  field = "module_count"
+  rawText = "20"
+  normalized = 20
+  valueStatus = Present
+  reviewStatus = Unreviewed
+  page = 1
+}
+object "o2 : Observation" as O2 {
+  field = "module_count"
+  rawText = "22"
+  normalized = 22
+  valueStatus = Present
+  reviewStatus = Unreviewed
+  page = 1
+}
+object "o3 : Observation" as O3 {
+  field = "dc_kw_stated"
+  rawText = "8.00 kW DC"
+  normalized = 8.000
+  valueStatus = Present
+  page = 1
+}
+object "r11 : Rule" as R11 {
+  ruleId = "R-11"
+  kind = design
+  severity = Blocking
+}
+object "r04 : Rule" as R04 {
+  ruleId = "R-04"
+  kind = design
+  severity = Blocking
+}
+object "f1 : Flag" as F1 <<exception>> {
+  field = "module_count"
+  state = Open
+  detail = "20 (EQS) vs 22 (SLD)"
+}
+object "f2 : Flag" as F2 <<exception>> {
+  field = "dc_kw_stated"
+  state = Open
+  detail = "22 x 400 W = 8.8 kW, stated 8.00 kW DC"
+}
+object "t1 : Task" as T1 {
+  nextAction = "Confirm installed module count"
+  owner = "Field crew lead"
+  state = Open
+}
+object "rp : RulePack" as RP {
+  version = "RP-1.0"
+  status = Active
+}
+P *-- C
+P *-- E
+P *-- S
+E --> O1 : produced
+S --> O2 : produced
+S --> O3 : produced
+F1 --> O1 : cites
+F1 --> O2 : cites
+F2 --> O2 : cites
+F2 --> O3 : cites
+F1 --> R11 : raisedBy
+F2 --> R04 : raisedBy
+RP *-- R11
+RP *-- R04
+F1 -- T1
+note bottom of F1
+  No winner is chosen: both observations and
+  their pages stay visible until the reviewer
+  decides with a source (FR-13, FR-14).
+end note
+@enduml

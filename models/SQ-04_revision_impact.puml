@@ -1,0 +1,27 @@
+@startuml SQ-04
+!include theme.puml
+title SQ-04  Revision or rule change: impact, staleness, re-review (FR-06, FR-19, FR-23)
+autonumber
+actor Coordinator <<human>>
+participant "Intake\nService" as IN
+participant "Change Impact\nService" as CI
+participant "Rule Engine" as RE
+database "Case Store +\nDocument Store" as CS <<store>>
+alt document revision
+  Coordinator -> IN : upload(slot=EQS, file, revisionOf=v1)
+  IN -> CS : append EQS v2 (supersedes v1), job, audit
+  IN -> CI : versionChanged(projectId, EQS v1 -> v2)
+else rule-pack activation (UC-10, approved by Administrator)
+  CI <- CS : rulePackActivated(RP-1.1)
+end
+CI -> CS : find readiness decisions and open reviews\nthat used the changed version or pack
+alt affected readiness exists
+  CI -> CS : readiness = Stale; report currency = Superseded\n(report bytes and hash unchanged)
+  CI -> CS : create re-review task for Reviewer
+else no dependency
+  CI -> CS : record "no impact" with reason
+end
+CI -> RE : re-evaluate(projectId)
+RE -> CS : new or closed flags\n(P16: new module-model conflict)
+CS --> Coordinator : project Stale / Blocked shown in queue
+@enduml

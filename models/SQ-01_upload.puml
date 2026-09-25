@@ -1,0 +1,36 @@
+@startuml SQ-01
+!include theme.puml
+title SQ-01  Upload: authorize, validate, deduplicate, register (FR-02 to FR-05, FR-21)
+autonumber
+actor Coordinator <<human>>
+participant "Review\nWorkbench" as UI <<human>>
+participant "Intake\nService" as IN
+participant "Access\nControl" as AC <<guard>>
+database "Document Store\n+ Audit" as DS <<store>>
+Coordinator -> UI : upload(projectId, slot, file)
+UI -> IN : register(projectId, slot, bytes, requestKey)
+IN -> AC : authorize(user, projectId, "upload")
+AC --> IN : allow | deny
+alt #FEE2E2 deny (not a member or wrong role)
+  IN -> DS : appendAudit(denied, no content)
+  IN --> UI : 403 "not permitted" (no project data)
+  UI --> Coordinator : access denied
+else allow
+  IN -> IN : validate(PDF signature, unencrypted,\n<= 10 MiB, <= 20 pages, no active content)
+  alt #FEE2E2 invalid file
+    IN -> DS : appendAudit(rejected, reason)
+    IN --> UI : rejected(reason), no version, no job
+  else valid file
+    IN -> DS : findBySha256(projectId, sha256)
+    alt same bytes already in this project
+      DS --> IN : existing versionId, jobId
+      IN --> UI : duplicate: existing version returned
+    else new document or declared revision
+      IN -> DS : atomically: appendVersion(+supersedes)\n+ enqueueJob(idempotencyKey) + audit
+      DS --> IN : versionId, jobId (state Queued)
+      IN --> UI : registered(versionId, Queued)
+    end
+  end
+  UI --> Coordinator : status shown as text
+end
+@enduml

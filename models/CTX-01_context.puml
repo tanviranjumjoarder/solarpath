@@ -1,0 +1,33 @@
+@startuml CTX-01
+!include theme.puml
+!pragma layout smetana
+title CTX-01  System context: what crosses the SolarPath boundary (context view, not a UML type)
+left to right direction
+actor "Application\ncoordinator" as C <<human>>
+actor "Internal\nreviewer" as R <<human>>
+actor "Rule maintainer /\nAdministrator" as A <<human>>
+rectangle "**SolarPath**\n(system boundary)\n\nregisters evidence, extracts candidates,\nchecks covered rules, tracks follow-up,\nguards internal readiness, reports" as S #FFFFFF
+component "GenAI provider\n(optional, off by default)" as AI <<ai>>
+component "Homeowner and field crew\n(send files and answers by email)" as H <<human>>
+component "City of Boca Raton\nBuilding Department" as CITY <<external>>
+component "FPL net-metering\nportal and team" as FPL <<external>>
+component "Public sources:\nRule 25-6.065, FPL guidelines,\nTier 1 agreement, city checklists" as SRC <<external>>
+C --> S : project context, PDFs,\nexternal milestones
+S --> C : flags, tasks, queue,\ninternal report
+R --> S : review decisions,\nreadiness acceptance
+S --> R : source + candidate view
+A --> S : membership,\nrule-pack versions
+S --> AI : one document's text\n+ field schema
+AI --> S : candidate JSON only
+H ..> C : files and clarifications\n(outside SolarPath)
+CITY ..> C : permit and inspection\nstatus (portal print)
+C ..> FPL : submits application\n(outside SolarPath)
+FPL ..> C : deficiency notice,\napproval, PTO
+SRC ..> A : rule text (verified,\nhashed, versioned)
+note bottom of S
+  Out of scope: submission to FPL or the city, signatures,
+  payments, engineering or code certification, OCR accuracy.
+  Dashed arrows = information exchanged outside SolarPath.
+end note
+$legend_std()
+@enduml

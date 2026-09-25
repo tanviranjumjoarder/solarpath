@@ -1,0 +1,24 @@
+@startuml COM-01
+!include theme.puml
+!pragma layout smetana
+title COM-01  Communication diagram: raising and resolving the P12 module-count conflict
+note as N
+  Communication diagram drawn with PlantUML object notation.
+  Links carry numbered messages; numbering gives the order.
+end note
+object ":Workflow Orchestrator" as WO
+object ":GenAI Extraction Service" as GX <<ai>>
+object ":Validation" as VAL
+object ":Rule Engine" as RE
+object ":Task + Queue Service" as TQ
+object ":Review Service" as RV <<human>>
+object ":Readiness Guard" as RG <<guard>>
+WO --> GX : "1: extract(P12-EQS-v1)\n2: extract(P12-SLD-v1)"
+WO --> VAL : "3: validate(candidates)\n4: literalSupport(page 1)"
+WO --> RE : "5: evaluate(P12)"
+RE --> TQ : "6: flag R-11 (20 vs 22)\n7: flag R-04 (8.8 kW vs 8.00 kW DC)"
+TQ --> TQ : "8: assign(Field crew lead, due date)"
+RV --> RE : "9: upload P12-SLD-v2 (20 modules)\n10: decide(o2, Corrected, source=SLD-v2 p.1)\n11: re-evaluate"
+RE --> TQ : "12: close flags when rules pass"
+RV --> RG : "13: acceptReadiness(expected versions)"
+@enduml

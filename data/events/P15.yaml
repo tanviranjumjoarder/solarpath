@@ -1,0 +1,5 @@
+project: P15
+events:
+- event: revise_after_acceptance
+  slot: EQS
+  expect: readiness becomes Stale; previous snapshot bytes unchanged

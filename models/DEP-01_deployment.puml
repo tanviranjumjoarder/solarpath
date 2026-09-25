@@ -1,0 +1,35 @@
+@startuml DEP-01
+!include theme.puml
+!pragma layout smetana
+title DEP-01  Local demonstration deployment (final project)
+node "Reviewer or coordinator laptop\n<<device>>" as LAP {
+  node "Web browser\n<<execution environment>>" as BR {
+    artifact "Review UI pages\n(HTML + vendored htmx.js)" as HTML
+  }
+}
+node "Demo machine (same laptop)\n<<device>> macOS / Linux" as HOST {
+  node "Python 3.12 process\n<<execution environment>>" as PY {
+    artifact "solarpath app\n(FastAPI, 127.0.0.1:8000)" as APP
+    artifact "extraction worker\n(thread, lease-based)" as WK
+  }
+  database "solarpath.db\n(SQLite, WAL)" as DBF <<store>>
+  folder "store/\n(immutable PDFs and reports)" as FILES
+  artifact ".env\n(secrets, not in git)" as ENV
+}
+node "LLM provider API\n<<external>> (optional,\noff by default)" as LLM
+node "GitHub Actions\n<<CI runner>>" as CI {
+  artifact "pytest + ruff\n(no secrets, mock AI)" as TESTS
+}
+BR --> APP : HTTP localhost\nsession cookie + CSRF
+APP --> DBF : SQL transactions
+APP --> FILES : read / write-once
+WK --> DBF
+WK --> FILES
+WK ..> LLM : HTTPS, 30 s timeout,\n2 attempts, USD 2 cap
+APP ..> ENV : reads at start
+CI ..> TESTS
+note bottom of HOST
+  Single-user local demo. No hosted TLS, backups or
+  availability target (CON-07). Backup/restore by CLI (NFR-15).
+end note
+@enduml

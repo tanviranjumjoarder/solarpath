@@ -1,0 +1,30 @@
+@startuml IOV-01
+!include theme.puml
+title IOV-01  Interaction overview: how SQ-01 to SQ-05 chain end to end
+start
+floating note right
+  Interaction overview drawn in PlantUML activity
+  notation: each node is an interaction use ("ref")
+  of the named sequence diagram.
+end note
+:ref **SQ-01** Upload, authorize, deduplicate;
+if (registered?) then (no)
+  :denied / rejected / duplicate returned; <<#FEE2E2>>
+  stop
+else (yes)
+endif
+:ref **SQ-02** Extract, validate, check rules;
+if (extraction succeeded?) then (no)
+  :ref **SQ-05** Bounded retry and manual recovery; <<#FEE2E2>>
+else (yes)
+endif
+repeat
+  :ref **SQ-03** Review and correct, re-evaluate;
+  if (revision or rule change arrives?) then (yes)
+    :ref **SQ-04** Impact, Stale, re-review; <<#FEE2E2>>
+  else (no)
+  endif
+repeat while (open blocking flags or stale?) is (yes) not (no)
+:ref **SQ-03** Guarded readiness and report snapshot; <<#DCFCE7>>
+stop
+@enduml

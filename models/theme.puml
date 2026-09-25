@@ -1,0 +1,151 @@
+' SolarPath shared diagram theme (v1.0)
+' Color carries meaning, and every meaning is repeated as a stereotype or text label:
+'   human = amber, AI = violet, rule/service = teal, store = slate,
+'   external authority = grey dashed, guard/approval = green, exception = red.
+!$INK = "#0F172A"
+!$MUTED = "#475569"
+!$LINE = "#64748B"
+!$HUMAN_BG = "#FEF3C7"
+!$HUMAN_BD = "#B45309"
+!$AI_BG = "#EDE9FE"
+!$AI_BD = "#6D28D9"
+!$SVC_BG = "#CCFBF1"
+!$SVC_BD = "#0F766E"
+!$STORE_BG = "#E2E8F0"
+!$STORE_BD = "#334155"
+!$EXT_BG = "#F8FAFC"
+!$EXT_BD = "#94A3B8"
+!$GUARD_BG = "#DCFCE7"
+!$GUARD_BD = "#15803D"
+!$EXC = "#B91C1C"
+!$EXC_BG = "#FEE2E2"
+
+skinparam dpi 110
+skinparam shadowing false
+skinparam roundCorner 10
+skinparam defaultFontName "Helvetica"
+skinparam defaultFontSize 12
+skinparam defaultFontColor $INK
+skinparam ArrowColor $LINE
+skinparam ArrowFontColor $MUTED
+skinparam ArrowFontSize 11
+skinparam ArrowThickness 1.2
+skinparam BackgroundColor #FFFFFF
+skinparam TitleFontSize 15
+skinparam TitleFontStyle bold
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #F59E0B
+skinparam NoteFontSize 11
+skinparam LegendBackgroundColor #FFFFFF
+skinparam LegendBorderColor #CBD5E1
+skinparam LegendFontSize 12
+skinparam PackageBorderColor #94A3B8
+skinparam PackageBackgroundColor transparent
+skinparam RectangleBorderColor #94A3B8
+skinparam RectangleBackgroundColor #FFFFFF
+
+' actors
+skinparam ActorBorderColor $HUMAN_BD
+skinparam ActorBackgroundColor $HUMAN_BG
+skinparam ActorBorderColor<<ai>> $AI_BD
+skinparam ActorBackgroundColor<<ai>> $AI_BG
+skinparam ActorBorderColor<<external>> $EXT_BD
+skinparam ActorBackgroundColor<<external>> $EXT_BG
+
+' use cases
+skinparam UsecaseBackgroundColor $SVC_BG
+skinparam UsecaseBorderColor $SVC_BD
+skinparam UsecaseBackgroundColor<<ai>> $AI_BG
+skinparam UsecaseBorderColor<<ai>> $AI_BD
+skinparam UsecaseBackgroundColor<<guard>> $GUARD_BG
+skinparam UsecaseBorderColor<<guard>> $GUARD_BD
+
+' activity
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #94A3B8
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor $MUTED
+skinparam SwimlaneTitleFontStyle bold
+skinparam SwimlaneTitleFontSize 12
+skinparam SwimlaneBorderColor #CBD5E1
+skinparam PartitionBorderColor #CBD5E1
+
+' components, nodes, classes, objects, states
+skinparam ComponentBackgroundColor $SVC_BG
+skinparam ComponentBorderColor $SVC_BD
+skinparam ComponentBackgroundColor<<ai>> $AI_BG
+skinparam ComponentBorderColor<<ai>> $AI_BD
+skinparam ComponentBackgroundColor<<human>> $HUMAN_BG
+skinparam ComponentBorderColor<<human>> $HUMAN_BD
+skinparam ComponentBackgroundColor<<store>> $STORE_BG
+skinparam ComponentBorderColor<<store>> $STORE_BD
+skinparam ComponentBackgroundColor<<guard>> $GUARD_BG
+skinparam ComponentBorderColor<<guard>> $GUARD_BD
+skinparam ComponentBackgroundColor<<external>> $EXT_BG
+skinparam ComponentBorderColor<<external>> $EXT_BD
+skinparam ComponentBorderStyle<<external>> dashed
+skinparam InterfaceBackgroundColor #FFFFFF
+skinparam InterfaceBorderColor $SVC_BD
+skinparam DatabaseBackgroundColor $STORE_BG
+skinparam DatabaseBorderColor $STORE_BD
+skinparam NodeBackgroundColor #F8FAFC
+skinparam NodeBorderColor #64748B
+skinparam ArtifactBackgroundColor #FFFFFF
+skinparam ArtifactBorderColor $SVC_BD
+skinparam ClassBackgroundColor #FFFFFF
+skinparam ClassBorderColor #64748B
+skinparam ClassHeaderBackgroundColor $SVC_BG
+skinparam ClassHeaderBackgroundColor<<human>> $HUMAN_BG
+skinparam ClassHeaderBackgroundColor<<ai>> $AI_BG
+skinparam ClassHeaderBackgroundColor<<store>> $STORE_BG
+skinparam ClassHeaderBackgroundColor<<guard>> $GUARD_BG
+skinparam ClassHeaderBackgroundColor<<enumeration>> #F1F5F9
+skinparam ClassAttributeIconSize 0
+skinparam ObjectBackgroundColor #FFFFFF
+skinparam ObjectBorderColor #64748B
+skinparam StateBackgroundColor #FFFFFF
+skinparam StateBorderColor #64748B
+skinparam StateBackgroundColor<<guard>> $GUARD_BG
+skinparam StateBorderColor<<guard>> $GUARD_BD
+skinparam StateBackgroundColor<<exception>> $EXC_BG
+skinparam StateBorderColor<<exception>> $EXC
+skinparam StateBackgroundColor<<human>> $HUMAN_BG
+skinparam StateBorderColor<<human>> $HUMAN_BD
+
+' sequence
+skinparam SequenceLifeLineBorderColor #94A3B8
+skinparam SequenceLifeLineBackgroundColor #F1F5F9
+skinparam SequenceGroupBorderColor #94A3B8
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam SequenceGroupBodyBackGroundColor transparent
+skinparam SequenceMessageAlign left
+skinparam SequenceArrowThickness 1.2
+skinparam ParticipantBackgroundColor $SVC_BG
+skinparam ParticipantBorderColor $SVC_BD
+skinparam ParticipantBackgroundColor<<ai>> $AI_BG
+skinparam ParticipantBorderColor<<ai>> $AI_BD
+skinparam ParticipantBackgroundColor<<human>> $HUMAN_BG
+skinparam ParticipantBorderColor<<human>> $HUMAN_BD
+skinparam ParticipantBackgroundColor<<guard>> $GUARD_BG
+skinparam ParticipantBorderColor<<guard>> $GUARD_BD
+skinparam DatabaseBackgroundColor<<store>> $STORE_BG
+skinparam ControlBackgroundColor $SVC_BG
+skinparam ControlBorderColor $SVC_BD
+skinparam BoundaryBackgroundColor $HUMAN_BG
+skinparam BoundaryBorderColor $HUMAN_BD
+skinparam EntityBackgroundColor $STORE_BG
+skinparam EntityBorderColor $STORE_BD
+skinparam SequenceBoxBorderColor #CBD5E1
+
+!procedure $legend_std()
+legend right
+<b>Legend</b> (color repeats a text label)
+|<back:$HUMAN_BG>  Human role or decision  </back>|
+|<back:$AI_BG>  GenAI: candidate output only  </back>|
+|<back:$SVC_BG>  Deterministic service or rule  </back>|
+|<back:$STORE_BG>  Data store  </back>|
+|<back:$GUARD_BG>  Guard or approval point  </back>|
+|<back:$EXC_BG>  Exception, pain point or rework  </back>|
+|<back:$EXT_BG>  External authority (outside SolarPath)  </back>|
+endlegend
+!endprocedure

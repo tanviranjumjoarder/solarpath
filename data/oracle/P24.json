@@ -1,0 +1,464 @@
+{
+  "project": "P24",
+  "family": "F6",
+  "split": "acc",
+  "layout": "L4",
+  "rule_pack": "RP-1.0",
+  "gold_record": {
+    "project_id": "ECS-26-1561",
+    "customer_alias": "Rafferty Coelho",
+    "account_alias": "SYN-ACCT-6395-9739",
+    "street_no": 9811,
+    "street": "SW Imaginary Reef Cir",
+    "city": "Boca Raton",
+    "zip": "33498",
+    "jurisdiction": "Unincorporated Palm Beach County",
+    "utility": "Florida Power & Light (FPL)",
+    "program": "Net metering – new installation",
+    "system_type": "Rooftop photovoltaic (PV)",
+    "storage": "None",
+    "service_amps": 200,
+    "service_voltage": "120/240 V, single-phase",
+    "annual_consumption_kwh": 12920,
+    "est_annual_production_kwh": 8902,
+    "preapproval_ref": "SYN-NM-2026-29043",
+    "permit_number": "SYN-E26-009316",
+    "dc_kw": "6.4",
+    "dc_style": "kw",
+    "installer": "Example Coast Solar LLC",
+    "module_make": "SYNMOD (fictional)",
+    "module_model": "SYN-M400-HB",
+    "module_w": 400,
+    "module_count": 16,
+    "inverter_make": "SYNINV (fictional)",
+    "inverter_model": "SYN-MICRO M290",
+    "inverter_type": "Microinverter (one per module)",
+    "inverter_ac_kw": "0.290",
+    "inverter_count": 16,
+    "inverter_ul1741": "Listed to UL 1741 (per datasheet)",
+    "inverter_utility_interactive": "Yes – utility-interactive, automatic isolation on grid outage",
+    "array_config": "16 microinverters on 2 branch circuits (8 + 8)",
+    "ac_disconnect": "AC disconnect adjacent to meter (educational description)",
+    "interconnection_point": "Load-side breaker in main panel (educational description)",
+    "building_department": "Palm Beach County Building Division",
+    "work_description": "Install 6.40 kW DC roof-mounted solar photovoltaic (PV) system; utility-interactive inverter; no battery storage",
+    "inspection_sts_status": "Approved",
+    "inspection_ele_rough_status": "Approved",
+    "inspection_ele_final_status": "Approved",
+    "coordinator": "Riley Ashdown",
+    "next_owner": "Sam Ortiz-Reyes (internal reviewer)",
+    "fpl_status": "Not yet submitted",
+    "preapproval_date": "2026-04-17",
+    "ia_signed_date": "2026-04-20",
+    "permit_issue_date": "2026-05-18",
+    "inspection_sts_date": "2026-06-14",
+    "inspection_ele_rough_date": "2026-06-17",
+    "inspection_ele_final_date": "2026-06-23",
+    "gross_power_rating_kw_ac": "5.4400"
+  },
+  "documents": {
+    "P24-APP-v1": {
+      "slot": "APP",
+      "version": 1,
+      "arrival": "base",
+      "supersedes": null,
+      "fields": {
+        "project_id": {
+          "raw": "ECS-26-1561",
+          "normalized": "ECS-26-1561",
+          "status": "Present",
+          "page": 1
+        },
+        "customer_alias": {
+          "raw": "Rafferty Coelho",
+          "normalized": "Rafferty Coelho",
+          "status": "Present",
+          "page": 1
+        },
+        "account_alias": {
+          "raw": "SYN-ACCT-6395-9739",
+          "normalized": "SYN-ACCT-6395-9739",
+          "status": "Present",
+          "page": 1
+        },
+        "service_address": {
+          "raw": "9811 SW Imaginary Reef Cir, Boca Raton, FL 33498",
+          "normalized": "9811 SW Imaginary Reef Cir, Boca Raton, FL 33498",
+          "status": "Present",
+          "page": 1
+        },
+        "jurisdiction": {
+          "raw": "Unincorporated Palm Beach County",
+          "normalized": "Unincorporated Palm Beach County",
+          "status": "Present",
+          "page": 1
+        },
+        "utility": {
+          "raw": "Florida Power & Light (FPL)",
+          "normalized": "Florida Power & Light (FPL)",
+          "status": "Present",
+          "page": 1
+        },
+        "program": {
+          "raw": "Net metering – new installation",
+          "normalized": "Net metering – new installation",
+          "status": "Present",
+          "page": 1
+        },
+        "system_type": {
+          "raw": "Rooftop photovoltaic (PV)",
+          "normalized": "Rooftop photovoltaic (PV)",
+          "status": "Present",
+          "page": 1
+        },
+        "storage": {
+          "raw": "None",
+          "normalized": "None",
+          "status": "Present",
+          "page": 1
+        },
+        "service_amps": {
+          "raw": "200 A",
+          "normalized": 200,
+          "status": "Present",
+          "page": 1
+        },
+        "service_voltage": {
+          "raw": "120/240 V, single-phase",
+          "normalized": "120/240 V, single-phase",
+          "status": "Present",
+          "page": 1
+        },
+        "annual_consumption_kwh": {
+          "raw": "12,920 kWh",
+          "normalized": 12920,
+          "status": "Present",
+          "page": 1
+        },
+        "est_annual_production_kwh": {
+          "raw": "8,902 kWh",
+          "normalized": 8902,
+          "status": "Present",
+          "page": 1
+        },
+        "preapproval_ref": {
+          "raw": "SYN-NM-2026-29043",
+          "normalized": "SYN-NM-2026-29043",
+          "status": "Present",
+          "page": 1
+        },
+        "preapproval_date": {
+          "raw": "April 17, 2026",
+          "normalized": "2026-04-17",
+          "status": "Present",
+          "page": 1
+        },
+        "ia_signed_date": {
+          "raw": "April 20, 2026",
+          "normalized": "2026-04-20",
+          "status": "Present",
+          "page": 1
+        },
+        "permit_number": {
+          "raw": "SYN-E26-009316",
+          "normalized": "SYN-E26-009316",
+          "status": "Present",
+          "page": 1
+        },
+        "dc_kw_stated": {
+          "raw": "6.40 kW DC",
+          "normalized": "6.400",
+          "status": "Present",
+          "page": 1
+        },
+        "installer": {
+          "raw": "Example Coast Solar LLC",
+          "normalized": "Example Coast Solar LLC",
+          "status": "Present",
+          "page": 1
+        }
+      }
+    },
+    "P24-EQS-v1": {
+      "slot": "EQS",
+      "version": 1,
+      "arrival": "base",
+      "supersedes": null,
+      "fields": {
+        "project_id": {
+          "raw": "ECS-26-1561",
+          "normalized": "ECS-26-1561",
+          "status": "Present",
+          "page": 1
+        },
+        "module_make": {
+          "raw": "SYNMOD (fictional)",
+          "normalized": "SYNMOD (fictional)",
+          "status": "Present",
+          "page": 1
+        },
+        "module_model": {
+          "raw": "SYN-M400-HB",
+          "normalized": "SYN-M400-HB",
+          "status": "Present",
+          "page": 1
+        },
+        "module_w": {
+          "raw": "400 W",
+          "normalized": 400,
+          "status": "Present",
+          "page": 1
+        },
+        "module_count": {
+          "raw": "16",
+          "normalized": 16,
+          "status": "Present",
+          "page": 1
+        },
+        "dc_kw_stated": {
+          "raw": "6.40 kW DC",
+          "normalized": "6.400",
+          "status": "Present",
+          "page": 1
+        },
+        "inverter_make": {
+          "raw": "SYNINV (fictional)",
+          "normalized": "SYNINV (fictional)",
+          "status": "Present",
+          "page": 1
+        },
+        "inverter_model": {
+          "raw": "SYN-MICRO M290",
+          "normalized": "SYN-MICRO M290",
+          "status": "Present",
+          "page": 1
+        },
+        "inverter_type": {
+          "raw": "Microinverter (one per module)",
+          "normalized": "Microinverter (one per module)",
+          "status": "Present",
+          "page": 1
+        },
+        "inverter_ac_kw": {
+          "raw": "0.290 kW AC",
+          "normalized": "0.290",
+          "status": "Present",
+          "page": 1
+        },
+        "inverter_count": {
+          "raw": "16",
+          "normalized": 16,
+          "status": "Present",
+          "page": 1
+        },
+        "inverter_ul1741": {
+          "raw": "Listed to UL 1741 (per datasheet)",
+          "normalized": "Listed to UL 1741 (per datasheet)",
+          "status": "Present",
+          "page": 1
+        },
+        "inverter_utility_interactive": {
+          "raw": "Yes – utility-interactive, automatic isolation on grid outage",
+          "normalized": "Yes – utility-interactive, automatic isolation on grid outage",
+          "status": "Present",
+          "page": 1
+        }
+      }
+    },
+    "P24-SLD-v1": {
+      "slot": "SLD",
+      "version": 1,
+      "arrival": "base",
+      "supersedes": null,
+      "fields": {
+        "project_id": {
+          "raw": "ECS-26-1561",
+          "normalized": "ECS-26-1561",
+          "status": "Present",
+          "page": 1
+        },
+        "service_address": {
+          "raw": "9811 SW Imaginary Reef Cir, Boca Raton, FL 33498",
+          "normalized": "9811 SW Imaginary Reef Cir, Boca Raton, FL 33498",
+          "status": "Present",
+          "page": 1
+        },
+        "module_model": {
+          "raw": "SYN-M400-HB",
+          "normalized": "SYN-M400-HB",
+          "status": "Present",
+          "page": 1
+        },
+        "module_count": {
+          "raw": "16",
+          "normalized": 16,
+          "status": "Present",
+          "page": 1
+        },
+        "array_config": {
+          "raw": "16 microinverters on 2 branch circuits (8 + 8)",
+          "normalized": "16 microinverters on 2 branch circuits (8 + 8)",
+          "status": "Present",
+          "page": 1
+        },
+        "dc_kw_stated": {
+          "raw": "6.40 kW DC",
+          "normalized": "6.400",
+          "status": "Present",
+          "page": 1
+        },
+        "inverter_model": {
+          "raw": "SYN-MICRO M290",
+          "normalized": "SYN-MICRO M290",
+          "status": "Present",
+          "page": 1
+        },
+        "ac_disconnect": {
+          "raw": "AC disconnect adjacent to meter (educational description)",
+          "normalized": "AC disconnect adjacent to meter (educational description)",
+          "status": "Present",
+          "page": 1
+        },
+        "interconnection_point": {
+          "raw": "Load-side breaker in main panel (educational description)",
+          "normalized": "Load-side breaker in main panel (educational description)",
+          "status": "Present",
+          "page": 1
+        }
+      }
+    },
+    "P24-PMT-v1": {
+      "slot": "PMT",
+      "version": 1,
+      "arrival": "base",
+      "supersedes": null,
+      "fields": {
+        "permit_number": {
+          "raw": "SYN-E26-009316",
+          "normalized": "SYN-E26-009316",
+          "status": "Present",
+          "page": 1
+        },
+        "building_department": {
+          "raw": "Palm Beach County Building Division",
+          "normalized": "Palm Beach County Building Division",
+          "status": "Present",
+          "page": 1
+        },
+        "service_address": {
+          "raw": "9811 SW Imaginary Reef Cir, Boca Raton, FL 33498",
+          "normalized": "9811 SW Imaginary Reef Cir, Boca Raton, FL 33498",
+          "status": "Present",
+          "page": 1
+        },
+        "work_description": {
+          "raw": "Install 6.40 kW DC roof-mounted solar photovoltaic (PV) system; utility-interactive inverter; no battery storage",
+          "normalized": "Install 6.40 kW DC roof-mounted solar photovoltaic (PV) system; utility-interactive inverter; no battery storage",
+          "status": "Present",
+          "page": 1
+        },
+        "installer": {
+          "raw": "Example Coast Solar LLC",
+          "normalized": "Example Coast Solar LLC",
+          "status": "Present",
+          "page": 1
+        },
+        "permit_issue_date": {
+          "raw": "May 18, 2026",
+          "normalized": "2026-05-18",
+          "status": "Present",
+          "page": 1
+        },
+        "inspection_sts_status": {
+          "raw": "Approved",
+          "normalized": "Approved",
+          "status": "Present",
+          "page": 1
+        },
+        "inspection_sts_date": {
+          "raw": "June 14, 2026",
+          "normalized": "2026-06-14",
+          "status": "Present",
+          "page": 1
+        },
+        "inspection_ele_rough_status": {
+          "raw": "Approved",
+          "normalized": "Approved",
+          "status": "Present",
+          "page": 1
+        },
+        "inspection_ele_rough_date": {
+          "raw": "June 17, 2026",
+          "normalized": "2026-06-17",
+          "status": "Present",
+          "page": 1
+        },
+        "inspection_ele_final_status": {
+          "raw": "Approved",
+          "normalized": "Approved",
+          "status": "Present",
+          "page": 1
+        },
+        "inspection_ele_final_date": {
+          "raw": "June 23, 2026",
+          "normalized": "2026-06-23",
+          "status": "Present",
+          "page": 1
+        }
+      }
+    },
+    "P24-HND-v1": {
+      "slot": "HND",
+      "version": 1,
+      "arrival": "base",
+      "supersedes": null,
+      "fields": {
+        "project_id": {
+          "raw": "ECS-26-1561",
+          "normalized": "ECS-26-1561",
+          "status": "Present",
+          "page": 1
+        },
+        "account_alias": {
+          "raw": "SYN-ACCT-6395-9739",
+          "normalized": "SYN-ACCT-6395-9739",
+          "status": "Present",
+          "page": 1
+        },
+        "coordinator": {
+          "raw": "Riley Ashdown",
+          "normalized": "Riley Ashdown",
+          "status": "Present",
+          "page": 1
+        },
+        "next_owner": {
+          "raw": "Sam Ortiz-Reyes (internal reviewer)",
+          "normalized": "Sam Ortiz-Reyes (internal reviewer)",
+          "status": "Present",
+          "page": 1
+        },
+        "fpl_status": {
+          "raw": "Not yet submitted",
+          "normalized": "Not yet submitted",
+          "status": "Present",
+          "page": 1
+        }
+      }
+    }
+  },
+  "expected_flags": [
+    {
+      "rule": "R-01",
+      "severity": "OutOfScope",
+      "field": "jurisdiction",
+      "docs": [
+        "APP"
+      ],
+      "note": "Boca Raton mailing address but outside the city; RP-1.0 context does not apply"
+    }
+  ],
+  "expected_flags_after_revision": [],
+  "expected_readiness": "OutOfScope",
+  "mutations": [],
+  "note": ""
+}

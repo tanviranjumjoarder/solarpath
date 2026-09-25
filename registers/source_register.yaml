@@ -1,0 +1,122 @@
+# Source register. Public files were retrieved on 2026-09-25 with curl and hashed (SHA-256).
+# Retrieved copies live in sources_cache/ (git-ignored, not redistributed). Access date is not an effective date.
+sources:
+  - id: W01
+    title: "Net metering application process and FAQs"
+    issuer: Florida Power & Light Company
+    url: https://www.fpl.com/netmetering.html
+    accessed: "2026-09-25"
+    effective: "Not stated on page"
+    used_for: "Seven-step process (start, pre-approval, install and AHJ inspection with final permit upload, fee above 10 kW AC, submit, approve or return for deficiencies, permission to operate); tier definitions"
+    sha256: aa747f8250d0cd2213f87417f404b97add103e0ec9ed0df77afdd5c9cb6a9bbe
+    cache: sources_cache/W01_fpl_netmetering.html
+  - id: W02
+    title: "Net Metering Guidelines"
+    issuer: Florida Power & Light Company
+    url: https://www.fpl.com/clean-energy/net-metering/guidelines.html
+    accessed: "2026-09-25"
+    effective: "Not stated on page"
+    used_for: "115% annual-consumption sizing limit; key guideline 1 (utility-interactive inverter); key guideline 2 (GPR = DC x 0.85, tiers, 90% of service capacity); key guideline 4 (permit evidence fields)"
+    sha256: 0d7353c405c63d48c4fb4ba5f7ee4f8a885233c12b1ed9827847d480ace84f2a
+    cache: sources_cache/W02_fpl_guidelines.html
+  - id: W03
+    title: "Interconnection Agreement for Customer-Owned Renewable Generation, Tier 1 - 10 kW or Less (Sheets 9.050 ff.)"
+    issuer: Florida Power & Light Company
+    url: https://www.fpl.com/content/dam/fplgp/us/en/clean-energy/net-metering/pdfs/net-metering-tier1.pdf
+    accessed: "2026-09-25"
+    effective: "Sheet 9.050 effective January 1, 2022; later sheets carry their own dates"
+    used_for: "Sections 1.1 (GPR), 2.1 (90% service rating; 10 kW AC), 3.1-3.2 (listing, utility-interactive inverter), 3.4 (local code official inspection and certification), 5.1 (no manual disconnect for UL 1741 inverter-based Tier 1)"
+    sha256: 17a3403b1d173a9edb1defde99774bbab5692498b62175f85ee872fd49ae53c5
+    cache: sources_cache/W03_fpl_tier1.pdf
+  - id: W04
+    title: "Solar (Thermal/Photovoltaic) Checklist"
+    issuer: City of Boca Raton Building Department
+    url: https://www.myboca.us/DocumentCenter/View/22473/Solar-Thermal---Photovoltaic-Checklist
+    accessed: "2026-09-25"
+    effective: "Not stated; current applicability unconfirmed"
+    used_for: "PV submittal items; PV inspection list (STS solar attachment, ELE rough, ELE final); Notice of Commencement threshold $2,500"
+    sha256: bb523b198f807e9d6217546f7bfc325e3e6a2d9829d34987f07400677141333e
+    cache: sources_cache/W04_boca_solar_checklist.pdf
+  - id: W05
+    title: "Permit Submittal Checklist - Photovoltaic"
+    issuer: City of Boca Raton Development Services
+    url: https://www.myboca.us/DocumentCenter/View/252/Photovoltaic-PDF-
+    accessed: "2026-09-25"
+    effective: "Not stated; current applicability unconfirmed"
+    used_for: "Required forms; Notice of Commencement threshold $5,000 (conflicts with W04)"
+    sha256: 2a8d4874a0461a671cd5d9b56b9b8ca2bb1315eb2653db328db070d7e3acb5c6
+    cache: sources_cache/W05_boca_pv_checklist.pdf
+  - id: W06
+    title: "Permit Application Forms"
+    issuer: City of Boca Raton
+    url: https://www.myboca.us/245/Permit-Application-Forms
+    accessed: "2026-09-25"
+    effective: "Not stated"
+    used_for: "Context only: location of the city's published forms"
+    sha256: b2ea1af71ea555d7aaabd9dce066ae8b4bc02dce4e4b3a3b7cbe980c8589a8e1
+    cache: sources_cache/W06_boca_permit_forms.html
+  - id: W07
+    title: "Streamlining Solar Permitting with SolarAPP+"
+    issuer: U.S. Department of Energy
+    url: https://www.energy.gov/cmei/systems/streamlining-solar-permitting-solarapp
+    accessed: "2026-09-25"
+    effective: "Not stated"
+    used_for: "Existing tool for permitting authorities (automated code-compliance review); backlog and delay context; boundary of SolarPath's contribution"
+    sha256: 1239438cf2e4ad71a8b65ee690c3ae1fc3f3893e4317b3a21d6fb4751e48d90c
+    cache: sources_cache/W07_doe_solarapp.html
+  - id: W08
+    title: "Rule 25-6.065, F.A.C., Interconnection and Net Metering of Customer-Owned Renewable Generation (full text)"
+    issuer: Florida Public Service Commission via Florida Administrative Code (flrules.org)
+    url: https://www.flrules.org/gateway/readFile.asp?sid=0&tid=5455200&type=1&file=25-6.065.doc
+    index_url: https://www.flrules.org/gateway/ruleNo.asp?id=25-6.065
+    accessed: "2026-09-25"
+    effective: "History: New 2-11-02, Amended 4-7-08 (rule text); index page accessed separately"
+    used_for: "(2)(b) GPR definition and 0.85 factor; (4)(a) 90% of service rating and tier ranges; (4)(b)-(c) certification and utility-interactive inverter; (5)(a) local code inspection before parallel operation; (7)(b) written deficiency notice within 10 business days"
+    sha256: b2506e2e910f60aa53accebb96b4373ff139eed079c86d3760290e33e46320cf
+    cache: sources_cache/W08_fac_25-6.065_text.doc
+  - id: W09
+    title: "Unified Modeling Language 2.5.1 specification"
+    issuer: Object Management Group
+    url: https://www.omg.org/spec/UML/2.5.1
+    accessed: "2026-09-25"
+    effective: "UML 2.5.1"
+    used_for: "Notation reference for the 18 UML figures"
+  - id: W10
+    title: "PlantUML 1.2026.8"
+    issuer: PlantUML project (GPL distribution)
+    url: https://github.com/plantuml/plantuml/releases/tag/v1.2026.8
+    accessed: "2026-09-25"
+    effective: "Release v1.2026.8"
+    used_for: "Rendering all diagrams from editable text sources"
+    sha256: 5e1ecfa8ecd32c90b03bbf3b1eb6f020943f98ab0fcf4032be31a0002ee2c462
+  - id: C1
+    title: "CEN 4010 Assignment 1: Solution Ideation and Requirements Analysis"
+    issuer: Dr Fernando Koch, Florida Atlantic University
+    url: "Supplied in the course (Canvas)"
+    used_for: "Required report structure and exact FR/NFR table columns"
+  - id: C2
+    title: "CEN4010 Use Case Scenario: Injury Law Office"
+    issuer: Dr Fernando Koch, Florida Atlantic University
+    url: https://docs.google.com/document/d/1U3riPHI7bTg9ANpTg9GTwcy3kZ6lWqQ60wHih78iNC4
+    accessed: "2026-09-25"
+    sha256: c28915663ca0a10859fb5cc296196152c44b18986994107ae2b409a7fed5da6a
+    used_for: "Course reference pattern: many sources, missing/conflicting items, evidence distinctions, retained professional authority (mapped to SolarPath in section 2.4)"
+  - id: C3
+    title: "Guide to Canonical Architectures for Agentic AI Pipelines"
+    issuer: Dr Fernando Koch, Florida Atlantic University
+    url: https://docs.google.com/document/d/1YPvpd1zmoCBtUJF3rHOzhIo6IFO-DXEguBZGuORa8NY
+    accessed: "2026-09-25"
+    sha256: ef0ccd636bc0616bd64c5f5edce0e7fe41848ead1e77fc4be3214fa582644baa
+    used_for: "(1) Document Intelligence and (6) Case and Workflow Intelligence element names; (8) Generative Engineering Intelligence for the development process"
+  - id: L1
+    title: "SWE-1 Software Engineering (52 pp.)"
+    issuer: Dr Fernando Koch
+  - id: L2
+    title: "SWE-2 Software Processes (56 pp.)"
+    issuer: Dr Fernando Koch
+  - id: L3
+    title: "SWE-3 Requirement Engineering (49 pp.)"
+    issuer: Dr Fernando Koch
+  - id: L4
+    title: "SWE-4 System Modeling (46 pp.)"
+    issuer: Dr Fernando Koch

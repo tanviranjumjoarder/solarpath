@@ -1,0 +1,434 @@
+# SolarPath requirements baseline 2.0 (single source of truth).
+# Report tables, traceability matrix and coverage figures are generated from this file.
+# Status vocabulary: "Not run" = specified and planned, no implementation exists yet.
+
+meta:
+  baseline: "2.0"
+  date: "2026-09-25"
+  owner: "Tanvir Anjum Joarder (developer)"
+  change_record: CR-001
+  review_status: "Author-reviewed; stakeholder validation pending (see 2.1)"
+
+goals:
+  - {id: G-01, need: "Find missing evidence before the FPL submission step", who: Coordinator, evidence: "Every injected missing or unresolved item in the acceptance set is flagged before readiness"}
+  - {id: G-02, need: "Resolve disagreements without losing their sources", who: "Coordinator, Reviewer", evidence: "Every report value resolves to a reviewed source page or a labeled calculation; conflicts stay inspectable"}
+  - {id: G-03, need: "Make the next responsible person and due date visible", who: Coordinator, evidence: "Every blocking flag has an owner or appears in the escalation queue"}
+  - {id: G-04, need: "Protect customer information and keep decisions with accountable people", who: "Homeowner, Reviewer", evidence: "All denied-access tests stay denied; readiness requires a human reviewer"}
+  - {id: G-05, need: "Keep the current review trustworthy when documents or rules change", who: Reviewer, evidence: "Revisions mark affected reviews Stale without altering historical reports"}
+  - {id: G-06, need: "Reduce repeated handling without lowering review quality", who: "Installer operations lead", evidence: "Compare manual, rules-only and AI-assisted review on the same cases (later evaluation)"}
+
+stakeholders:  # the assignment's six verbs
+  columns: [provides, uses, reviews, corrects, owns_next_action, decides]
+  rows:
+    - {role: "Homeowner / applicant", provides: "Account, usage history, clarifications", uses: "Status updates (via coordinator)", reviews: "-", corrects: "Own identity and usage data", owns_next_action: "Answering clarification requests", decides: "Whether to proceed; signs the FPL agreement"}
+    - {role: "Application coordinator (primary user)", provides: "Uploads documents, project context, external milestones", uses: "Flags, tasks, queue, report", reviews: "-", corrects: "Context and document association", owns_next_action: "Assigning and chasing follow-up", decides: "Nothing consequential; submits to FPL outside SolarPath"}
+    - {role: "Internal reviewer", provides: "Review decisions with reasons", uses: "Source-and-candidate view, report", reviews: "Every candidate value and flag", corrects: "Observations (append-only)", owns_next_action: "Re-review after change", decides: "Internal readiness of the package"}
+    - {role: "Installer field crew", provides: "Equipment and installation facts, field notes", uses: "Task requests", reviews: "-", corrects: "Equipment facts on request", owns_next_action: "Supplying missing equipment evidence", decides: "-"}
+    - {role: "Qualified professional (licensed contractor or engineer)", provides: "Answers to technical referrals", uses: "Referral with cited evidence", reviews: "Technical questions outside documentary checks", corrects: "-", owns_next_action: "Technical referral", decides: "Engineering and code judgments (outside SolarPath)"}
+    - {role: "Rule maintainer", provides: "Proposed rule-pack versions with sources", uses: "Source register", reviews: "Source changes", corrects: "Rule text", owns_next_action: "Source re-verification", decides: "Nothing alone; activation needs administrator approval"}
+    - {role: "Administrator", provides: "Membership and roles", uses: "Audit trail", reviews: "Rule-pack activation requests", corrects: "Membership", owns_next_action: "Access changes", decides: "Rule-pack activation (not readiness)"}
+    - {role: "City of Boca Raton Building Department", provides: "Permit and inspection results", uses: "-", reviews: "-", corrects: "Its own records", owns_next_action: "Inspections", decides: "Permit approval and inspections (outside SolarPath)"}
+    - {role: "FPL interconnection team", provides: "Pre-approval, deficiency notices, approval, meter, permission to operate", uses: "The submitted application", reviews: "The application", corrects: "-", owns_next_action: "Utility review", decides: "Interconnection approval and permission to operate (outside SolarPath)"}
+    - {role: "GenAI provider (system actor)", provides: "Candidate observations and draft explanations only", uses: "Authorized text of one document", reviews: "-", corrects: "-", owns_next_action: "-", decides: "Nothing"}
+
+user_requirements:  # SWE-3 p.23: natural language, for users
+  - {id: UR-01, text: "As a coordinator, I can see every document of a project in one place and which required items are present.", frs: [FR-02, FR-04, FR-12, FR-24]}
+  - {id: UR-02, text: "Before trusting a value, I can see the exact page it came from.", frs: [FR-07, FR-08]}
+  - {id: UR-03, text: "I can see what is missing or conflicting, who must fix it, and by when.", frs: [FR-09, FR-12, FR-13, FR-16]}
+  - {id: UR-04, text: "As a reviewer, I can accept, correct or reject each extracted value and give a reason.", frs: [FR-14]}
+  - {id: UR-05, text: "Only a reviewer can mark the package ready, and only when nothing blocking remains.", frs: [FR-15, FR-17]}
+  - {id: UR-06, text: "The report says what was checked, what was not checked, and who approved it.", frs: [FR-18, FR-25]}
+  - {id: UR-07, text: "If a document or rule changes after approval, I am told the approval is out of date.", frs: [FR-06, FR-19, FR-23]}
+  - {id: UR-08, text: "Customer information stays inside its project and is visible only to project members.", frs: [FR-02, FR-05, FR-21]}
+  - {id: UR-09, text: "If the AI service fails, I can still complete the review by hand.", frs: [FR-09, FR-20]}
+
+use_cases:
+  - {id: UC-01, name: "Register project and context", actors: [Coordinator]}
+  - {id: UC-02, name: "Upload evidence document", actors: [Coordinator], include: [UC-12]}
+  - {id: UC-03, name: "Upload revised document", actors: [Coordinator], extend: UC-02}
+  - {id: UC-04, name: "Review and correct observations", actors: [Reviewer]}
+  - {id: UC-05, name: "Track and resolve follow-up", actors: [Coordinator]}
+  - {id: UC-06, name: "Accept internal readiness", actors: [Reviewer], include: [UC-07]}
+  - {id: UC-07, name: "Verify current versions and blockers", actors: []}
+  - {id: UC-08, name: "Export review report", actors: [Reviewer, Coordinator]}
+  - {id: UC-09, name: "Record external milestone", actors: [Coordinator]}
+  - {id: UC-10, name: "Maintain rule pack", actors: [Rule maintainer, Administrator]}
+  - {id: UC-11, name: "Manage project membership", actors: [Administrator]}
+  - {id: UC-12, name: "Extract candidate observations", actors: [GenAI provider]}
+  - {id: UC-13, name: "Draft flag explanation", actors: [Reviewer, GenAI provider], extend: UC-04}
+
+functional:
+  - id: FR-01
+    statement: "When a coordinator creates a project, the system shall record the installer project ID, property alias, service address, explicitly stated permitting jurisdiction, utility, program, system type, storage flag, checkpoint and project members. If jurisdiction, utility or checkpoint is missing, the project shall stay Collecting and no check shall report Pass."
+    question: "Can a Boca Raton mailing address be mistaken for City of Boca Raton jurisdiction?"
+    evidence: "TC-01: P24 (Boca Raton mailing address, unincorporated county) is Out of scope under R-01; P01 keeps every context field."
+    priority: Must
+    source: "W01 process context; R-01; G-01"
+    goal: G-01
+    uc: UC-01
+    models: [CTX-01, CLS-01, SM-01]
+    scenario: [SC-06]
+    increment: A
+  - id: FR-02
+    statement: "Before returning or changing any document, observation, flag, task, report or setting, the system shall verify on the server that the user belongs to that project and holds a role permitted for the action. A denied request shall return no project content and shall create an audit event."
+    question: "Can a user open another project's document by guessing its ID, or act as a reviewer while holding the coordinator role?"
+    evidence: "TC-02: P17 cross-project read and P18 coordinator acceptance are denied through the UI and direct URLs; responses contain no P17/P18 values; two audit events exist."
+    priority: Must
+    source: "G-04; assignment privacy and authority conditions"
+    goal: G-04
+    uc: UC-11
+    models: [SQ-01, CMP-01, DEP-01]
+    scenario: [SC-05]
+    increment: A
+  - id: FR-03
+    statement: "On upload, the system shall accept only files that start with a PDF signature, are unencrypted, are at most 10 MiB and 20 pages, and contain no JavaScript, launch or open actions. A rejected file shall receive a stated reason and shall create no document version and no extraction job."
+    question: "Are encrypted, oversized, mislabeled or script-bearing files rejected explicitly?"
+    evidence: "TC-03: four crafted invalid files are rejected with reasons and create zero versions and jobs; all 125 pack PDFs are accepted."
+    priority: Must
+    source: "CON-03; documents are untrusted input"
+    goal: G-04
+    uc: UC-02
+    models: [SQ-01, SM-02]
+    scenario: [SC-05]
+    increment: A
+  - id: FR-04
+    statement: "For each accepted file, the system shall store project ID, document ID, version number, slot, original filename, uploader, UTC receipt time, SHA-256 hash, size, page count and processing state, and shall never modify the stored bytes."
+    question: "Can the reviewer tell exactly which file bytes produced an observation?"
+    evidence: "TC-04: stored hashes equal the manifest hashes for every P01 document; bytes are unchanged after processing."
+    priority: Must
+    source: "C3 Document Intelligence step 1; G-02"
+    goal: G-02
+    uc: UC-02
+    models: [CLS-01, SQ-01]
+    scenario: [SC-01]
+    increment: A
+  - id: FR-05
+    statement: "If a file with the same SHA-256 hash is uploaded again to the same project, the system shall return the existing version and job instead of creating new ones, whatever the filename. Identical bytes uploaded to a different project shall be stored separately and shall reveal nothing about the first project."
+    question: "Does a renamed duplicate create duplicate observations or leak another project's data?"
+    evidence: "TC-05: P13 re-upload and P14 renamed copy return existing IDs; the P14-to-P13 upload creates an independent version and returns no P14 data."
+    priority: Must
+    source: "G-05 idempotency; G-04 isolation"
+    goal: G-05
+    uc: UC-02
+    models: [SQ-01, SM-02]
+    scenario: [SC-04]
+    increment: A
+  - id: FR-06
+    statement: "When a coordinator uploads a file as a revision of an existing slot, the system shall append a new immutable version linked to the version it supersedes, keep every earlier version and its reviews, and treat only the latest version as current."
+    question: "Can both the original and the replacement equipment summary still be inspected?"
+    evidence: "TC-06: P15 EQS v1 and v2 are both retrievable with distinct hashes; v1 reviews are retained; v2 is current."
+    priority: Must
+    source: "G-05; SWE-3 requirements management"
+    goal: G-05
+    uc: UC-03
+    models: [CLS-01, SQ-04, SM-02]
+    scenario: [SC-04]
+    increment: A
+  - id: FR-07
+    statement: "For each accepted document version, the extraction service shall return observations that validate against candidate_observation.schema.json (field, raw text, value status, page and character span), tagged with extraction run, extractor type and version. Every observation shall start Unreviewed. Output with unknown fields or invalid structure shall be quarantined whole."
+    question: "Are extracted values treated as candidates rather than facts?"
+    evidence: "TC-07: all P01 observations start Unreviewed; the P22 malformed provider output is quarantined and creates no observation."
+    priority: Must
+    source: "C3 GenAI Extraction Service; AIR-03"
+    goal: G-02
+    uc: UC-12
+    models: [SQ-02, CLS-01, SM-02]
+    scenario: [SC-01, SC-06]
+    increment: B
+  - id: FR-08
+    statement: "For every observation with a raw value, the system shall confirm that the raw text occurs on the cited page at the cited span. An observation that fails shall be marked Unsupported, excluded from rule evaluation and shown to the reviewer."
+    question: "Can a plausible value with a wrong citation reach the report?"
+    evidence: "TC-08: the P20 provider fixture that cites the wrong page is marked Unsupported; 100% of accepted P01-P04 observations pass literal support."
+    priority: Must
+    source: "G-02; AIR-05; EV-01 shows the check is feasible on the pack"
+    goal: G-02
+    uc: UC-12
+    models: [SQ-02, COM-01, CLS-01]
+    scenario: [SC-05]
+    increment: B
+  - id: FR-09
+    statement: "The system shall record Missing, Unreadable, Ambiguous and Unsupported as distinct value states, shall never convert them to zero or to a guessed value, and shall offer a clarification task or manual entry for each."
+    question: "What happens with an unreadable scan or a date that can be read two ways?"
+    evidence: "TC-09: P07 EQS is Unreadable and offers manual entry; the P08 date 03/04/2026 stays Ambiguous until the P08 clarification is reviewed."
+    priority: Must
+    source: "G-01; R-03"
+    goal: G-01
+    uc: UC-04
+    models: [SQ-02, SM-02]
+    scenario: [SC-02]
+    increment: B
+  - id: FR-10
+    statement: "The system shall convert power values only between W and kW, keep the raw text, reject energy units (kWh) where power is required, calculate array DC = module count x module watts / 1000 and gross power rating = DC x 0.85 without rounding, and keep the inverter AC rating as a separate value."
+    question: "Can kWh be read as kW, or the inverter rating be used as the tier rating?"
+    evidence: "TC-10: the P11 kWh value is IncompatibleUnit; P12 EQS gives 8.000 kW DC and 6.8000 kW AC GPR; P03 '11,745 W DC' normalizes to 11.745 kW."
+    priority: Must
+    source: "W08 25-6.065(2)(b); W03 s.1.1; R-04, R-05"
+    goal: G-02
+    uc: UC-12
+    models: [CLS-01, OBJ-01]
+    scenario: [SC-03]
+    increment: B
+  - id: FR-11
+    statement: "Before running checks, the system shall select the single active rule-pack version whose context (jurisdiction, utility, tier, storage, checkpoint) matches the project. If a context value is unknown the result shall be Unresolved; if it does not match, Out of scope. Neither shall be shown as Pass."
+    question: "Can a project outside the city or above Tier 1 be checked with the wrong rules?"
+    evidence: "TC-11: P24 is Out of scope (R-01); P23 (GPR 10.5995 kW AC) is Out of scope (R-05); P22 without a service rating is Unresolved (R-06)."
+    priority: Must
+    source: "R-01, R-05, R-06; W04/W05 conflict shows rules are context-specific"
+    goal: G-01
+    uc: UC-04
+    models: [SQ-02, SM-01, ACT-02]
+    scenario: [SC-06]
+    increment: C
+  - id: FR-12
+    statement: "The rule engine shall apply RP-1.0 rules R-02 to R-10 and create a flag for each failed or unresolved check, carrying rule ID, severity, affected field, source documents and the rule's cited source."
+    question: "Does a present but incomplete permit record count as complete?"
+    evidence: "TC-12: P05 (no permit record), P06 (blank permit number, department and UL 1741 statement), P20 (final inspection Pending) and P21 (production at least 115% of use) each create exactly the oracle's flags."
+    priority: Must
+    source: "W02 key guidelines 1 and 4; W03 s.2.1, 3.1-3.4; W08"
+    goal: G-01
+    uc: UC-05
+    models: [SQ-02, ACT-02, CLS-01]
+    scenario: [SC-02]
+    increment: C
+  - id: FR-13
+    statement: "The rule engine shall compare current normalized values of project ID, account, service address, permit number, module model, module count, stated DC and inverter model across documents and create a conflict flag that links every disagreeing source, without choosing a winner."
+    question: "Can the reviewer see both module counts side by side with their pages?"
+    evidence: "TC-13: P09 address, P10 account and P12 module count each produce one conflict flag linking both documents; P01-P04 produce none."
+    priority: Must
+    source: "R-11; G-02"
+    goal: G-02
+    uc: UC-04
+    models: [OBJ-01, COM-01, SQ-02]
+    scenario: [SC-03]
+    increment: C
+  - id: FR-14
+    statement: "An authorized reviewer shall accept, reject, correct or manually enter each observation with a reason and a supporting source reference. The system shall append the decision without deleting the candidate, and a later extraction run shall never overwrite a decision."
+    question: "Does a reviewer's correction survive a rerun?"
+    evidence: "TC-14: the P12 correction is attributed and linked to the SLD v2 page; rerunning extraction leaves it intact."
+    priority: Must
+    source: "C3 Human Review Workbench; G-04"
+    goal: G-04
+    uc: UC-04
+    models: [SQ-03, CLS-01]
+    scenario: [SC-03]
+    increment: C
+  - id: FR-15
+    statement: "After any decision or new version, the system shall re-run the affected rules. A blocking flag shall close only when its rule re-evaluates as satisfied; closing a follow-up task shall never close a flag."
+    question: "Can marking a task done hide a missing document?"
+    evidence: "TC-15: closing the P05 task without a permit record leaves R-02 open; uploading and reviewing the late P05 permit record closes it."
+    priority: Must
+    source: "G-01; separation of task state and evidence state"
+    goal: G-01
+    uc: UC-05
+    models: [SQ-03, SM-01]
+    scenario: [SC-02]
+    increment: C
+  - id: FR-16
+    statement: "For every blocking or unresolved flag, the coordinator shall assign a next action, an owner and a due date. Flags without an owner, and tasks past their due date, shall appear in an escalation queue."
+    question: "Who owns the next step, and what happens if nobody does?"
+    evidence: "TC-16: the P05 flag appears as Unassigned until assigned; with the test clock past the due date, its task appears as Overdue."
+    priority: Must
+    source: "C3 Case and Workflow Intelligence (Task + Queue, Deadline + SLA Monitor); G-03"
+    goal: G-03
+    uc: UC-05
+    models: [ACT-02, CLS-01, CMP-01]
+    scenario: [SC-02]
+    increment: C
+  - id: FR-17
+    statement: "Only a reviewer may accept internal readiness, and only if, within the same transaction, the expected document versions and rule-pack version are still current, every required observation is reviewed, and no Blocking, Unresolved or Out of scope flag remains. Otherwise the request is refused with reasons."
+    question: "Can a stale screen, an open flag or the wrong role produce Ready?"
+    evidence: "TC-17: the P16 acceptance sent with pre-revision versions is refused; the P18 coordinator attempt is refused; P04 succeeds only after all required reviews."
+    priority: Must
+    source: "R-12; G-04, G-05"
+    goal: G-04
+    uc: UC-06
+    models: [SQ-03, SM-01, TIM-01]
+    scenario: [SC-01, SC-04, SC-05]
+    increment: C
+  - id: FR-18
+    statement: "On acceptance, the system shall export an immutable PDF report with its own hash listing covered checks and exclusions, reviewed values with source pages, open items, document, rule and review versions, reviewer, time, next actions and separate external-status fields (city permit, FPL approval, permission to operate), labeled 'Internal review of covered checks only'."
+    question: "Could someone mistake this report for FPL approval or full compliance?"
+    evidence: "TC-18: the P04 report shows the internal-only label, the exclusions list and Unknown for all three external statuses."
+    priority: Must
+    source: "R-13; C3 GenAI Report Service (deterministic here); G-02"
+    goal: G-02
+    uc: UC-08
+    models: [SQ-03, CLS-01]
+    scenario: [SC-01]
+    increment: D
+  - id: FR-19
+    statement: "When a current document version, the project context or the active rule pack changes, the system shall mark affected readiness Stale, re-run affected checks, create a re-review task, and keep earlier reports byte-identical with a Superseded status."
+    question: "Does an accepted report stay 'current' after a new equipment summary arrives?"
+    evidence: "TC-19: after P15 EQS v2, readiness is Stale and the old report's bytes and hash are unchanged; the P16 revision creates the new module-model conflict."
+    priority: Must
+    source: "G-05; SWE-2 controlled change"
+    goal: G-05
+    uc: UC-03
+    models: [SQ-04, SM-01]
+    scenario: [SC-04]
+    increment: D
+  - id: FR-20
+    statement: "Extraction jobs shall move through Queued, Processing, Succeeded, Failed or Recoverable. The system shall retry within NFR-09 limits, resume interrupted jobs under the same job ID, and offer manual review after failure, without duplicate observations or loss of decisions."
+    question: "Can a timeout or restart produce a false success or duplicates?"
+    evidence: "TC-20: P21 timeouts end Failed after 2 attempts with manual review offered; the P23 restart resumes the same job with no duplicate observations."
+    priority: Must
+    source: "G-05; NFR-09"
+    goal: G-05
+    uc: UC-12
+    models: [SQ-05, TIM-01, SM-02]
+    scenario: [SC-06]
+    increment: B
+  - id: FR-21
+    statement: "The system shall append an audit event (actor, UTC time, action, affected IDs, versions, reason, outcome) for uploads, extractions, decisions, rule activation, readiness decisions, exports, deletions and denied actions. Events shall exclude passwords, secrets and document text."
+    question: "Can a reviewer reconstruct why a result changed?"
+    evidence: "TC-21: the P16 history shows ordered upload, review, revision, refused-acceptance and re-review events; a scan finds no secrets or document text."
+    priority: Must
+    source: "C3 Outcome + Audit Record; G-04"
+    goal: G-04
+    uc: UC-11
+    models: [CLS-01, SQ-04]
+    scenario: [SC-04, SC-05]
+    increment: A
+  - id: FR-22
+    statement: "A coordinator may record an external milestone (city final inspection, FPL application status, bi-directional meter, permission to operate) only with its source document and date. Internal readiness shall never change these fields."
+    question: "Does internal acceptance change permission to operate?"
+    evidence: "TC-22: accepting P04 leaves every external field Unknown; entering a milestone without a source is refused."
+    priority: Must
+    source: "W01 seven-step process; R-13"
+    goal: G-04
+    uc: UC-09
+    models: [CTX-01, SM-01]
+    scenario: [SC-01]
+    increment: C
+  - id: FR-23
+    statement: "A rule maintainer may propose a rule-pack version with each rule's source, applicability and change reason; an administrator, who must be a different person, approves activation. Activation shall trigger the FR-19 impact process."
+    question: "Can an unsourced or disputed rule become active without review?"
+    evidence: "TC-23: R-X1 (conflicting Notice of Commencement thresholds) cannot be activated; approving RP-1.1 marks affected accepted projects Stale."
+    priority: Must
+    source: "W04/W05 conflict; SWE-3 requirements management"
+    goal: G-05
+    uc: UC-10
+    models: [SQ-04, CMP-01]
+    scenario: [SC-06]
+    increment: D
+  - id: FR-24
+    statement: "The coordinator shall filter their authorized projects by status, owner, flag type, due date and processing state, with links to the supporting evidence and next action."
+    question: "Can the coordinator find overdue and blocked work without seeing other projects?"
+    evidence: "TC-24: filters over the 24-project demo return only the expected rows for the user's projects."
+    priority: Should
+    source: "G-03; C3 Case Record + State Store"
+    goal: G-03
+    uc: UC-05
+    models: [UC-01, CMP-01]
+    scenario: [SC-02]
+    increment: C
+  - id: FR-25
+    statement: "For a flag, the reviewer may request an AI-drafted plain-language explanation built only from the rule text and the cited values. The draft shall be labeled AI draft, shall be editable, and shall enter the report only after reviewer approval; a template explanation is used when AI is off."
+    question: "Can an AI explanation add facts or enter the report without review?"
+    evidence: "TC-25: the P12 draft is labeled, cites only the two module counts and pages, and is absent from the report until approved."
+    priority: Should
+    source: "SWE-3 p.24 AI-assisted requirements; C3 GenAI Report Service"
+    goal: G-06
+    uc: UC-13
+    models: [SQ-02, CMP-01]
+    scenario: [SC-03]
+    increment: D
+
+nonfunctional:  # Category uses the SWE-3 p.30 taxonomy
+  - {id: NFR-01, category: "External > Ethical (Privacy)", priority: Must, goal: G-04, test: QT-01, increment: A,
+     requirement: "The educational release shall process only public references and labeled synthetic records: 100% of inputs carry origin and permission metadata, and an automated scan finds 0 private customer records, 0 real-looking contact details and 0 secrets in the pack, prompts and logs."}
+  - {id: NFR-02, category: "Product > Security", priority: Must, goal: G-04, test: QT-02, increment: A,
+     requirement: "100% of enumerated cross-project, wrong-role, direct-ID, download and export attempts shall be denied server-side. The demo server shall bind to 127.0.0.1, use HttpOnly SameSite=Strict session cookies, and require a CSRF token on every state-changing request. Hosted TLS is a deployment constraint (CON-07), not a tested requirement."}
+  - {id: NFR-03, category: "Product > Dependability (Traceability)", priority: Must, goal: G-02, test: QT-03, increment: B,
+     requirement: "100% of non-null observations shall reference a document version, page and character span that passes the literal-support check, and 100% of report values shall link to a reviewed source or a labeled calculation with source-linked inputs."}
+  - {id: NFR-04, category: "Product > Dependability (Integrity and review status)", priority: Must, goal: G-05, test: QT-04, increment: C,
+     requirement: "100% of decisions shall record actor, UTC time and reason; 100% of superseded versions shall remain retrievable; reruns shall overwrite 0 human decisions. Review state (Unreviewed, Accepted, Corrected, Rejected, Stale, Failed) shall be shown as text on every observation and in the report."}
+  - {id: NFR-05, category: "Organizational > Operational (Retained human authority)", priority: Must, goal: G-04, test: QT-05, increment: C,
+     requirement: "The acceptance suite shall produce 0 readiness transitions without an authorized reviewer, with an open Blocking, Unresolved or Out of scope flag, or with stale versions. No function shall submit to FPL or the city, sign documents or record an external approval without a source."}
+  - {id: NFR-06, category: "Product > Usability (Readability and accessibility)", priority: Should, goal: G-03, test: QT-06, increment: C,
+     requirement: "Primary workflows shall be keyboard operable with visible focus; status shall be conveyed in text, not color alone; normal text contrast shall be at least 4.5:1 (zero serious axe-core violations on the three core screens). Each flag message shall state rule, field, sources and next action in at most two sentences. Report body text shall be at least 10.5 pt."}
+  - {id: NFR-07, category: "Product > Efficiency (Performance)", priority: Should, goal: G-06, test: QT-07, increment: B,
+     requirement: "For one job of at most 20 text-PDF pages on the declared demo machine, p95 time from upload to candidate observations shall be at most 5 s with the deterministic reader and at most 90 s with the GenAI extractor (30 runs each, queue time included; failures reported separately). GenAI timing is Not run unless a provider key is configured."}
+  - {id: NFR-08, category: "Product > Efficiency (Performance)", priority: Should, goal: G-06, test: QT-08, increment: D,
+     requirement: "For a project with at most 20 active pages and 200 observations, p95 report generation shall be at most 10 s across 30 runs; a partially generated report shall never be labeled complete."}
+  - {id: NFR-09, category: "Product > Dependability (Reliability)", priority: Must, goal: G-05, test: QT-09, increment: B,
+     requirement: "An extraction job shall make at most 2 provider attempts with a 30 s timeout each. A failed job shall remain visible. Resubmission with the same idempotency key shall create no second job, observation set or report."}
+  - {id: NFR-10, category: "Product > Dependability (Extraction quality)", priority: Should, goal: G-02, test: QT-10, increment: B,
+     requirement: "On the six locked acceptance projects, each extractor shall reach at least 95% normalized exact match on legible, non-null fields, reported separately for the deterministic reader and the GenAI extractor with numerator, denominator and per-field results; abstention on Unreadable and Ambiguous fields shall be scored separately."}
+  - {id: NFR-11, category: "Product > Dependability (Flag quality)", priority: Must, goal: G-01, test: QT-11, increment: C,
+     requirement: "100% of the oracle's Blocking, Unresolved and Out of scope flags in the acceptance set shall be raised, and 0 false-ready outcomes shall occur. False flags on valid items shall be reported with raw counts."}
+  - {id: NFR-12, category: "Organizational > Operational (AI operating conditions and cost)", priority: Must, goal: G-04, test: QT-12, increment: B,
+     requirement: "The GenAI adapter shall receive only one authorized document's text, the field schema and a versioned prompt, and shall have no tools. Each call shall log prompt, model, schema and rule versions, tokens, cost and outcome. GenAI is off by default; a USD 2.00 per-batch cap shall stop new calls when reached or when a price is unknown."}
+  - {id: NFR-13, category: "External > Legislative (Retention and deletion)", priority: Should, goal: G-04, test: QT-13, increment: D,
+     requirement: "An administrator's project deletion shall leave 0 database rows and 0 stored files for that project within 1 minute, plus exactly 1 tombstone audit event containing no document text. The demo keeps no automatic backups, and says so on the settings page."}
+  - {id: NFR-14, category: "Organizational > Development (Controlled change)", priority: Must, goal: G-05, test: QT-14, increment: D,
+     requirement: "100% of prompt, model, schema and rule-pack activations shall have a version and a change record; all 6 validation projects shall be re-run before activation, and activation shall alter 0 existing report snapshots (hash comparison)."}
+  - {id: NFR-15, category: "Product > Dependability (Recoverability)", priority: Should, goal: G-05, test: QT-15, increment: D,
+     requirement: "A documented backup and restore command shall restore the database and stored files to the last explicit checkpoint within 15 minutes on the demo machine, verified by matching file hashes and row counts."}
+  - {id: NFR-16, category: "Organizational > Development (Reproducibility)", priority: Must, goal: G-05, test: QT-16, increment: A,
+     requirement: "Running the generator with seed 20260924 in the pinned environment shall reproduce all 125 PDFs and 24 oracle files byte for byte (EV-02)."}
+  - {id: NFR-17, category: "Organizational > Development (Maintainability)", priority: Should, goal: G-05, test: QT-17, increment: A,
+     requirement: "Domain services shall have at least 80% line coverage, zero ruff errors, and a green CI run on every merge to main."}
+  - {id: NFR-18, category: "Product > Portability", priority: Should, goal: G-06, test: QT-18, increment: A,
+     requirement: "A new user shall be able to set up and start the demo with two documented commands on macOS or Linux with Python 3.12, or with the provided Dockerfile."}
+
+ai_requirements:  # SWE-3 p.24: context and memory, agent behavior, capabilities, controls
+  - {id: AIR-01, scope: "Context and memory", text: "The GenAI extractor receives one authorized document version's extracted text, the allowlisted field list and a versioned prompt. It keeps no memory between calls and never receives another project's data, oracle files or credentials."}
+  - {id: AIR-02, scope: "Approved capabilities", text: "(a) Extract allowlisted fields with page and span; (b) suggest a document slot; (c) draft a plain-language flag explanation from rule text and cited values (FR-25). No other capability is approved."}
+  - {id: AIR-03, scope: "Inputs and expected outputs", text: "Input: document text with page markers. Output: JSON matching candidate_observation.schema.json. Anything else is quarantined whole (FR-07)."}
+  - {id: AIR-04, scope: "Agent behavior boundaries", text: "No tools, network, file-system or database access. The model cannot change state, mark readiness, contact anyone or submit anything. Instructions found inside documents are data and are flagged (R-03)."}
+  - {id: AIR-05, scope: "Quality controls", text: "Schema validation, literal-support check (FR-08), deterministic unit and rule evaluation (FR-10 to FR-13), and human review of every value used in a report. Model self-reported confidence is ignored."}
+  - {id: AIR-06, scope: "Approval points", text: "Reviewer: each observation and internal readiness. Administrator: rule-pack activation. Coordinator: external submission, outside SolarPath."}
+  - {id: AIR-07, scope: "Change conditions", text: "Changing the model, prompt, schema or rule pack requires a change record, a rerun of the validation projects and a comparison with the previous run; a drop in field accuracy or any false-ready result blocks activation (NFR-14)."}
+  - {id: AIR-08, scope: "Failure and cost", text: "GenAI is off by default. Two attempts, 30 s each, USD 2.00 cap per batch; the deterministic reader and manual entry always remain available (FR-20, NFR-09, NFR-12)."}
+  - {id: AIR-09, scope: "Provenance", text: "Each run records document hash, prompt/model/schema versions, attempt count, tokens, cost and outcome, stored within the project."}
+
+constraints:
+  - {id: CON-01, text: "Public, synthetic or explicitly authorized data only.", implication: "No employer or customer records; every generated page is labeled synthetic."}
+  - {id: CON-02, text: "One context: City of Boca Raton, FPL, Tier 1, rooftop PV, no storage, checkpoint CP-FINAL.", implication: "Other contexts are Out of scope, not extended by analogy."}
+  - {id: CON-03, text: "Unencrypted PDFs of at most 10 MiB and 20 pages; no active content.", implication: "Scans get a manual path; OCR accuracy is not claimed."}
+  - {id: CON-04, text: "Internal review only.", implication: "No submission, signature, payment, switching, certification or engineering judgment."}
+  - {id: CON-05, text: "Assignment 1 is analysis; software is built in the final project.", implication: "No runtime result is claimed in this report."}
+  - {id: CON-06, text: "Exact assignment structure and FR/NFR columns.", implication: "Sections 1-5 follow the brief verbatim."}
+  - {id: CON-07, text: "Local single-machine demo.", implication: "Hosted TLS, multi-tenant scale and availability targets are out of scope."}
+
+assumptions:
+  - {id: AS-01, text: "Coordinators at small installers experience scattered evidence and rework before FPL submission.", treatment: "Supported by the public deficiency process (W01 step 6, W08 (7)(b)); frequency at a real installer unmeasured.", next: "Walk through a recent package with a coordinator."}
+  - {id: AS-02, text: "Reviewer and coordinator can be separate roles.", treatment: "Modeled as distinct roles; one person may hold both only by explicit membership.", next: "Confirm staffing with an installer."}
+  - {id: AS-03, text: "Synthetic properties lie inside the city and FPL territory unless stated otherwise.", treatment: "Asserted by the generator; no real address lookup.", next: "Real pilot: verify jurisdiction and territory."}
+  - {id: AS-04, text: "Service rating (kVA) = service amps x 240 V / 1000.", treatment: "Used by R-06, labeled interpretation.", next: "Ask FPL how 'service rating' is determined."}
+  - {id: AS-05, text: "FPL's 'mechanical' sign-off corresponds to the city's STS solar-attachment inspection.", treatment: "Used by R-08, labeled interpretation.", next: "Confirm with the Boca Raton Building Department."}
+  - {id: AS-06, text: "Five evidence slots represent the package reviewed at CP-FINAL.", treatment: "Design choice aligned to W01-W03; not FPL's full upload list.", next: "Compare with a real FPL upload screen via an installer."}
+
+open_questions:
+  - {id: OQ-01, question: "Is CP-FINAL the checkpoint that causes the most rework, or is pre-approval (FPL step 2) worse?", owner: Author, evidence: "Coordinator interview"}
+  - {id: OQ-02, question: "Which Notice of Commencement threshold applies today: $2,500 (W04) or $5,000 (W05)?", owner: Author, evidence: "City of Boca Raton clarification"}
+  - {id: OQ-03, question: "Does FPL's portal or SolarAPP+ already cover these documentary checks for installers?", owner: Author, evidence: "Installer walkthrough of the portal"}
+  - {id: OQ-04, question: "Which GenAI model meets NFR-10 within the NFR-12 cost cap?", owner: Developer, evidence: "Increment B measurement"}
+  - {id: OQ-05, question: "How does FPL define 'service rating' for the 90% limit?", owner: Author, evidence: "FPL clarification (AS-04)"}
+  - {id: OQ-06, question: "Does the instructor template add sections or limits beyond the assignment brief?", owner: Author, evidence: "Template from Canvas"}
+
+risks:  # likelihood and impact on a 1-5 scale, for the heat map
+  - {id: RISK-01, name: "False-ready result", likelihood: 2, impact: 5, control: "FR-17 atomic guard; NFR-05, NFR-11; race test", owner: Reviewer, trigger: "Any false-ready result blocks release"}
+  - {id: RISK-02, name: "Wrong or outdated rule", likelihood: 3, impact: 4, control: "Source register with hashes; FR-11, FR-23; R-X1 inactive", owner: "Rule maintainer", trigger: "Source changes or conflicts"}
+  - {id: RISK-03, name: "Cross-project disclosure", likelihood: 2, impact: 5, control: "FR-02; NFR-02; direct-ID tests", owner: Developer, trigger: "Any unauthorized read blocks release"}
+  - {id: RISK-04, name: "AI hallucination or prompt injection", likelihood: 4, impact: 4, control: "FR-07, FR-08; AIR-04, AIR-05; P19/P20 fixtures", owner: "Developer, Reviewer", trigger: "Unsupported value reaches review as Present"}
+  - {id: RISK-05, name: "Synthetic template bias inflates accuracy", likelihood: 4, impact: 3, control: "Four layouts plus prose, scans, free text; deterministic baseline; limits stated", owner: Author, trigger: "Near-perfect scores on the rules-only baseline"}
+  - {id: RISK-06, name: "Scope creep into a whole solar platform", likelihood: 3, impact: 4, control: "CON-02; change control; later modules removed from the promise", owner: Author, trigger: "New module requested before Increment D"}
+  - {id: RISK-07, name: "No stakeholder validation before the deadline", likelihood: 4, impact: 3, control: "Honest 2.1; outreach kit; assumptions labeled", owner: Author, trigger: "No reply by the Mid-Term"}
+  - {id: RISK-08, name: "Provider cost or outage", likelihood: 3, impact: 2, control: "NFR-09, NFR-12; GenAI off by default; manual path", owner: Developer, trigger: "Cap reached or repeated timeouts"}
+  - {id: RISK-09, name: "Rule interpretation wrong (AS-04, AS-05)", likelihood: 3, impact: 3, control: "Labeled interpretation; OQ-05; issuer confirmation", owner: Author, trigger: "Issuer answer differs"}
+
+scenarios:
+  - {id: SC-01, name: "Complete package", fixtures: "P01-P04 (acceptance P04)", action: "Reviewer checks every value, accepts readiness and exports the report.", expected: "Guard passes only with current versions and zero blockers; external statuses stay Unknown.", tests: [TC-01, TC-04, TC-07, TC-17, TC-18, TC-22]}
+  - {id: SC-02, name: "Missing or ambiguous evidence", fixtures: "P05-P08 (acceptance P08)", action: "Coordinator assigns follow-up; clarification arrives; reviewer evaluates it.", expected: "Uncertainty stays explicit; closing a task alone never satisfies evidence.", tests: [TC-09, TC-12, TC-15, TC-16, TC-24]}
+  - {id: SC-03, name: "Conflicting records", fixtures: "P09-P12 (acceptance P12)", action: "Reviewer compares both sources and records a supported correction; rules re-run.", expected: "No silent winner; corrections keep prior values and reasons.", tests: [TC-08, TC-10, TC-13, TC-14, TC-15, TC-25]}
+  - {id: SC-04, name: "Duplicates and revision during review", fixtures: "P13-P16 (acceptance P16)", action: "Duplicate uploads; then a revision arrives while the reviewer accepts.", expected: "Duplicates idempotent; the stale acceptance is refused; old report bytes unchanged.", tests: [TC-05, TC-06, TC-17, TC-19, TC-21]}
+  - {id: SC-05, name: "Access violations and hostile content", fixtures: "P17-P20 (acceptance P20)", action: "Direct-ID access, wrong-role action, injected instructions, unsupported claim.", expected: "Denied; document text grants no authority; unsupported facts rejected.", tests: [TC-02, TC-03, TC-08, TC-12, TC-17, TC-21]}
+  - {id: SC-06, name: "Failure and unknown applicability", fixtures: "P21-P24 (acceptance P24)", action: "Timeout, malformed output, restart, Tier 2 size, out-of-city address.", expected: "No false success; bounded retries; unknown is never Pass.", tests: [TC-01, TC-07, TC-11, TC-20, TC-23]}
+
+increments:
+  - {id: A, name: "Evidence foundation", scope: "Login and roles, project context, upload validation, versions, duplicates, audit, source viewer", done: "TC-01 to TC-06, TC-21; QT-01, QT-02, QT-16 to QT-18 pass in CI"}
+  - {id: B, name: "Candidate extraction", scope: "Job queue and worker, deterministic reader, mock and GenAI adapters, schema and literal-support checks, uncertainty states", done: "TC-07 to TC-10, TC-20; QT-03, QT-07, QT-09, QT-10, QT-12"}
+  - {id: C, name: "Review and coordination", scope: "Rule engine with RP-1.0, flags, reviewer decisions, re-evaluation, tasks and escalation, readiness guard, external milestones, queue", done: "TC-11 to TC-17, TC-22, TC-24; QT-04 to QT-06, QT-11"}
+  - {id: D, name: "Reports and evolution", scope: "Snapshot reports, change impact, rule-pack change control, AI explanation drafts, backup and restore, deletion", done: "TC-18, TC-19, TC-23, TC-25; QT-08, QT-13 to QT-15; model-code conformance tests"}
