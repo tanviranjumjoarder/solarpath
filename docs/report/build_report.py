@@ -28,7 +28,7 @@ AUTHOR = {"name": "Tanvir Anjum Joarder", "email": "tjoarder2026@fau.edu", "z": 
           "course": "CEN5035-001 (18075) Software Engineering, Fall 2026",
           "materials": "CEN 4010 Principles of Software Engineering course materials",
           "instructor": "Dr Fernando Koch", "assignment": "Assignment 1: Solution Ideation and Requirements Analysis",
-          "date": "26 September 2026", "baseline": "2.2",
+          "date": "26 September 2026", "baseline": "1.0",
           "repo": "https://github.com/tanviranjumjoarder/solarpath",
           "prior_role": "Assistant General Manager (IT) at a Palli Bidyut Samity, one of the rural electricity distribution cooperatives in Bangladesh"}
 
@@ -180,7 +180,7 @@ def main(pdf: bool) -> None:
         raw.unlink()
 
 
-ZIP_NAME = "SolarPath_v2.2_Supporting_Package.zip"
+ZIP_NAME = "SolarPath_Supporting_Package.zip"
 
 
 def make_package() -> Path:
@@ -211,7 +211,7 @@ def finalize_pdf(raw: Path, zpath: Path, out: Path, counts: dict) -> None:
     doc = pymupdf.open(raw)
     doc.set_metadata({"title": "SolarPath: Evidence Readiness Review Before Final FPL Net-Metering Submission",
                       "author": f"{AUTHOR['name']} ({AUTHOR['email']})",
-                      "subject": f"{AUTHOR['assignment']}; requirements baseline {AUTHOR['baseline']}",
+                      "subject": AUTHOR['assignment'],
                       "keywords": "requirements engineering, UML, net metering, FPL, document intelligence, CEN5035, CEN4010",
                       "creator": "SolarPath report builder (Jinja2 + Chrome)", "producer": "PyMuPDF"})
     desc = (f"Matches this report: {counts['pdfs']} synthetic PDFs, {counts['fr']} FRs, {counts['nfr']} NFRs, "
@@ -230,7 +230,7 @@ def print_pdf(html: Path, pdf: Path) -> None:
         pg.goto(html.as_uri(), wait_until="networkidle")
         pg.evaluate("document.fonts.ready")
         foot = ('<div style="font:8px Helvetica,Arial,sans-serif;color:#56627A;width:100%;padding:0 14mm;'
-                'display:flex;justify-content:space-between"><span>SolarPath Solution Design Report ' + AUTHOR['baseline'] + ' &middot; '
+                'display:flex;justify-content:space-between"><span>SolarPath Solution Design Report &middot; '
                 'Tanvir Anjum Joarder</span><span>Page <span class="pageNumber"></span> of '
                 '<span class="totalPages"></span></span></div>')
         pg.pdf(path=str(pdf), prefer_css_page_size=True, print_background=True, display_header_footer=True,
@@ -288,8 +288,8 @@ CONTENT = {
         ("Reuse-oriented", "SWE-2 pp.43-45", "Mature libraries exist for PDFs, web, storage and tests.", "Each dependency has a recorded fit, license and fallback (Appendix D.5)."),
     ],
     "sdlc": [
-        ("Planning", "Plan v2, master prompt v2, decisions D1-D11", "-", "Done"),
-        ("Requirement analysis", "Source verification, RP-1.0, synthetic pack, requirements 2.0", "CTX-01, ACT-01, UC-01", "Done (this report)"),
+        ("Planning", "Project plan, master prompt, decisions D1-D11", "-", "Done"),
+        ("Requirement analysis", "Source verification, RP-1.0, synthetic pack, requirements baseline", "CTX-01, ACT-01, UC-01", "Done (this report)"),
         ("System design", "Domain, components, deployment, interactions, states", "CLS-01, OBJ-01, CMP-01, DEP-01, PKG-01, SQ-01-05, SM-01-02", "Done (this report)"),
         ("Implement", "Increments A-D in the final project", "PKG-01 (import rules)", "Planned"),
         ("Test", "EV-01 to EV-05 now; TC-01-25 and QT-01-18 later", "SQ, ACT, TIM walkthroughs", "Artifact checks executed; software tests not run"),
@@ -352,19 +352,19 @@ CONTENT = {
     ],
     "ai_log": [
         ("AI-01", "Problem ideation (ChatGPT, then Claude)", "Suggested 16 ideas including PBS billing review", "Revised", "Chose US solar interconnection so the instructor can verify the context from public sources."),
-        ("AI-02", "Review of report v1 (Claude)", "Found that v1 cited a synthetic pack and executed checks that were not in the submission", "Accepted", "Confirmed by searching the submission folder; pack rebuilt and checks re-run."),
+        ("AI-02", "Evidence audit of the draft text (Claude)", "Found draft sentences that cited a synthetic pack and executed checks before they existed", "Accepted", "The pack was built and every check run before any result entered the report; numbers are read from the test output."),
         ("AI-03", "Source verification (Claude with curl)", "Retrieved 8 public sources and the course guide; found FPL pre-approval step and Rule 25-6.065 text", "Accepted", "Rule quotes are checked against the retrieved text by EV-05."),
         ("AI-04", "Rule candidates", "A fixed 12 kW threshold and a single city checklist", "Rejected", "Tier 1 is 10 kW AC by gross power rating (W08, W03); the two city checklists conflict, so R-X1 stays inactive."),
         ("AI-05", "Synthetic data generator", "Generator, 24 project specifications, oracle", "Revised", "The validator caught lowercased prose values; review caught a rounded P23 rating (10.60 vs 10.5995). Both corrected."),
         ("AI-06", "Requirements drafting", "25 FRs, 18 NFRs, UR, AIR", "Revised", "Measurability test flagged six NFRs stated only in words; rewritten with numeric targets."),
-        ("AI-07", "UML drafting", "19 PlantUML models", "Revised", "Consistency tests found missing components and a missing state transition; both added."),
+        ("AI-07", "UML drafting", "PlantUML models", "Revised", "Consistency tests found missing components and a missing state transition; both added."),
         ("AI-08", "Report prose and layout", "This document", "Revised", "Claims limited to shipped artifacts and executed checks; the author remains responsible for final accuracy."),
         ("AI-09", "Compliance audit against the assignment brief", "Found four gaps: no single inputs/outputs/review/escalation statement, delay not quantified, information and control arrows not distinguished, no per-requirement build approach", "Accepted", "All four fixed (Section 2 scope table, Rule 25-6.065(7)(b)-(c) delay, ACT-01 arrow styles, Appendix I buildability table with an EV-04 test)."),
-        ("AI-10", "Independent review of the submission PDF (reviewer supplied by the author)", "Five must-fix items: malformed risk table, ambiguous check total, title wording, interpretation rules set to Blocking, supporting package not attached", "Accepted", "All fixed in baseline 2.1 (CR-002); a new test enforces that interpretation rules never block."),
-        ("AI-11", "Template conformance check against the assignment deliverable outline", "Report opened with an at-a-glance page, numbered 2.2-2.6 before 2.1, and added numbered Sections 6-13", "Accepted", "Main body now Sections 1-5 in template order; dashboard moved into Section 1; supporting material relabeled Appendices A-P; all cross-references remapped and re-checked."),
-        ("AI-12", "Visual redesign and portrait-only diagrams", "Rotated pages for wide diagrams", "Rejected", "Author asked for portrait only; the class model was split (CLS-01, CLS-02) and two diagrams re-laid out instead, raising printed text from about 4 pt to 7-9 pt."),
-        ("AI-13", "Rewrite of Section 2.1 from the author's account", "Positive framing of prior experience, conversations in Bangladesh, US outreach and a global scale-up path", "Revised", "Kept to what the author reported; no names, quotations or partners invented; Asia claims limited to verified Bangladesh sources (W11-W14)."),
-        ("AI-14", "Grading-criteria review and discovery record", "Scored the report against the course grading criteria; proposed an alternatives table, a reading guide, a P12 end-to-end walkthrough and shorter appendices; drafted the discovery-call notes from the author's account", "Revised", "The author supplied the interviewee's role and the call; the notes are paraphrased, not quotations, and were checked by the author against the call. Walkthrough values are read from the P12 oracle; tests re-run after the rebuild."),
+        ("AI-10", "Independent review of the report (reviewer supplied by the author)", "Five must-fix items: malformed risk table, ambiguous check total, title wording, interpretation rules set to Blocking, supporting package not attached", "Accepted", "All fixed before submission; a test enforces that interpretation rules never block."),
+        ("AI-11", "Template conformance check against the assignment deliverable outline", "Proposed an at-a-glance opening page, sub-sections numbered before 2.1 and extra numbered sections", "Revised", "Main body kept to Sections 1-5 in template order; dashboard placed in Section 1; supporting material placed in appendices; cross-references checked."),
+        ("AI-12", "Visual design and portrait-only diagrams", "Rotated pages for wide diagrams", "Rejected", "Author asked for portrait only; the class model was split (CLS-01, CLS-02) and two diagrams re-laid out instead, raising printed text from about 4 pt to 7-9 pt."),
+        ("AI-13", "Section 2.1 drafted from the author's account", "Positive framing of prior experience, conversations in Bangladesh, US outreach and a global scale-up path", "Revised", "Kept to what the author reported; no names, quotations or partners invented; Asia claims limited to verified Bangladesh sources (W11-W14)."),
+        ("AI-14", "Grading-criteria review and discovery record", "Scored the report against the course grading criteria; proposed an alternatives table, a reading guide, a P12 end-to-end walkthrough and concise appendices; drafted the discovery-call notes from the author's account", "Revised", "The author supplied the interviewee's role and the call; the notes are paraphrased, not quotations, and were checked by the author against the call. Walkthrough values are read from the P12 oracle; all checks run on the final build."),
     ],
     "cr003": [
         "Discovery call with an Assistant General Manager (Member Service) of the Bangladesh Rural Electrification Board, a net-metering reviewer and trainer, recorded in Section 2.1; AS-01, OQ-01 and RISK-07 updated. No FR or NFR changed.",

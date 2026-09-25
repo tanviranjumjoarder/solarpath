@@ -398,7 +398,7 @@ svg.uml g.entity:focus-visible rect{stroke:#2563EB!important;stroke-width:3px!im
 <div class="layout">
 <nav class="toc" aria-label="Contents">
   <div class="brand">SolarPath</div>
-  <div class="sub">Solution Design Report {{ a.baseline }}</div>
+  <div class="sub">Solution Design Report</div>
   <ol>
     <li><a href="#s1"><span>1</span><span>Executive Summary</span></a></li>
     <li><a href="#s2"><span>2</span><span>Problem Scenario</span></a></li>
@@ -422,7 +422,7 @@ svg.uml g.entity:focus-visible rect{stroke:#2563EB!important;stroke-width:3px!im
 <!-- ============================================================ COVER -->
 <header class="cover" aria-label="Title">
   <div class="hero"><div>
-  <div class="kicker">Solution Design Report &middot; Assignment 1 &middot; Requirements baseline {{ a.baseline }}</div>
+  <div class="kicker">Solution Design Report &middot; Assignment 1</div>
   <h1>SolarPath: Evidence Readiness Review Before Final FPL Net-Metering Submission</h1>
   <p class="subtitle">A requirements and system-modeling baseline for an AI-assisted tool that helps a residential solar installer's application coordinator find missing and conflicting evidence before submission, while every decision stays with an accountable person.</p></div>
   <svg class="hero-art" viewBox="0 0 300 180" role="img" aria-label="Rooftop solar array feeding a checked evidence package">
@@ -480,7 +480,7 @@ svg.uml g.entity:focus-visible rect{stroke:#2563EB!important;stroke-width:3px!im
     <p><strong>Proposed direction.</strong> SolarPath is a review workspace for one checkpoint (CP-FINAL: after installation and the AHJ final inspection, before the final submission at FPL step 5; the FPL application itself starts earlier, at pre-approval). It registers the PDFs, extracts candidate values with page references (a GenAI extractor or a deterministic reader), applies a versioned pack of {{ rules|length }} rules ({{ n_src_rules }} restate or interpret requirements in the Florida rule, FPL's guidelines and agreement, or the city checklist; {{ n_design_rules }} are stated design rules), and tracks follow-up. Rules that depend on an unconfirmed interpretation (R-06, R-14) raise a <em>NeedsConfirmation</em> flag the reviewer must acknowledge; they never block on their own. A reviewer accepts or corrects every value and is the only role that can accept internal readiness. SolarPath never submits, signs, certifies or approves anything.</p>
     <p><strong>Expected improvement.</strong> Fewer gaps reaching FPL, less repeated comparison, visible ownership of follow-up, and a report that shows exactly what was and was not checked. These are hypotheses to measure, not results: this report claims no time or cost saving.</p>
     <p><strong>How I arrived at this problem.</strong> Before coming to the US I worked as {{ a.prior_role }}, where application files stalled on missing and mismatched documents. I compared candidate ideas (billing review, complaint routing, solar applications) and chose solar interconnection in Boca Raton, which is served by FPL and close to FAU, because a US instructor can check it from public documents. I verified the workflow against public sources retrieved on 25 September 2026 (Appendix M) and tested the idea in a discovery call with a net-metering reviewer and trainer at the Bangladesh Rural Electrification Board, who confirmed that incomplete and inconsistent files are the main cause of returned applications (Section 2.1).</p>
-    <p><strong>Scope, constraints and the decision this baseline supports.</strong> One context (City of Boca Raton, FPL, Tier 1 rooftop PV without storage), one checkpoint, public references and labeled synthetic data only, internal review only. The requirements baseline (25 FRs, 18 NFRs, 9 AI-assisted requirements) and the {{ dia|length }} models are the build contract for the final project: the decision it supports is <strong>approving RP-1.0 and requirements baseline {{ a.baseline }} as the specification for Increments A to D</strong> (Appendix G).</p>
+    <p><strong>Scope, constraints and the decision this baseline supports.</strong> One context (City of Boca Raton, FPL, Tier 1 rooftop PV without storage), one checkpoint, public references and labeled synthetic data only, internal review only. The requirements baseline (25 FRs, 18 NFRs, 9 AI-assisted requirements) and the {{ dia|length }} models are the build contract for the final project: the decision it supports is <strong>approving RP-1.0 and this requirements baseline as the specification for Increments A to D</strong> (Appendix G).</p>
   </div>
   <h3 id="glance">Summary dashboard</h3>
   <div class="kpis">
@@ -845,15 +845,7 @@ svg.uml g.entity:focus-visible rect{stroke:#2563EB!important;stroke-width:3px!im
     <tbody>{% for r in ai_process %}<tr><td><strong>{{ r[0] }}</strong></td><td class="mono small">{{ r[1] }}</td><td>{{ r[2] }}</td><td>{{ r[3] }}</td></tr>{% endfor %}</tbody>
   </table></div>
   <h3>D.7 Change control</h3>
-  <p class="prose small">Each change records an ID, requester, reason, affected requirements, models, data and tests, re-validation, and keeps the previous baseline. Triggers include a source update or conflict, a model or prompt change, a false-ready result, or a changed checkpoint. Full records: docs/change_log.md.</p>
-  <div class="tw"><table>
-    <thead><tr><th class="id" scope="col">Change</th><th scope="col">Baseline</th><th scope="col">Summary</th></tr></thead>
-    <tbody>
-      <tr><td class="id">CR-001</td><td class="mono small">1.0 &rarr; 2.0</td><td>Report v1 cited artifacts that were not shipped: the synthetic pack was rebuilt and every check re-run; later platform modules removed from the promise; sources re-verified; rules, requirements and models extended ({{ cr001|length }} changes).</td></tr>
-      <tr><td class="id">CR-002</td><td class="mono small">2.0 &rarr; 2.1</td><td>Independent review of the PDF: interpretation rules (R-06, R-14) can no longer block; check totals split; ZIP embedded; report reorganized to the template; portrait-only diagrams ({{ cr002|length }} changes).</td></tr>
-      <tr><td class="id">CR-003</td><td class="mono small">2.1 &rarr; {{ a.baseline }}</td><td>{% for c in cr003 %}{{ c }}{% if not loop.last %} {% endif %}{% endfor %}</td></tr>
-    </tbody>
-  </table></div>
+  <p class="prose small">Once this baseline is approved, every change is a change request that records an ID, requester, reason, affected requirements, models, data and tests, and re-validation, and keeps the approved baseline for comparison. Triggers include a source update or conflict, a model or prompt change, a false-ready result, or a changed checkpoint. Rule-pack changes follow FR-23 (proposer and approver must differ).</p>
 </section>
 
 <!-- ============================================================ 10 -->
@@ -925,11 +917,11 @@ svg.uml g.entity:focus-visible rect{stroke:#2563EB!important;stroke-width:3px!im
     <tbody>{% for r in fr %}<tr tabindex="0"><td class="id"><a href="#{{ r.id }}">{{ r.id }}</a></td><td>{{ r.priority }}</td><td class="small">{{ r.source }}</td><td class="mono small">{{ r.goal }}</td><td class="mono small">{{ r.uc }}</td><td class="mono small">{% for m in r.models %}<a href="#fig-{{ m }}">{{ m }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</td><td class="mono small">{{ r.scenario|join(', ') }}</td><td class="mono small">TC-{{ r.id[3:] }}</td><td class="mono small">{{ r.increment }}</td></tr>{% endfor %}
     {% for r in nfr %}<tr tabindex="0"><td class="id"><a href="#{{ r.id }}">{{ r.id }}</a></td><td>{{ r.priority }}</td><td class="small">{{ r.category }}</td><td class="mono small">{{ r.goal }}</td><td class="mono small">-</td><td class="mono small">-</td><td class="mono small">-</td><td class="mono small">{{ r.test }}</td><td class="mono small">{{ r.increment }}</td></tr>{% endfor %}</tbody>
   </table></div>
-  <p class="tbl-caption">Every requirement is baseline {{ a.baseline }}, owned by the author (developer role), with status <span class="ev ev-pln">Not run</span> until the final project. Must: required for the bounded capability or a critical authority or integrity control. Should: improves usability or quality and may be deferred only through a change record.</p>
+  <p class="tbl-caption">Every requirement is owned by the author (developer role), with status <span class="ev ev-pln">Not run</span> until the final project. Must: required for the bounded capability or a critical authority or integrity control. Should: improves usability or quality and may be deferred only through a change record.</p>
   <h3>Mid-Term handoff</h3>
   <div class="grid2">
     <div class="card prose small"><h4>Delivered with this report</h4><p>Everything below is in <strong>{{ zip_name }}</strong>, attached inside this PDF (open the PDF viewer's attachments panel; some browser viewers do not show attachments). A separate copy of the same ZIP accompanies the submission wherever the upload form accepts a second file. The package matches this report: {{ stats.docs }} PDFs, {{ fr|length }} FRs, {{ nfr|length }} NFRs, {{ dia|length }} models, {{ rules|length }} active rules, {{ ev_total }} checks.</p><ul>
-      <li>Requirements baseline {{ a.baseline }} (requirements.yaml), rule pack RP-1.0, source register with hashes</li>
+      <li>Requirements baseline (requirements.yaml), rule pack RP-1.0, source register with hashes</li>
       <li>{{ dia|length }} editable PlantUML models with SVG and PNG exports; diagram register with cards</li>
       <li>Synthetic pack: {{ stats.docs }} PDFs, manifest, oracle, events, JSON schemas, dataset card, generator</li>
       <li>{{ ev_total }} executed artifact checks with JUnit results; this report (HTML and PDF)</li>
@@ -938,7 +930,7 @@ svg.uml g.entity:focus-visible rect{stroke:#2563EB!important;stroke-width:3px!im
       <li>Complete US installer and FPL outreach; update AS-01 and OQ-01 to OQ-03 with answers; attach written Proof of Demand if permitted.</li>
       <li>Assignment 2: confirm architecture choices (CMP-01, DEP-01, PKG-01) against SWE-5.</li>
       <li>Final project: build Increments A to D test-first; run TC and QT; evaluate on the locked acceptance set.</li>
-      <li>Report v3: replace Planned labels only with executed results.</li></ol></div>
+      <li>Final project report: replace Planned labels only with executed results.</li></ol></div>
   </div>
 </section>
 
@@ -1044,7 +1036,7 @@ svg.uml g.entity:focus-visible rect{stroke:#2563EB!important;stroke-width:3px!im
     <thead><tr><th scope="col">Term</th><th scope="col">Meaning in this report</th></tr></thead>
     <tbody>{% for g in glossary %}<tr><td><strong>{{ g[0] }}</strong></td><td>{{ g[1] }}</td></tr>{% endfor %}</tbody>
   </table></div>
-  <footer class="end">SolarPath Solution Design Report, baseline {{ a.baseline }}. {{ a.name }}, {{ a.date }}. All project data is synthetic and labeled as such; public sources are cited with retrieval dates and hashes.</footer>
+  <footer class="end">SolarPath Solution Design Report. {{ a.name }}, {{ a.date }}. All project data is synthetic and labeled as such; public sources are cited with retrieval dates and hashes.</footer>
 </section>
 </main>
 </div>

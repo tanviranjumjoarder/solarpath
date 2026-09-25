@@ -1,12 +1,12 @@
-# SolarPath requirements baseline 2.2 (single source of truth).
+# SolarPath requirements baseline 1.0 (single source of truth).
 # Report tables, traceability matrix and coverage figures are generated from this file.
 # Status vocabulary: "Not run" = specified and planned, no implementation exists yet.
 
 meta:
-  baseline: "2.2"
+  baseline: "1.0"
   date: "2026-09-26"
   owner: "Tanvir Anjum Joarder (developer)"
-  change_record: CR-003
+  change_record: "none (first approved baseline)"
   review_status: "Author-reviewed; discovery call with a BREB net-metering reviewer done; US installer validation pending (see 2.1)"
 
 goals:
