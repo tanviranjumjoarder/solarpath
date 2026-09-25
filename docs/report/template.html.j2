@@ -875,8 +875,8 @@ svg.uml g.entity:focus-visible rect{stroke:#2563EB!important;stroke-width:3px!im
   </table></div>
   <h3>Mid-Term handoff</h3>
   <div class="grid2">
-    <div class="card prose small"><h4>Delivered with this report</h4><p>Everything below is in <strong>{{ zip_name }}</strong>, attached inside this PDF (open the PDF attachments panel) and submitted alongside it. The package matches this report: {{ stats.docs }} PDFs, {{ fr|length }} FRs, {{ nfr|length }} NFRs, {{ dia|length }} models, {{ rules|length }} active rules, {{ ev_total }} checks.</p><ul>
-      <li>Requirements baseline 2.0 (requirements.yaml), rule pack RP-1.0, source register with hashes</li>
+    <div class="card prose small"><h4>Delivered with this report</h4><p>Everything below is in <strong>{{ zip_name }}</strong>, attached inside this PDF (open the PDF viewer's attachments panel; some browser viewers do not show attachments). A separate copy of the same ZIP accompanies the submission wherever the upload form accepts a second file. The package matches this report: {{ stats.docs }} PDFs, {{ fr|length }} FRs, {{ nfr|length }} NFRs, {{ dia|length }} models, {{ rules|length }} active rules, {{ ev_total }} checks.</p><ul>
+      <li>Requirements baseline {{ a.baseline }} (requirements.yaml), rule pack RP-1.0, source register with hashes</li>
       <li>{{ dia|length }} editable PlantUML models with SVG and PNG exports; diagram register with cards</li>
       <li>Synthetic pack: {{ stats.docs }} PDFs, manifest, oracle, events, JSON schemas, dataset card, generator</li>
       <li>{{ ev_total }} executed artifact checks with JUnit results; this report (HTML and PDF)</li>

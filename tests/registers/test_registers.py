@@ -240,3 +240,11 @@ def test_every_nfr_has_a_validation_question():
     """Exercise 3 practice: each NFR carries the question that validates it."""
     for rid, r in NFR.items():
         assert r.get("question", "").strip().endswith("?") or "(Already answered" in r.get("question", ""), rid
+
+
+def test_baseline_version_is_consistent():
+    """The file header, the metadata and the report builder must state the same baseline."""
+    first = (ROOT / "registers/requirements.yaml").read_text().splitlines()[0]
+    v = REQ["meta"]["baseline"]
+    assert f"baseline {v} " in first, first
+    assert f'"baseline": "{v}"' in (ROOT / "docs/report/build_report.py").read_text()
