@@ -32,7 +32,7 @@ else schema valid
   alt #FEE2E2 context unknown / not matching
     RE -> FS : flag R-01 Unresolved or OutOfScope
   else context matches RP-1.0
-    RE -> RE : R-02..R-10 checks, R-11 conflicts,\nDC = n x W / 1000, GPR = DC x 0.85
+    RE -> RE : R-02..R-10 checks, R-11 conflicts,\nR-06/R-14 NeedsConfirmation only,\nDC = n x W / 1000, GPR = DC x 0.85
     RE -> FS : upsert flags (rule, severity, field, sources)
   end
 end

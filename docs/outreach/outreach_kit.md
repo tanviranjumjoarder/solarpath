@@ -3,7 +3,7 @@
 **Targets:** 2-3 residential solar installers serving FPL customers in Palm Beach and Broward counties (permit or interconnection coordinator). Alternatives: a Boca Raton Building Department permit technician; a solar co-op organizer.
 
 **Message:** Subject: 15-minute question from an FAU software engineering student about net-metering paperwork.
-Hello, I am a graduate student at Florida Atlantic University studying software engineering, with a background in electricity distribution. For a course project I am specifying a tool that would help an installer's coordinator check the final evidence package before submitting an FPL net-metering application. Could someone who prepares those packages spare 15 minutes by phone or email to tell me how the work happens today? I will not use any customer data, and I will quote you only with your written permission. Thank you, Tanvir Anjum Joarder (tjoarder2026@fau.edu)
+Hello, I am a graduate student at Florida Atlantic University studying software engineering, with a background in electricity distribution. For a course project I am specifying a tool that would help an installer's coordinator check the final evidence package before the final FPL net-metering submission. Could someone who prepares those packages spare 15 minutes by phone or email to tell me how the work happens today? I will not use any customer data, and I will quote you only with your written permission. Thank you, Tanvir Anjum Joarder (tjoarder2026@fau.edu)
 
 **Questions**
 1. Can you walk me through the last net-metering package you prepared for FPL, from the final inspection to submission?

@@ -265,7 +265,8 @@ def test_no_unintended_ambiguous_dates():
 def test_expected_readiness_matches_authored_flags():
     for pid, o in ORACLE.items():
         sev = {f["severity"] for f in o["expected_flags"]}
-        exp = "OutOfScope" if "OutOfScope" in sev else "Blocked" if "Blocking" in sev else "EligibleAfterReview"
+        exp = ("OutOfScope" if "OutOfScope" in sev else "Blocked" if "Blocking" in sev
+               else "EligibleAfterConfirmation" if "NeedsConfirmation" in sev else "EligibleAfterReview")
         assert o["expected_readiness"] == exp
 
 
@@ -290,3 +291,17 @@ def test_regeneration_is_byte_identical(tmp_path):
         assert hashlib.sha256((tmp_path / m["filename"]).read_bytes()).hexdigest() == m["sha256"], m["doc_id"]
     for p in (DATA / "oracle").glob("*.json"):
         assert (tmp_path / "oracle" / p.name).read_bytes() == p.read_bytes()
+
+
+def test_interpretation_rules_never_block():
+    """R-06 and R-14 depend on unconfirmed interpretations: they may flag but never block."""
+    rp = yaml.safe_load((ROOT / "registers/rule_pack/RP-1.0.yaml").read_text())
+    interp = {r["id"] for r in rp["rules"] if r["kind"] == "interpretation"}
+    assert interp == {"R-06", "R-14"}
+    for r in rp["rules"]:
+        if r["kind"] == "interpretation":
+            assert r["severity"] == "NeedsConfirmation", r["id"]
+    for o in ORACLE.values():
+        for f in o["expected_flags"] + o["expected_flags_after_revision"]:
+            if f["rule"] in interp:
+                assert f["severity"] == "NeedsConfirmation", (o["project"], f)

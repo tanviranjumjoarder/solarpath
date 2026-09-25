@@ -8,14 +8,14 @@ Collecting --> Collecting : evidence uploaded\n[context incomplete]
 Processing --> UnderReview : jobs finished, rules evaluated
 state OutOfScope <<exception>>
 state Blocked <<exception>>
-state Eligible <<guard>> : all reviewed, zero blocking flags
+state Eligible <<guard>> : all reviewed, zero blocking flags,\nconfirmations acknowledged
 state Accepted <<guard>> : reviewer committed;\nsnapshot frozen
 state Stale <<exception>> : a used version or\nrule pack changed
 UnderReview --> OutOfScope : R-01 or R-05 OutOfScope
 UnderReview --> Blocked : Blocking or Unresolved flag open
 Blocked --> UnderReview : flag closes after re-evaluation\n[evidence resolves rule]
 UnderReview --> UnderReview : acceptReadiness()\n/ refused (guard: not eligible)
-UnderReview --> Eligible : [all required observations reviewed\nand zero open flags]
+UnderReview --> Eligible : [all required observations reviewed,\nzero Blocking/Unresolved/OutOfScope flags,\nNeedsConfirmation acknowledged]
 Eligible --> UnderReview : new flag or new version
 Eligible --> Accepted : acceptReadiness()\n[Reviewer role and versions current]
 Eligible --> Eligible : acceptReadiness()\n[guard fails] / refuse with reasons

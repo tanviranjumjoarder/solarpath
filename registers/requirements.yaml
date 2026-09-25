@@ -3,14 +3,14 @@
 # Status vocabulary: "Not run" = specified and planned, no implementation exists yet.
 
 meta:
-  baseline: "2.0"
+  baseline: "2.1"
   date: "2026-09-25"
   owner: "Tanvir Anjum Joarder (developer)"
-  change_record: CR-001
+  change_record: CR-002
   review_status: "Author-reviewed; stakeholder validation pending (see 2.1)"
 
 goals:
-  - {id: G-01, need: "Find missing evidence before the FPL submission step", who: Coordinator, evidence: "Every injected missing or unresolved item in the acceptance set is flagged before readiness"}
+  - {id: G-01, need: "Find missing evidence before the final FPL submission (step 5)", who: Coordinator, evidence: "Every injected missing or unresolved item in the acceptance set is flagged before readiness"}
   - {id: G-02, need: "Resolve disagreements without losing their sources", who: "Coordinator, Reviewer", evidence: "Every report value resolves to a reviewed source page or a labeled calculation; conflicts stay inspectable"}
   - {id: G-03, need: "Make the next responsible person and due date visible", who: Coordinator, evidence: "Every blocking flag has an owner or appears in the escalation queue"}
   - {id: G-04, need: "Protect customer information and keep decisions with accountable people", who: "Homeowner, Reviewer", evidence: "All denied-access tests stay denied; readiness requires a human reviewer"}
@@ -201,7 +201,7 @@ functional:
   - id: FR-11
     statement: "Before running checks, the system shall select the single active rule-pack version whose context (jurisdiction, utility, tier, storage, checkpoint) matches the project. If a context value is unknown the result shall be Unresolved; if it does not match, Out of scope. Neither shall be shown as Pass."
     question: "Can a project outside the city or above Tier 1 be checked with the wrong rules?"
-    evidence: "TC-11: P24 is Out of scope (R-01); P23 (GPR 10.5995 kW AC) is Out of scope (R-05); P22 without a service rating is Unresolved (R-06)."
+    evidence: "TC-11: P24 is Out of scope (R-01); P23 (GPR 10.5995 kW AC) is Out of scope (R-05); neither is ever shown as Pass."
     priority: Must
     source: "R-01, R-05, R-06; W04/W05 conflict shows rules are context-specific"
     goal: G-01
@@ -213,9 +213,9 @@ functional:
     build_how: "Load RP-1.0 YAML; context matcher returns Pass, Unresolved or OutOfScope"
     build_risk: "Low"
   - id: FR-12
-    statement: "The rule engine shall apply RP-1.0 rules R-02 to R-10 and create a flag for each failed or unresolved check, carrying rule ID, severity, affected field, source documents and the rule's cited source."
+    statement: "The rule engine shall apply RP-1.0 rules R-02 to R-10 and R-14 and create a flag for each failed or unresolved check, carrying rule ID, severity, affected field, source documents and the rule's cited source. A rule that rests on an unconfirmed interpretation (R-06, R-14) shall raise NeedsConfirmation, never Blocking."
     question: "Does a present but incomplete permit record count as complete?"
-    evidence: "TC-12: P05 (no permit record), P06 (blank permit number, department and UL 1741 statement), P20 (final inspection Pending) and P21 (production at least 115% of use) each create exactly the oracle's flags."
+    evidence: "TC-12: P05 (no permit record), P06 (blank permit number, department and UL 1741 statement), P20 (electrical final Pending) and P21 (production at least 115% of use) each create exactly the oracle's Blocking flags; P22 (missing service rating) creates one R-06 NeedsConfirmation flag and no Blocking flag."
     priority: Must
     source: "W02 key guidelines 1 and 4; W03 s.2.1, 3.1-3.4; W08"
     goal: G-01
@@ -224,7 +224,7 @@ functional:
     scenario: [SC-02]
     increment: C
     build_component: "Rule Engine"
-    build_how: "One pure function per rule R-02 to R-10, unit-tested against the oracle flags"
+    build_how: "One pure function per rule R-02 to R-10 and R-14, unit-tested against the oracle flags; interpretation rules can only emit NeedsConfirmation"
     build_risk: "Low"
   - id: FR-13
     statement: "The rule engine shall compare current normalized values of project ID, account, service address, permit number, module model, module count, stated DC and inverter model across documents and create a conflict flag that links every disagreeing source, without choosing a winner."
@@ -283,7 +283,7 @@ functional:
     build_how: "Task table with owner and due date; injectable clock; escalation query for unassigned or overdue"
     build_risk: "Low"
   - id: FR-17
-    statement: "Only a reviewer may accept internal readiness, and only if, within the same transaction, the expected document versions and rule-pack version are still current, every required observation is reviewed, and no Blocking, Unresolved or Out of scope flag remains. Otherwise the request is refused with reasons."
+    statement: "Only a reviewer may accept internal readiness, and only if, within the same transaction, the expected document versions and rule-pack version are still current, every required observation is reviewed, no Blocking, Unresolved or Out of scope flag remains, and every NeedsConfirmation flag has been acknowledged with a reason (it is then listed as unconfirmed in the report). Otherwise the request is refused with reasons."
     question: "Can a stale screen, an open flag or the wrong role produce Ready?"
     evidence: "TC-17: the P16 acceptance sent with pre-revision versions is refused; the P18 coordinator attempt is refused; P04 succeeds only after all required reviews."
     priority: Must
@@ -411,40 +411,58 @@ functional:
 
 nonfunctional:  # Category uses the SWE-3 p.30 taxonomy
   - {id: NFR-01, category: "External > Ethical (Privacy)", priority: Must, goal: G-04, test: QT-01, increment: A,
+     question: "Does an automated scan of the pack, prompts and logs find zero private records, real-looking contact details or secrets, and does every input carry origin and permission metadata?",
      requirement: "The educational release shall process only public references and labeled synthetic records: 100% of inputs carry origin and permission metadata, and an automated scan finds 0 private customer records, 0 real-looking contact details and 0 secrets in the pack, prompts and logs."}
   - {id: NFR-02, category: "Product > Security", priority: Must, goal: G-04, test: QT-02, increment: A,
+     question: "When every enumerated cross-project, wrong-role and direct-ID request is replayed, is each one denied server-side with no project data in the response, and are the cookie and CSRF settings in place?",
      requirement: "100% of enumerated cross-project, wrong-role, direct-ID, download and export attempts shall be denied server-side. The demo server shall bind to 127.0.0.1, use HttpOnly SameSite=Strict session cookies, and require a CSRF token on every state-changing request. Hosted TLS is a deployment constraint (CON-07), not a tested requirement."}
   - {id: NFR-03, category: "Product > Dependability (Traceability)", priority: Must, goal: G-02, test: QT-03, increment: B,
+     question: "For every non-null observation and report value, does the cited version, page and span exist and contain the raw text, or is the value a labeled calculation with source-linked inputs?",
      requirement: "100% of non-null observations shall reference a document version, page and character span that passes the literal-support check, and 100% of report values shall link to a reviewed source or a labeled calculation with source-linked inputs."}
   - {id: NFR-04, category: "Product > Dependability (Integrity and review status)", priority: Must, goal: G-05, test: QT-04, increment: C,
+     question: "After revisions and reruns, is every decision still attributable and unchanged, every superseded version retrievable, and the review status shown as text?",
      requirement: "100% of decisions shall record actor, UTC time and reason; 100% of superseded versions shall remain retrievable; reruns shall overwrite 0 human decisions. Review state (Unreviewed, Accepted, Corrected, Rejected, Stale, Failed) shall be shown as text on every observation and in the report."}
   - {id: NFR-05, category: "Organizational > Operational (Retained human authority)", priority: Must, goal: G-04, test: QT-05, increment: C,
+     question: "Across the acceptance suite, does any readiness transition occur without an authorized reviewer, with an open Blocking, Unresolved or Out of scope flag, or with stale versions, and can any function submit, sign or record an unsourced external approval?",
      requirement: "The acceptance suite shall produce 0 readiness transitions without an authorized reviewer, with an open Blocking, Unresolved or Out of scope flag, or with stale versions. No function shall submit to FPL or the city, sign documents or record an external approval without a source."}
   - {id: NFR-06, category: "Product > Usability (Readability and accessibility)", priority: Should, goal: G-03, test: QT-06, increment: C,
+     question: "On the three core screens, can every task be completed by keyboard, does axe-core report zero serious violations, and does each flag message state rule, field, sources and next action in two sentences or fewer?",
      requirement: "Primary workflows shall be keyboard operable with visible focus; status shall be conveyed in text, not color alone; normal text contrast shall be at least 4.5:1 (zero serious axe-core violations on the three core screens). Each flag message shall state rule, field, sources and next action in at most two sentences. Report body text shall be at least 10.5 pt."}
   - {id: NFR-07, category: "Product > Efficiency (Performance)", priority: Should, goal: G-06, test: QT-07, increment: B,
+     question: "In 30 timed runs per extractor on the declared machine, is the p95 time from upload to candidates at most 5 s for the deterministic reader and 90 s for the GenAI extractor (when configured)?",
      requirement: "For one job of at most 20 text-PDF pages on the declared demo machine, p95 time from upload to candidate observations shall be at most 5 s with the deterministic reader and at most 90 s with the GenAI extractor (30 runs each, queue time included; failures reported separately). GenAI timing is Not run unless a provider key is configured."}
   - {id: NFR-08, category: "Product > Efficiency (Performance)", priority: Should, goal: G-06, test: QT-08, increment: D,
+     question: "In 30 timed runs, is p95 report generation at most 10 s, and is no partial report ever labeled complete?",
      requirement: "For a project with at most 20 active pages and 200 observations, p95 report generation shall be at most 10 s across 30 runs; a partially generated report shall never be labeled complete."}
   - {id: NFR-09, category: "Product > Dependability (Reliability)", priority: Must, goal: G-05, test: QT-09, increment: B,
+     question: "With injected timeouts and duplicate submissions, does each job make at most 2 attempts of 30 s, stay visible when failed, and create no second job or observation set?",
      requirement: "An extraction job shall make at most 2 provider attempts with a 30 s timeout each. A failed job shall remain visible. Resubmission with the same idempotency key shall create no second job, observation set or report."}
   - {id: NFR-10, category: "Product > Dependability (Extraction quality)", priority: Should, goal: G-02, test: QT-10, increment: B,
+     question: "On the six acceptance projects, what share of legible non-null fields does each extractor match exactly (numerator and denominator), and is correct abstention reported separately?",
      requirement: "On the six locked acceptance projects, each extractor shall reach at least 95% normalized exact match on legible, non-null fields, reported separately for the deterministic reader and the GenAI extractor with numerator, denominator and per-field results; abstention on Unreadable and Ambiguous fields shall be scored separately."}
   - {id: NFR-11, category: "Product > Dependability (Flag quality)", priority: Must, goal: G-01, test: QT-11, increment: C,
-     requirement: "100% of the oracle's Blocking, Unresolved and Out of scope flags in the acceptance set shall be raised, and 0 false-ready outcomes shall occur. False flags on valid items shall be reported with raw counts."}
+     question: "Does the rule engine raise every oracle flag in the acceptance set with the oracle's severity, and do zero false-ready outcomes occur?",
+     requirement: "100% of the oracle's flags in the acceptance set (Blocking, NeedsConfirmation and Out of scope) shall be raised with the oracle's severity, and 0 false-ready outcomes shall occur. False flags on valid items shall be reported with raw counts."}
   - {id: NFR-12, category: "Organizational > Operational (AI operating conditions and cost)", priority: Must, goal: G-04, test: QT-12, increment: B,
+     question: "Do the call logs show one authorized document, the schema and a versioned prompt per call, no tool access, complete version and cost records, and a stop when the USD 2.00 cap is reached?",
      requirement: "The GenAI adapter shall receive only one authorized document's text, the field schema and a versioned prompt, and shall have no tools. Each call shall log prompt, model, schema and rule versions, tokens, cost and outcome. GenAI is off by default; a USD 2.00 per-batch cap shall stop new calls when reached or when a price is unknown."}
   - {id: NFR-13, category: "External > Legislative (Retention and deletion)", priority: Should, goal: G-04, test: QT-13, increment: D,
+     question: "After an administrator deletes a test project, do zero rows and files remain within 1 minute, with exactly one tombstone event that contains no document text?",
      requirement: "An administrator's project deletion shall leave 0 database rows and 0 stored files for that project within 1 minute, plus exactly 1 tombstone audit event containing no document text. The demo keeps no automatic backups, and says so on the settings page."}
   - {id: NFR-14, category: "Organizational > Development (Controlled change)", priority: Must, goal: G-05, test: QT-14, increment: D,
+     question: "For every activation in the change log, is there a version, a change record and a validation re-run, and are all existing snapshot hashes unchanged?",
      requirement: "100% of prompt, model, schema and rule-pack activations shall have a version and a change record; all 6 validation projects shall be re-run before activation, and activation shall alter 0 existing report snapshots (hash comparison)."}
   - {id: NFR-15, category: "Product > Dependability (Recoverability)", priority: Should, goal: G-05, test: QT-15, increment: D,
+     question: "Does a timed restore drill recover the last checkpoint within 15 minutes with matching file hashes and row counts?",
      requirement: "A documented backup and restore command shall restore the database and stored files to the last explicit checkpoint within 15 minutes on the demo machine, verified by matching file hashes and row counts."}
   - {id: NFR-16, category: "Organizational > Development (Reproducibility)", priority: Must, goal: G-05, test: QT-16, increment: A,
+     question: "Does a second generator run with seed 20260924 reproduce every PDF and oracle file byte for byte? (Already answered: EV-02 passed.)",
      requirement: "Running the generator with seed 20260924 in the pinned environment shall reproduce all 125 PDFs and 24 oracle files byte for byte (EV-02)."}
   - {id: NFR-17, category: "Organizational > Development (Maintainability)", priority: Should, goal: G-05, test: QT-17, increment: A,
+     question: "Does the CI report show at least 80% line coverage on domain services, zero ruff errors and a green run on main?",
      requirement: "Domain services shall have at least 80% line coverage, zero ruff errors, and a green CI run on every merge to main."}
   - {id: NFR-18, category: "Product > Portability", priority: Should, goal: G-06, test: QT-18, increment: A,
+     question: "Can a new user on macOS or Linux start the demo with the two documented commands, or with the Dockerfile?",
      requirement: "A new user shall be able to set up and start the demo with two documented commands on macOS or Linux with Python 3.12, or with the provided Dockerfile."}
 
 ai_requirements:  # SWE-3 p.24: context and memory, agent behavior, capabilities, controls
@@ -464,15 +482,15 @@ constraints:
   - {id: CON-03, text: "Unencrypted PDFs of at most 10 MiB and 20 pages; no active content.", implication: "Scans get a manual path; OCR accuracy is not claimed."}
   - {id: CON-04, text: "Internal review only.", implication: "No submission, signature, payment, switching, certification or engineering judgment."}
   - {id: CON-05, text: "Assignment 1 is analysis; software is built in the final project.", implication: "No runtime result is claimed in this report."}
-  - {id: CON-06, text: "Exact assignment structure and FR/NFR columns.", implication: "Sections 1-5 follow the brief verbatim."}
+  - {id: CON-06, text: "Exact assignment structure and FR/NFR columns. No separate template file was issued; the brief defines the report as the Exercise 1 Problem Briefing combined with the Exercise 3 requirements tables.", implication: "Sections 1-5 follow the brief's headings verbatim; Appendix E maps every Exercise 1 section and Exercise 3 table to its place in this report."}
   - {id: CON-07, text: "Local single-machine demo.", implication: "Hosted TLS, multi-tenant scale and availability targets are out of scope."}
 
 assumptions:
-  - {id: AS-01, text: "Coordinators at small installers experience scattered evidence and rework before FPL submission.", treatment: "Supported by the public deficiency process (W01 step 6, W08 (7)(b)); frequency at a real installer unmeasured.", next: "Walk through a recent package with a coordinator."}
+  - {id: AS-01, text: "Coordinators at small installers experience scattered evidence and rework before the final FPL submission.", treatment: "Supported by the public deficiency process (W01 step 6, W08 (7)(b)); frequency at a real installer unmeasured.", next: "Walk through a recent package with a coordinator."}
   - {id: AS-02, text: "Reviewer and coordinator can be separate roles.", treatment: "Modeled as distinct roles; one person may hold both only by explicit membership.", next: "Confirm staffing with an installer."}
   - {id: AS-03, text: "Synthetic properties lie inside the city and FPL territory unless stated otherwise.", treatment: "Asserted by the generator; no real address lookup.", next: "Real pilot: verify jurisdiction and territory."}
-  - {id: AS-04, text: "Service rating (kVA) = service amps x 240 V / 1000.", treatment: "Used by R-06, labeled interpretation.", next: "Ask FPL how 'service rating' is determined."}
-  - {id: AS-05, text: "FPL's 'mechanical' sign-off corresponds to the city's STS solar-attachment inspection.", treatment: "Used by R-08, labeled interpretation.", next: "Confirm with the Boca Raton Building Department."}
+  - {id: AS-04, text: "Service rating (kVA) = service amps x 240 V / 1000.", treatment: "Used only by R-06, which raises NeedsConfirmation and cannot block readiness.", next: "Ask FPL how 'service rating' is determined."}
+  - {id: AS-05, text: "FPL's 'mechanical' sign-off corresponds to the city's STS solar-attachment inspection.", treatment: "Used only by R-14, which raises NeedsConfirmation and cannot block readiness.", next: "Confirm with the Boca Raton Building Department."}
   - {id: AS-06, text: "Five evidence slots represent the package reviewed at CP-FINAL.", treatment: "Design choice aligned to W01-W03; not FPL's full upload list.", next: "Compare with a real FPL upload screen via an installer."}
 
 open_questions:
@@ -481,7 +499,6 @@ open_questions:
   - {id: OQ-03, question: "Does FPL's portal or SolarAPP+ already cover these documentary checks for installers?", owner: Author, evidence: "Installer walkthrough of the portal"}
   - {id: OQ-04, question: "Which GenAI model meets NFR-10 within the NFR-12 cost cap?", owner: Developer, evidence: "Increment B measurement"}
   - {id: OQ-05, question: "How does FPL define 'service rating' for the 90% limit?", owner: Author, evidence: "FPL clarification (AS-04)"}
-  - {id: OQ-06, question: "Does the instructor template add sections or limits beyond the assignment brief?", owner: Author, evidence: "Template from Canvas"}
 
 risks:  # likelihood and impact on a 1-5 scale, for the heat map
   - {id: RISK-01, name: "False-ready result", likelihood: 2, impact: 5, control: "FR-17 atomic guard; NFR-05, NFR-11; race test", owner: Reviewer, trigger: "Any false-ready result blocks release"}
@@ -492,7 +509,7 @@ risks:  # likelihood and impact on a 1-5 scale, for the heat map
   - {id: RISK-06, name: "Scope creep into a whole solar platform", likelihood: 3, impact: 4, control: "CON-02; change control; later modules removed from the promise", owner: Author, trigger: "New module requested before Increment D"}
   - {id: RISK-07, name: "No stakeholder validation before the deadline", likelihood: 4, impact: 3, control: "Honest 2.1; outreach kit; assumptions labeled", owner: Author, trigger: "No reply by the Mid-Term"}
   - {id: RISK-08, name: "Provider cost or outage", likelihood: 3, impact: 2, control: "NFR-09, NFR-12; GenAI off by default; manual path", owner: Developer, trigger: "Cap reached or repeated timeouts"}
-  - {id: RISK-09, name: "Rule interpretation wrong (AS-04, AS-05)", likelihood: 3, impact: 3, control: "Labeled interpretation; OQ-05; issuer confirmation", owner: Author, trigger: "Issuer answer differs"}
+  - {id: RISK-09, name: "Rule interpretation wrong (AS-04, AS-05)", likelihood: 3, impact: 3, control: "Interpretation rules R-06 and R-14 limited to NeedsConfirmation; OQ-05; promotion to Blocking only by reviewed rule-pack change after issuer confirmation", owner: Author, trigger: "Issuer answer differs"}
 
 scenarios:
   - {id: SC-01, name: "Complete package", fixtures: "P01-P04 (acceptance P04)", action: "Reviewer checks every value, accepts readiness and exports the report.", expected: "Guard passes only with current versions and zero blockers; external statuses stay Unknown.", tests: [TC-01, TC-04, TC-07, TC-17, TC-18, TC-22]}

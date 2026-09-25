@@ -28,7 +28,7 @@ AUTHOR = {"name": "Tanvir Anjum Joarder", "email": "tjoarder2026@fau.edu", "z": 
           "course": "CEN5035-001 (18075) Software Engineering, Fall 2026",
           "materials": "CEN 4010 Principles of Software Engineering course materials",
           "instructor": "Dr Fernando Koch", "assignment": "Assignment 1: Solution Ideation and Requirements Analysis",
-          "date": "25 September 2026", "baseline": "2.0",
+          "date": "26 September 2026", "baseline": "2.1",
           "repo": "https://github.com/tanviranjumjoarder/solarpath"}
 
 
@@ -99,19 +99,27 @@ def main(pdf: bool) -> None:
     fr_by_uc = defaultdict(list)
     for r in fr:
         fr_by_uc[r["uc"]].append(r["id"])
+    regen = next(c for c in ev_data["cases"] if c["name"] == "test_regeneration_is_byte_identical")
+    ev02 = {"tests": 1, "passed": int(regen["ok"])}
+    ev01 = {"tests": ev_data["tests"] - 1, "passed": ev_data["passed"] - ev02["passed"]}
+    ev_total = ev_data["tests"] + ev_reg["tests"]
+    ev_total_passed = ev_data["passed"] + ev_reg["passed"]
+    n_src_rules = sum(r["kind"] != "design" for r in rules)
+    n_design_rules = sum(r["kind"] == "design" for r in rules)
     kpis = [
         {"n": len(fr), "label": "functional requirements", "sub": f"{sum(r['priority'] == 'Must' for r in fr)} Must, {sum(r['priority'] == 'Should' for r in fr)} Should"},
         {"n": len(nfr), "label": "measurable quality requirements", "sub": "SWE-3 NFR taxonomy"},
         {"n": len(diagrams), "label": "system models", "sub": f"{len(uml_types)} UML diagram types + context view"},
         {"n": stats["docs"], "label": "synthetic evidence PDFs", "sub": f"{stats['projects']} projects, 6 defect families"},
         {"n": len(rules), "label": "active documentary rules", "sub": f"{sum(r['kind'] != 'design' for r in rules)} source-based, {sum(r['kind'] == 'design' for r in rules)} design; {sum(1 for s in src['sources'] if s['id'].startswith('W') and s['id'] not in ('W09', 'W10'))} public sources"},
-        {"n": f"{ev_data['passed'] + ev_reg['passed']}/{ev_data['tests'] + ev_reg['tests']}", "label": "artifact checks passed", "sub": "executed 25 Sep 2026 (EV-01 to EV-05)"},
+        {"n": f"{ev_total_passed}/{ev_total}", "label": "artifact checks passed", "sub": f"EV-01 {ev01['tests']} + EV-02 {ev02['tests']} + EV-03 to EV-05 {ev_reg['tests']}"},
     ]
     ctx = dict(a=AUTHOR, req=req, fr=fr, nfr=nfr, rp=rp, rules=rules, src=src["sources"], dia=diagrams,
                svgs={d["id"]: svg_inline(d["id"]) for d in diagrams}, fams=fams, proj_rows=proj_rows, stats=stats,
                ev_data=ev_data, ev_reg=ev_reg, env=env_txt, kpis=kpis, uml_types=uml_types,
                not_used=dia["not_used"], diag_by_id={d["id"]: d for d in diagrams}, fr_by_uc=fr_by_uc,
-               oracle=oracle, **CONTENT)
+               oracle=oracle, ev01=ev01, ev02=ev02, ev_total=ev_total, ev_total_passed=ev_total_passed,
+               n_src_rules=n_src_rules, n_design_rules=n_design_rules, zip_name=ZIP_NAME, **CONTENT)
     envj = Environment(loader=FileSystemLoader(HERE), autoescape=select_autoescape(["html", "j2"]),
                        trim_blocks=True, lstrip_blocks=True)
     envj.filters["svgsafe"] = lambda s: __import__("markupsafe").Markup(s)
@@ -121,7 +129,54 @@ def main(pdf: bool) -> None:
     out_html.write_text(html)
     print(f"HTML {out_html} ({len(html) // 1024} KB)")
     if pdf:
-        print_pdf(out_html, OUT / "SolarPath_Solution_Design_Report.pdf")
+        raw = OUT / "_raw.pdf"
+        print_pdf(out_html, raw)
+        z = make_package()
+        finalize_pdf(raw, z, OUT / "SolarPath_Solution_Design_Report.pdf",
+                     {"fr": len(fr), "nfr": len(nfr), "models": len(diagrams), "rules": len(rules),
+                      "pdfs": stats["docs"], "checks": f"{ev_total_passed}/{ev_total}"})
+        raw.unlink()
+
+
+ZIP_NAME = "SolarPath_v2.1_Supporting_Package.zip"
+
+
+def make_package() -> Path:
+    """ZIP of every tracked or unignored repository file (excluding the PDF being built) plus a manifest."""
+    import hashlib
+    import subprocess
+    import zipfile
+    files = subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard"], cwd=ROOT,
+                           capture_output=True, text=True, check=True).stdout.split()
+    files = sorted({f for f in files if (ROOT / f).is_file() and not f.endswith(".pdf") or f.startswith("data/")})
+    files = [f for f in files if not f.startswith("docs/report/out/") or f.endswith(".html")]
+    lines = ["SolarPath v2.1 supporting package. Every file below with its SHA-256.", ""]
+    zpath = OUT / ZIP_NAME
+    with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
+        for f in files:
+            data = (ROOT / f).read_bytes()
+            z.writestr(f"solarpath/{f}", data)
+            lines.append(f"{hashlib.sha256(data).hexdigest()}  {f}")
+        z.writestr("solarpath/PACKAGE_MANIFEST.txt", "\n".join(lines) + "\n")
+    n_pdf = sum(1 for f in files if f.startswith("data/runtime_inputs/") and f.endswith(".pdf"))
+    print(f"ZIP  {zpath} ({zpath.stat().st_size // 1024} KB, {len(files)} files, {n_pdf} synthetic PDFs)")
+    return zpath
+
+
+def finalize_pdf(raw: Path, zpath: Path, out: Path, counts: dict) -> None:
+    """Embed the supporting package and set document metadata."""
+    import pymupdf
+    doc = pymupdf.open(raw)
+    doc.set_metadata({"title": "SolarPath: Evidence Readiness Review Before Final FPL Net-Metering Submission",
+                      "author": f"{AUTHOR['name']} ({AUTHOR['email']})",
+                      "subject": f"{AUTHOR['assignment']}; requirements baseline {AUTHOR['baseline']}",
+                      "keywords": "requirements engineering, UML, net metering, FPL, document intelligence, CEN5035, CEN4010",
+                      "creator": "SolarPath report builder (Jinja2 + Chrome)", "producer": "PyMuPDF"})
+    desc = (f"Matches this report: {counts['pdfs']} synthetic PDFs, {counts['fr']} FRs, {counts['nfr']} NFRs, "
+            f"{counts['models']} models, {counts['rules']} active rules, {counts['checks']} checks passed")
+    doc.embfile_add(ZIP_NAME, zpath.read_bytes(), filename=ZIP_NAME, desc=desc)
+    doc.save(out, garbage=3, deflate=True)
+    print(f"PDF  {out} (attachment embedded, author metadata set)")
 
 
 def print_pdf(html: Path, pdf: Path) -> None:
@@ -133,7 +188,7 @@ def print_pdf(html: Path, pdf: Path) -> None:
         pg.goto(html.as_uri(), wait_until="networkidle")
         pg.evaluate("document.fonts.ready")
         foot = ('<div style="font:8px Helvetica,Arial,sans-serif;color:#56627A;width:100%;padding:0 14mm;'
-                'display:flex;justify-content:space-between"><span>SolarPath Solution Design Report 2.0 &middot; '
+                'display:flex;justify-content:space-between"><span>SolarPath Solution Design Report ' + AUTHOR['baseline'] + ' &middot; '
                 'Tanvir Anjum Joarder</span><span>Page <span class="pageNumber"></span> of '
                 '<span class="totalPages"></span></span></div>')
         pg.pdf(path=str(pdf), prefer_css_page_size=True, print_background=True, display_header_footer=True,
@@ -243,6 +298,14 @@ CONTENT = {
         "Added 9 user requirements (UR) and 9 AI-assisted requirements (AIR).",
         "Models: 15 to 19 figures covering 12 UML types; shared color legend; lecture-style cards; OBJ-01 and COM-01 generated from the dataset.",
     ],
+    "cr002": [
+        "Title and checkpoint wording now say 'before the final FPL net-metering submission' (the FPL application starts earlier, at pre-approval).",
+        "Interpretation rules no longer block: R-06 (service-rating formula) and the new R-14 (mechanical sign-off mapped to the city STS inspection) raise NeedsConfirmation, which the reviewer must acknowledge; R-08 keeps only its sourced fields. FR-12, FR-17, NFR-11, AS-04, AS-05, RISK-09, SQ-02, SQ-03, SM-01 and ACT-02 updated; P22's expected outcome is now EligibleAfterConfirmation.",
+        "Executed-check reporting separates EV-01 and EV-02 and states one total.",
+        "Risk register rebuilt as a full-width table; CTO answers moved into a table.",
+        "The supporting package (ZIP) is embedded in this PDF and listed with matching counts; PDF author metadata added.",
+        "OQ-06 (instructor template) closed as a constraint (CON-06); wide structural diagrams print rotated for larger text.",
+    ],
     "ai_log": [
         ("AI-01", "Problem ideation (ChatGPT, then Claude)", "Suggested 16 ideas including PBS billing review", "Revised", "Chose US solar interconnection so the instructor can verify the context from public sources."),
         ("AI-02", "Review of report v1 (Claude)", "Found that v1 cited a synthetic pack and executed checks that were not in the submission", "Accepted", "Confirmed by searching the submission folder; pack rebuilt and checks re-run."),
@@ -253,10 +316,11 @@ CONTENT = {
         ("AI-07", "UML drafting", "19 PlantUML models", "Revised", "Consistency tests found missing components and a missing state transition; both added."),
         ("AI-08", "Report prose and layout", "This document", "Revised", "Claims limited to shipped artifacts and executed checks; the author remains responsible for final accuracy."),
         ("AI-09", "Compliance audit against the assignment brief", "Found four gaps: no single inputs/outputs/review/escalation statement, delay not quantified, information and control arrows not distinguished, no per-requirement build approach", "Accepted", "All four fixed (Section 2.4 table, Rule 25-6.065(7)(b)-(c) delay, ACT-01 arrow styles, Appendix G with an EV-04 test)."),
+        ("AI-10", "Independent review of the submission PDF (reviewer supplied by the author)", "Five must-fix items: malformed risk table, ambiguous check total, title wording, interpretation rules set to Blocking, supporting package not attached", "Accepted", "All fixed in baseline 2.1 (CR-002); a new test enforces that interpretation rules never block."),
     ],
     "glossary": [
         ("AHJ", "Authority having jurisdiction: here the City of Boca Raton Building Department."),
-        ("CP-FINAL", "The checkpoint studied: internal review of the final evidence package after installation and AHJ inspection, before the FPL application is submitted."),
+        ("CP-FINAL", "The checkpoint studied: internal review of the final evidence package after installation and AHJ inspection, before the final net-metering submission to FPL (step 5). The FPL application itself begins earlier, at pre-approval (step 2)."),
         ("DC rating", "Module count x module watts / 1000, in kW."),
         ("Gross power rating (GPR)", "AC rating used for tiers: DC rating x 0.85 (Rule 25-6.065(2)(b))."),
         ("Tier 1", "GPR of 10 kW or less (Rule 25-6.065(4)(a))."),
@@ -266,6 +330,7 @@ CONTENT = {
         ("Candidate observation", "An extracted value with page and span that no person has reviewed yet."),
         ("Literal support", "The raw value text occurs on the cited page at the cited span."),
         ("Oracle", "The authored ground truth for each synthetic project; never readable by the application."),
+        ("NeedsConfirmation", "Flag severity for a rule that rests on an interpretation FPL or the city has not confirmed; must be acknowledged, never blocks."),
         ("RP-1.0", "The versioned rule pack of covered documentary checks."),
     ],
     "questions": [

@@ -211,7 +211,7 @@ projects:
     events:
       - {event: provider_malformed_output, expect: "output quarantined; nothing becomes a candidate"}
     expected_flags:
-      - {rule: R-06, severity: Blocking, field: service_amps, docs: [APP], status: Missing, note: "90% service-rating check unresolved"}
+      - {rule: R-06, severity: NeedsConfirmation, field: service_amps, docs: [APP], status: Missing, note: "90% service-rating check cannot be evaluated; reviewer must acknowledge; does not block"}
   P23:
     family: F6
     split: val

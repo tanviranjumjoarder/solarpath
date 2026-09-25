@@ -10,3 +10,12 @@ Requester: author. Reason: report v1 referenced artifacts and executed checks th
 - Added UR-01..09 and AIR-01..09.
 - Models 15 -> 19 (12 UML types); OBJ-01/COM-01 generated from data.
 Impacted: requirements, models, data, tests, report. Previous baseline: SolarPath_Solution_Design_Report.pdf/.docx v1.0 (kept outside this repo).
+
+## CR-002  Baseline 2.0 -> 2.1 (2026-09-26)
+Requester: author, after an independent review of the submission PDF.
+- Title and checkpoint wording: "before the final FPL net-metering submission" (the FPL application starts at pre-approval).
+- R-06 and new R-14 (mechanical sign-off mapped to city STS inspection) raise NeedsConfirmation and never block; R-08 keeps only sourced fields. FR-12, FR-17, NFR-11, AS-04, AS-05, RISK-09, SQ-02, SQ-03, SM-01, ACT-02 and the P22 oracle updated; test added.
+- Executed-check table separates EV-01 and EV-02 and states one total.
+- Risk register rebuilt full width; CTO answers as a table; boundaries table (Exercise 1 section 3); NFR validation questions (Exercise 3 practice) inside the Measurable Requirement cell.
+- OQ-06 closed: no template file exists; Exercise 1 + Exercise 3 structure followed, mapping in Appendix E.
+- Supporting package ZIP embedded in the PDF; PDF author metadata set; wide diagrams print rotated.

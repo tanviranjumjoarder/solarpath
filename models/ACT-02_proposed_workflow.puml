@@ -44,7 +44,8 @@ with reason and source (FR-14);
 :Request internal readiness;
 |SolarPath services|
 if (Guard: reviewer role, current versions,
-all reviewed, zero blocking flags?) then (pass)
+all reviewed, zero blocking flags,
+confirmations acknowledged?) then (pass)
   :Commit readiness and freeze
   snapshot references (FR-17); <<#DCFCE7>>
   :Render immutable report (FR-18);

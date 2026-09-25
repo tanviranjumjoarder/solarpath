@@ -43,7 +43,7 @@
     },
     "expected_flags": {"type": "array", "items": {"$ref": "#/$defs/flag"}},
     "expected_flags_after_revision": {"type": "array", "items": {"$ref": "#/$defs/flag"}},
-    "expected_readiness": {"enum": ["EligibleAfterReview", "Blocked", "OutOfScope"]},
+    "expected_readiness": {"enum": ["EligibleAfterReview", "EligibleAfterConfirmation", "Blocked", "OutOfScope"]},
     "mutations": {"type": "array"},
     "note": {"type": "string"}
   },
@@ -53,7 +53,7 @@
       "required": ["rule", "severity", "field", "docs"],
       "properties": {
         "rule": {"type": "string", "pattern": "^R-[0-9X]+[0-9]*$"},
-        "severity": {"enum": ["Blocking", "Review", "OutOfScope"]},
+        "severity": {"enum": ["Blocking", "NeedsConfirmation", "Review", "OutOfScope"]},
         "field": {"type": "string"},
         "docs": {"type": "array", "items": {"enum": ["APP", "EQS", "SLD", "PMT", "HND", "CLR"]}},
         "status": {"type": "string"},

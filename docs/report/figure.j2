@@ -1,7 +1,7 @@
-<figure class="fig{% if d.id in ['ACT-01','ACT-02','CMP-01'] %} tall{% endif %}" id="fig-{{ d.id }}">
+<figure class="fig{% if d.id in ['ACT-01','ACT-02','CMP-01'] %} tall{% elif d.id in ['CLS-01','OBJ-01','CTX-01','UC-01','PKG-01'] %} rot{% endif %}" id="fig-{{ d.id }}">
   <div class="fig-head">
     <h3><span class="fig-id">{{ d.id }}</span>{{ d.title }}</h3>
-    <span class="fig-type">{{ d.type }} &middot; {{ d.perspective }}</span>
+    <span class="fig-type">{{ d.type }} &middot; {{ d.perspective }}</span>{% if d.id in ['CLS-01','OBJ-01','CTX-01','UC-01','PKG-01'] %}<span class="rot-note">Printed rotated for legibility: turn the page 90&deg;</span>{% endif %}
     <button class="btn p-zoom no-print" type="button" data-id="{{ d.id }}" data-title="{{ d.title }}">Enlarge</button>
   </div>
   <div class="fig-canvas{% if d.id in ['TIM-01','PKG-01','CLS-01','ACT-01','CTX-01'] %} wide{% endif %}"{% if d.type == 'Sequence' %} data-player{% endif %}>{{ svgs[d.id]|svgsafe }}</div>

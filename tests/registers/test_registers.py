@@ -234,3 +234,9 @@ def test_every_fr_has_a_build_approach_on_a_modeled_component():
         for comp in r["build_component"].split("; "):
             assert comp in cmp_text, (rid, comp)
         assert not r["build_risk"].startswith("High"), rid
+
+
+def test_every_nfr_has_a_validation_question():
+    """Exercise 3 practice: each NFR carries the question that validates it."""
+    for rid, r in NFR.items():
+        assert r.get("question", "").strip().endswith("?") or "(Already answered" in r.get("question", ""), rid

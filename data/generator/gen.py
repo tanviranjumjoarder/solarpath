@@ -652,7 +652,8 @@ def generate(out: Path) -> dict:
             emit(slot, r, vno, "supplementary", supersedes=prev)
         flags = spec.get("expected_flags", [])
         sev = {f["severity"] for f in flags}
-        readiness = "OutOfScope" if "OutOfScope" in sev else "Blocked" if "Blocking" in sev else "EligibleAfterReview"
+        readiness = ("OutOfScope" if "OutOfScope" in sev else "Blocked" if "Blocking" in sev
+                     else "EligibleAfterConfirmation" if "NeedsConfirmation" in sev else "EligibleAfterReview")
         gold = {k: (v.isoformat() if isinstance(v, dt.date) else str(v) if isinstance(v, Decimal) else v)
                 for k, v in rec.items()}
         gold["gross_power_rating_kw_ac"] = str(d2(rec["dc_kw"] * Decimal("0.85"), "0.0001"))

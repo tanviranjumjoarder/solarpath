@@ -1,6 +1,6 @@
 # SolarPath
 
-Evidence review before the FPL net-metering application: requirements baseline 2.0, UML models and a synthetic evidence pack for CEN5035 / CEN 4010 Assignment 1 (Tanvir Anjum Joarder, Florida Atlantic University, Fall 2026).
+Evidence readiness review before the final FPL net-metering submission: requirements baseline 2.1, UML models and a synthetic evidence pack for CEN5035 / CEN 4010 Assignment 1 (Tanvir Anjum Joarder, Florida Atlantic University, Fall 2026).
 
 > **Status:** analysis and design baseline. No application code exists yet; the software is built in the final project (Increments A-D). Every number in the report comes from files in this repository.
 
@@ -8,9 +8,9 @@ Evidence review before the FPL net-metering application: requirements baseline 2
 
 | Path | Contents |
 |---|---|
-| `docs/report/out/` | The Solution Design Report: `SolarPath_Solution_Design_Report.pdf` (submission) and `.html` (interactive) |
+| `docs/report/out/` | The Solution Design Report: `SolarPath_Solution_Design_Report.pdf` (submission, with this package embedded as an attachment) and `.html` (interactive) |
 | `registers/requirements.yaml` | Single source of truth: goals, stakeholders, UR, FR (25), NFR (18), AIR (9), constraints, assumptions, questions, risks, scenarios, increments |
-| `registers/rule_pack/RP-1.0.yaml` | 13 active documentary rules + 1 inactive (source conflict), each with source locator and verbatim quote |
+| `registers/rule_pack/RP-1.0.yaml` | 14 active documentary rules (2 interpretation rules limited to NeedsConfirmation) + 1 inactive (source conflict), each with source locator and verbatim quote |
 | `registers/source_register.yaml` | Public sources retrieved 2026-09-25 with SHA-256 hashes |
 | `models/` | 19 PlantUML sources, shared theme, `diagrams.yaml` (cards, lifeline map), `exports/` SVG + PNG |
 | `data/` | Synthetic pack: `generator/` (spec + generator), `runtime_inputs/` (125 PDFs), `oracle/` (ground truth), `events/`, `schemas/`, `manifest.csv`, `dataset_card.md` |

@@ -449,17 +449,17 @@
   "expected_flags": [
     {
       "rule": "R-06",
-      "severity": "Blocking",
+      "severity": "NeedsConfirmation",
       "field": "service_amps",
       "docs": [
         "APP"
       ],
       "status": "Missing",
-      "note": "90% service-rating check unresolved"
+      "note": "90% service-rating check cannot be evaluated; reviewer must acknowledge; does not block"
     }
   ],
   "expected_flags_after_revision": [],
-  "expected_readiness": "Blocked",
+  "expected_readiness": "EligibleAfterConfirmation",
   "mutations": [
     {
       "id": "M22a",

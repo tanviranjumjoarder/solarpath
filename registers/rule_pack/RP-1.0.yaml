@@ -4,6 +4,10 @@
 #       design  = a project design rule (named rationale, no external authority)
 #       interpretation = sourced requirement + a project interpretation that needs issuer confirmation
 # Every `quote` is a short verbatim excerpt; tests/registers verifies it against the retrieved source text.
+# Severity: Blocking = readiness refused; OutOfScope = RP-1.0 does not apply; Review = reviewer attention;
+#   NeedsConfirmation = rule depends on a project interpretation not yet confirmed by FPL or the AHJ: the reviewer
+#   must acknowledge it with a reason, the report lists it as unconfirmed, and it does NOT block readiness.
+#   It becomes Blocking only through a reviewed rule-pack change (FR-23) after issuer confirmation.
 
 id: RP-1.0
 status: Active (educational baseline)
@@ -68,14 +72,14 @@ rules:
   - id: R-06
     name: Ninety percent of service rating
     kind: interpretation
-    check: "GPR <= 0.90 x service rating. Service rating (kVA) = service_amps x 240 V / 1000 for 120/240 V single-phase service."
+    check: "GPR <= 0.90 x service rating, using the project interpretation service rating (kVA) = service_amps x 240 V / 1000 for 120/240 V single-phase service. A missing service rating or a result above the limit raises a NeedsConfirmation flag."
     inputs: [service_amps, service_voltage, module_count, module_w]
-    result: {missing: Unresolved}
-    severity: Blocking
+    result: {missing: NeedsConfirmation, exceeds: NeedsConfirmation}
+    severity: NeedsConfirmation
     sources: [W08, W03]
     quote: {source: W03, text: "does not exceed 90% of the Customer’s utility distribution service rating"}
     locator: "Rule 25-6.065(4)(a)1; FPL Tier 1 agreement section 2.1(a)"
-    interpretation_note: "Converting service ampacity to kVA is a project interpretation (AS-04); FPL may define service rating differently."
+    interpretation_note: "The 90% limit is sourced; converting service ampacity to kVA is a project interpretation (AS-04, OQ-05). Until FPL confirms how service rating is determined, this rule cannot block readiness."
 
   - id: R-07
     name: Annual sizing limit
@@ -88,15 +92,14 @@ rules:
     quote: {source: W02, text: "estimated to produce less than 115% of your annual kWh consumption"}
 
   - id: R-08
-    name: Permit and inspection evidence fields
-    kind: interpretation
-    check: "Permit record shows: permit number, building department name, installation address equal to the service address, description of work mentioning solar/PV, and approved final inspections (ELE Electrical final and STS Solar attachment)."
-    inputs: [permit_number, building_department, service_address, work_description, inspection_ele_final_status, inspection_sts_status]
+    name: Permit and electrical-inspection evidence fields
+    kind: sourced
+    check: "Permit record shows: permit number, building department name, installation address equal to the service address, description of work mentioning solar/PV, and an approved ELE electrical final inspection."
+    inputs: [permit_number, building_department, service_address, work_description, inspection_ele_final_status]
     severity: Blocking
-    sources: [W02, W03, W04]
+    sources: [W02, W03]
     quote: {source: W02, text: "Electrical and mechanical inspection signed off / approved by the local inspector"}
-    locator: "FPL net metering guidelines, key guideline 4; Tier 1 agreement section 3.4; Boca Raton checklist inspection list"
-    interpretation_note: "Mapping FPL's 'mechanical' sign-off to the city's STS solar-attachment inspection is a project interpretation (AS-05)."
+    locator: "FPL net metering guidelines, key guideline 4; Tier 1 agreement section 3.4"
 
   - id: R-09
     name: Inverter listing and utility-interactive statement
@@ -129,7 +132,7 @@ rules:
   - id: R-12
     name: Current versions and complete review (readiness guard)
     kind: design
-    check: "At commit: expected document and rule-pack versions are current; all required observations reviewed; zero Blocking, Unresolved or OutOfScope flags; actor holds Reviewer role on the project."
+    check: "At commit: expected document and rule-pack versions are current; all required observations reviewed; zero Blocking, Unresolved or OutOfScope flags; every NeedsConfirmation flag acknowledged by the reviewer with a reason; actor holds Reviewer role on the project."
     severity: Guard
     sources: [C3]
 
@@ -140,6 +143,18 @@ rules:
     severity: Guard
     sources: [W01]
     quote: {source: W01, text: "We’ll review and approve your application or return it for deficiencies"}
+
+  - id: R-14
+    name: Mechanical sign-off mapped to the city solar-attachment inspection
+    kind: interpretation
+    check: "Permit record shows the STS solar-attachment inspection approved, treated as the 'mechanical' sign-off FPL key guideline 4 asks for."
+    inputs: [inspection_sts_status]
+    result: {missing: NeedsConfirmation, not_approved: NeedsConfirmation}
+    severity: NeedsConfirmation
+    sources: [W02, W04]
+    quote: {source: W04, text: "Solar Attachment in Progress"}
+    locator: "FPL key guideline 4 (mechanical sign-off); Boca Raton checklist PV inspection list"
+    interpretation_note: "Mapping FPL's 'mechanical' sign-off to the city's STS inspection is a project interpretation (AS-05). It cannot block readiness until the Building Department or FPL confirms it."
 
 inactive:
   - id: R-X1

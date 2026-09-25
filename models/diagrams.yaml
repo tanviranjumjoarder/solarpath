@@ -7,7 +7,7 @@ diagrams:
     type: Activity (current work)
     perspective: Behavioral
     lecture: "SWE-4 p.35; assignment section 3"
-    title: "Current work: final evidence review before the FPL application"
+    title: "Current work: evidence readiness review before the final FPL submission"
     question: "How is a package checked today, where does it loop, and who decides?"
     audience: "Instructor, installer coordinator, reviewer"
     why: "Reference visual for the scenario: trigger, sources, handoffs, escalation, both rework loops, outcome."
