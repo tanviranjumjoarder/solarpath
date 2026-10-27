@@ -1,12 +1,12 @@
 {% extends "base.html" %}
 {% block title %}Audit trail{% endblock %}
 {% block content %}
-<p><a href="/ui/projects/{{ pid }}">← Back to project</a></p>
+<a class="crumb" href="/ui/projects/{{ pid }}">{{ icon("back") }} Back to project</a>
 <h1>Audit trail</h1>
 <p class="sub">Append-only. No passwords, secrets or document text are stored here.</p>
 <div class="panel tbl-wrap"><table>
 <thead><tr><th scope="col">#</th><th scope="col">UTC</th><th scope="col">Actor</th><th scope="col">Action</th><th scope="col">Outcome</th><th scope="col">Details</th></tr></thead>
-<tbody>{% for e in events %}<tr><td>{{ e.id }}</td><td class="mono">{{ e.utc }}</td><td>{{ e.actor }}</td><td>{{ e.action }}</td>
-<td>{{ e.outcome }}</td><td class="mono">{{ e.affected }}{% if e.versions %} {{ e.versions }}{% endif %}{% if e.reason %} — {{ e.reason }}{% endif %}</td></tr>{% endfor %}</tbody>
+<tbody>{% for e in events %}<tr><td>{{ e.id }}</td><td style="white-space:nowrap"><time datetime="{{ e.utc }}">{{ e.utc[:10] }}<br>{{ e.utc[11:19] }} UTC</time></td><td>{{ e.actor }}</td><td>{{ e.action }}</td>
+<td>{{ e.outcome }}</td><td style="font-size:13px;word-break:break-word">{{ e.affected }}{% if e.versions %} {{ e.versions }}{% endif %}{% if e.reason %} — {{ e.reason }}{% endif %}</td></tr>{% endfor %}</tbody>
 </table></div>
 {% endblock %}

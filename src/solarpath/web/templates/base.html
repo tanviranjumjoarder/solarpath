@@ -3,16 +3,45 @@
   "Corrected": "b-ok", "Closed": "b-muted", "Done": "b-muted", "Superseded": "b-muted", "Collecting": "b-muted",
   "Unreviewed": "b-info", "UnderReview": "b-info", "Processing": "b-info", "Queued": "b-info", "Review": "b-info",
   "NeedsConfirmation": "b-warn", "Stale": "b-warn", "Ambiguous": "b-warn", "Overdue": "b-warn", "Unassigned": "b-warn",
-  "Recoverable": "b-warn", "Open": "b-warn", "Draft": "b-info", "Approved": "b-ok",
+  "Recoverable": "b-warn", "Open": "b-warn", "Draft": "b-info", "Approved": "b-ok", "ManualReview": "b-warn",
   "Blocked": "b-bad", "Blocking": "b-bad", "OutOfScope": "b-bad", "Unresolved": "b-bad", "Missing": "b-bad",
   "Unreadable": "b-bad", "Unsupported": "b-bad", "Failed": "b-bad", "Rejected": "b-bad", "IncompatibleUnit": "b-bad"} -%}
 <span class="badge {{ cls.get(text, 'b-muted') }}">{{ text }}</span>
+{%- endmacro %}
+{% macro icon(name) -%}
+{%- set p = {
+  "sun": '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  "queue": '<path d="M4 6h16M4 12h16M4 18h10"/>',
+  "plus": '<path d="M12 5v14M5 12h14"/>',
+  "rules": '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
+  "settings": '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  "file": '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>',
+  "flag": '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/>',
+  "check": '<path d="M20 6L9 17l-5-5"/>',
+  "alert": '<path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
+  "clock": '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>',
+  "shield": '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+  "report": '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+  "list": '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+  "out": '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+  "back": '<path d="M19 12H5M12 19l-7-7 7-7"/>',
+  "upload": '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>',
+  "users": '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
+} -%}
+<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">{{ p[name]|safe }}</svg>
+{%- endmacro %}
+{% macro navlinks(user, path) -%}
+  {% if user.role in ("coordinator", "reviewer") %}<a href="/ui" {% if path == "/ui" or path.startswith("/ui/projects/") and path != "/ui/projects/new" %}aria-current="page"{% endif %}>{{ icon("queue") }}<span>Queue</span></a>{% endif %}
+  {% if user.role == "coordinator" %}<a href="/ui/projects/new" {% if path == "/ui/projects/new" %}aria-current="page"{% endif %}>{{ icon("plus") }}<span>New project</span></a>{% endif %}
+  {% if user.role in ("maintainer", "admin") %}<a href="/ui/admin/rulepacks" {% if path.startswith("/ui/admin/rulepacks") %}aria-current="page"{% endif %}>{{ icon("rules") }}<span>Rule packs</span></a>{% endif %}
+  {% if user.role == "admin" %}<a href="/ui/admin/settings" {% if path == "/ui/admin/settings" %}aria-current="page"{% endif %}>{{ icon("settings") }}<span>Settings</span></a>{% endif %}
 {%- endmacro %}
 <!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>{% block title %}SolarPath{% endblock %} · SolarPath</title>
 <link rel="stylesheet" href="/static/app.css">
 {% block head %}{% endblock %}
@@ -20,27 +49,47 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <div class="banner" role="note">SYNTHETIC EDUCATIONAL DATA — NOT VALID FOR SUBMISSION · Internal review of covered checks only</div>
-<header class="top"><div class="wrap">
-  <a class="brand" href="/ui">Solar<span>Path</span></a>
-  {% if user %}
-  <nav aria-label="Main">
-    {% if user.role in ("coordinator", "reviewer") %}<a href="/ui">Queue</a>{% endif %}
-    {% if user.role == "coordinator" %}<a href="/ui/projects/new">New project</a>{% endif %}
-    {% if user.role in ("maintainer", "admin") %}<a href="/ui/admin/rulepacks">Rule packs</a>{% endif %}
-    {% if user.role == "admin" %}<a href="/ui/admin/settings">Settings</a>{% endif %}
-  </nav>
-  <form class="inline" method="post" action="/ui/logout">
-    <input type="hidden" name="csrf_token" value="{{ csrf }}">
-    <span>Signed in as <b>{{ user.username }}</b> ({{ user.role }})</span>
-    <button class="small secondary" type="submit">Sign out</button>
-  </form>
-  {% endif %}
-</div></header>
-<main id="main" class="wrap">
-{% if msg %}<div class="msg ok" role="status">{{ msg }}</div>{% endif %}
-{% if err %}<div class="msg err" role="alert">{{ err }}</div>{% endif %}
-{% block content %}{% endblock %}
+{% if user %}
+<div class="shell">
+  <aside class="side" aria-label="Sidebar">
+    <a class="brand" href="/ui"><span class="logo">{{ icon("sun") }}</span>SolarPath</a>
+    <div class="label">Workspace</div>
+    <nav aria-label="Main">{{ navlinks(user, request.url.path) }}</nav>
+    <div class="me">
+      <b>{{ user.username }}</b><small>{{ user.role|capitalize }}</small>
+      <form method="post" action="/ui/logout">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <button class="small" type="submit">{{ icon("out") }} Sign out</button>
+      </form>
+    </div>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <a class="brand" href="/ui"><span class="logo">{{ icon("sun") }}</span>SolarPath</a>
+      <nav aria-label="Main (compact)">{{ navlinks(user, request.url.path) }}</nav>
+      <form class="inline" method="post" action="/ui/logout">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <button class="small secondary" type="submit" aria-label="Sign out {{ user.username }}">{{ icon("out") }}</button>
+      </form>
+    </header>
+    <main id="main" class="wrap">
+      {% if msg %}<div class="msg ok" role="status">{{ icon("check") }}<span>{{ msg }}</span></div>{% endif %}
+      {% if err %}<div class="msg err" role="alert">{{ icon("alert") }}<span>{{ err }}</span></div>{% endif %}
+      {% block content %}{% endblock %}
+    </main>
+    <footer>SolarPath · CEN5035 term project (Tanvir Anjum Joarder, FAU, Fall 2026) · Internal readiness never changes city or FPL status.</footer>
+  </div>
+</div>
+{% else %}
+<main id="main">
+  {% block public %}
+  <div class="wrap" style="max-width:720px;margin:0 auto;padding:40px 16px">
+    {% if msg %}<div class="msg ok" role="status">{{ msg }}</div>{% endif %}
+    {% if err %}<div class="msg err" role="alert">{{ err }}</div>{% endif %}
+    {{ self.content() }}
+  </div>
+  {% endblock %}
 </main>
-<footer>SolarPath · CEN5035 term project (Tanvir Anjum Joarder, FAU, Fall 2026) · Internal readiness never changes city or FPL status.</footer>
+{% endif %}
 </body>
 </html>

@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Source page{% endblock %}
 {% block content %}
-<p><a href="/ui/projects/{{ pid }}">← Back to project</a></p>
+<a class="crumb" href="/ui/projects/{{ pid }}">{{ icon("back") }} Back to project</a>
 <h1>{{ doc.slot }} v{{ doc.version }} · page {{ page }} of {{ doc.pages }}</h1>
 <p class="sub">{{ doc.filename }} · <span class="mono">sha256 {{ doc.sha256 }}</span></p>
 {% if obs %}<p>Highlighted: <b>{{ obs.field }}</b> = “{{ obs.raw_text }}” (characters {{ obs.char_start }}–{{ obs.char_end }}).

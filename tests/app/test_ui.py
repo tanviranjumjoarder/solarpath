@@ -228,11 +228,16 @@ def test_colour_pairs_meet_wcag_aa_contrast():
     from pathlib import Path
 
     css = (Path(__file__).resolve().parents[2] / "src/solarpath/web/static/app.css").read_text()
-    tok = dict(re.findall(r"--([\w-]+):\s*(#[0-9a-fA-F]{6})", css))
-    pairs = [("ink", "bg"), ("ink", "panel"), ("muted", "panel"), ("muted", "bg"), ("brand", "panel"),
-             ("brand-ink", "brand"), ("ok-ink", "ok-bg"), ("warn-ink", "warn-bg"), ("bad-ink", "bad-bg"),
-             ("info-ink", "info-bg"), ("human", "panel"), ("ai", "panel"), ("rule", "panel")]
-    for fg, bg in pairs:
-        assert _ratio(tok[fg], tok[bg]) >= 4.5, (fg, bg, round(_ratio(tok[fg], tok[bg]), 2))
+    light = css.split("@media (prefers-color-scheme: dark)")[0]
+    dark = css.split("@media (prefers-color-scheme: dark)")[1].split("\n}\n")[0]
+    pairs = [("ink", "bg"), ("ink", "panel"), ("muted", "panel"), ("muted", "bg"), ("muted", "panel-2"),
+             ("brand", "panel"), ("brand-ink", "brand"), ("ok-ink", "ok-bg"), ("warn-ink", "warn-bg"),
+             ("bad-ink", "bad-bg"), ("info-ink", "info-bg"), ("human", "panel"), ("ai", "panel"), ("rule", "panel"),
+             ("side-ink", "side"), ("side-muted", "side")]
+    for name, block in (("light", light), ("dark", dark)):
+        tok = dict(re.findall(r"--([\w-]+):\s*(#[0-9a-fA-F]{6})", block))
+        for fg, bg in pairs:
+            r = _ratio(tok[fg], tok[bg])
+            assert r >= 4.5, (name, fg, bg, round(r, 2))
     assert _ratio("#ffffff", "#8f1d14") >= 4.5  # banner
     assert _ratio("#ffffff", "#b42318") >= 4.5  # danger button

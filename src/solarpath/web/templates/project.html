@@ -2,27 +2,34 @@
 {% block title %}{{ p.installer_project_id or "Project" }}{% endblock %}
 {% block head %}{% if processing %}<meta http-equiv="refresh" content="3">{% endif %}{% endblock %}
 {% block content %}
-<p><a href="/ui">← Queue</a></p>
-<h1>{{ p.installer_project_id or ("Project " ~ p.id) }} {{ badge(state) }}</h1>
-<p class="sub">{{ p.service_address }} · {{ p.jurisdiction or "jurisdiction not stated" }} · {{ p.utility or "utility not stated" }} · checkpoint {{ p.checkpoint or "not stated" }} · rule pack {{ rule_pack }}</p>
-<p class="legend sub"><span class="who-human">● Human decision</span><span class="who-rule">● Rule result</span><span class="who-ai">● Extractor candidate</span></p>
+<a class="crumb" href="/ui">{{ icon("back") }} Queue</a>
+<div class="page-head">
+  <div>
+    <h1>{{ p.installer_project_id or ("Project " ~ p.id) }} {{ badge(state) }}</h1>
+    <p class="sub" style="margin:0">{{ p.service_address }} · {{ p.jurisdiction or "jurisdiction not stated" }} · {{ p.utility or "utility not stated" }} · checkpoint {{ p.checkpoint or "not stated" }} · rule pack {{ rule_pack }}</p>
+  </div>
+</div>
+<p class="legend"><span><i class="dot" style="background:var(--human)"></i><span class="who-human">Human decision</span></span><span><i class="dot" style="background:var(--rule)"></i><span class="who-rule">Rule result</span></span><span><i class="dot" style="background:var(--ai)"></i><span class="who-ai">Extractor candidate</span></span></p>
 {% if processing %}<div class="msg ok" role="status">Extraction is running. This page refreshes every 3 seconds.</div>{% endif %}
 
 <div class="kpis">
-  <div class="kpi"><b>{{ docs|selectattr("is_current")|list|length }}</b><small>current documents</small></div>
-  <div class="kpi"><b>{{ open_flags|length }}</b><small>open flags</small></div>
-  <div class="kpi"><b>{{ unreviewed }}</b><small>values to review</small></div>
-  <div class="kpi"><b>{{ escalations|length }}</b><small>escalations</small></div>
+  <div class="kpi"><span class="ic">{{ icon("file") }}</span><div><b>{{ docs|selectattr("is_current")|list|length }}</b><small>current documents</small></div></div>
+  <div class="kpi"><span class="ic">{{ icon("flag") }}</span><div><b>{{ open_flags|length }}</b><small>open flags</small></div></div>
+  <div class="kpi"><span class="ic">{{ icon("check") }}</span><div><b>{{ unreviewed }}</b><small>values to review</small></div></div>
+  <div class="kpi"><span class="ic">{{ icon("clock") }}</span><div><b>{{ escalations|length }}</b><small>escalations</small></div></div>
 </div>
+<nav class="tabs" aria-label="Sections">
+  <a href="#h-ready">Readiness</a><a href="#h-flags">Flags</a><a href="#h-docs">Documents</a><a href="#h-obs">Values</a><a href="#h-ext">Milestones</a><a href="#h-rep">Reports</a>
+</nav>
 
 <!-- ============================================================ readiness -->
 <section class="panel" aria-labelledby="h-ready">
-  <h2 id="h-ready">Internal readiness</h2>
+  <h2 id="h-ready">{{ icon("shield") }} Internal readiness</h2>
   {% if state == "Accepted" %}
     <p>{{ badge("Accepted") }} by <span class="who-human">{{ accepted_by }}</span> at {{ accepted_utc }}. External statuses stay separate below.</p>
   {% else %}
-    {% if reasons %}<p>Readiness cannot be accepted yet:</p><ul class="reasons">{% for r in reasons %}<li>{{ r }}</li>{% endfor %}</ul>
-    {% else %}<p>{{ badge("Eligible") }} Every guard condition holds.</p>{% endif %}
+    {% if reasons %}<div class="callout bad"><b>Readiness cannot be accepted yet</b><ul class="reasons">{% for r in reasons %}<li>{{ r }}</li>{% endfor %}</ul></div>
+    {% else %}<div class="callout ok">{{ badge("Eligible") }} Every guard condition holds.</div>{% endif %}
   {% endif %}
   {% if is_rev and state != "Accepted" %}
   <form method="post" action="/ui/projects/{{ p.id }}/accept">
@@ -39,7 +46,7 @@
 
 <!-- ============================================================ flags -->
 <section class="panel" aria-labelledby="h-flags">
-  <h2 id="h-flags">Flags</h2>
+  <h2 id="h-flags">{{ icon("flag") }} Flags</h2>
   {% if not open_flags %}<p>{{ badge("Closed") }} No open flags.</p>{% else %}
   <div class="tbl-wrap"><table>
   <thead><tr><th scope="col">Rule</th><th scope="col">Severity</th><th scope="col">Field</th><th scope="col">Sources</th><th scope="col">What it means</th><th scope="col">Follow-up</th></tr></thead>
@@ -105,7 +112,7 @@
 
 <!-- ============================================================ documents -->
 <section class="panel" aria-labelledby="h-docs">
-  <h2 id="h-docs">Evidence documents</h2>
+  <h2 id="h-docs">{{ icon("file") }} Evidence documents</h2>
   <div class="tbl-wrap"><table>
   <thead><tr><th scope="col">Slot</th><th scope="col">Version</th><th scope="col">File</th><th scope="col">Pages</th><th scope="col">Received (UTC)</th><th scope="col">State</th><th scope="col">Hash</th><th scope="col"></th></tr></thead>
   <tbody>{% for d in docs %}<tr>
@@ -138,7 +145,7 @@
 
 <!-- ============================================================ observations -->
 <section class="panel" aria-labelledby="h-obs">
-  <h2 id="h-obs">Extracted values</h2>
+  <h2 id="h-obs">{{ icon("list") }} Extracted values</h2>
   <p class="sub">Candidates start Unreviewed. Only values the rules read are required. Every value links to its page.</p>
   {% for slot, rows in obs_by_slot %}
   <h3>{{ slot }}</h3>
@@ -179,7 +186,7 @@
 <!-- ============================================================ external + reports -->
 <div class="grid">
 <section class="panel" aria-labelledby="h-ext">
-  <h2 id="h-ext">External milestones</h2>
+  <h2 id="h-ext">{{ icon("users") }} External milestones</h2>
   <p class="sub">Recorded by the coordinator from a source document. SolarPath never submits to the city or FPL.</p>
   <table><tbody>{% for m in milestones %}<tr><th scope="row">{{ m.kind.replace("_", " ") }}</th><td>{{ m.value }}{% if m.date %} ({{ m.date }}){% endif %}</td></tr>{% endfor %}</tbody></table>
   {% if is_coord %}<details><summary>Record a milestone</summary>
@@ -192,7 +199,7 @@
     <p><button class="small" type="submit">Record</button></p></form></details>{% endif %}
 </section>
 <section class="panel" aria-labelledby="h-rep">
-  <h2 id="h-rep">Reports</h2>
+  <h2 id="h-rep">{{ icon("report") }} Reports</h2>
   {% for r in reports %}<p>{{ badge(r.status) }} <a href="/projects/{{ p.id }}/reports/{{ r.id }}/file">Report #{{ r.id }}</a> · {{ r.created_utc[:19] }}<br><span class="mono">sha256 {{ r.sha256 }}</span></p>
   {% else %}<p>No report yet. One is exported when a reviewer accepts readiness.</p>{% endfor %}
   <p><a href="/ui/projects/{{ p.id }}/audit">Audit trail</a></p>

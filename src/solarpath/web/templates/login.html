@@ -1,15 +1,31 @@
 {% extends "base.html" %}
 {% block title %}Sign in{% endblock %}
-{% block content %}
-<div class="panel" style="max-width:420px;margin:40px auto">
-  <h1>Sign in</h1>
-  <p class="sub">Interconnection evidence review for residential solar installers.</p>
-  <form method="post" action="/ui/login">
-    <label for="username">Username</label>
-    <input id="username" name="username" type="text" autocomplete="username" required autofocus>
-    <label for="password">Password</label>
-    <input id="password" name="password" type="password" autocomplete="current-password" required>
-    <p><button type="submit">Sign in</button></p>
-  </form>
+{% block public %}
+<div class="auth">
+  <section class="hero" aria-label="About SolarPath">
+    <span class="brand" style="color:#fff;padding:0"><span class="logo">{{ icon("sun") }}</span>SolarPath</span>
+    <h1>Evidence review before the FPL net-metering submission</h1>
+    <p>Upload the final package, see every value next to the page it came from, and let a reviewer decide. SolarPath never submits anything to the city or FPL.</p>
+    <ul>
+      <li>{{ icon("file") }} Source-linked values with page and span</li>
+      <li>{{ icon("flag") }} Documentary checks from rule pack RP-1.0</li>
+      <li>{{ icon("shield") }} A guarded human readiness decision</li>
+    </ul>
+  </section>
+  <section class="card">
+    <div class="panel">
+      <h1>Sign in</h1>
+      <p class="sub">Interconnection evidence review for residential solar installers.</p>
+      {% if msg %}<div class="msg ok" role="status">{{ msg }}</div>{% endif %}
+      {% if err %}<div class="msg err" role="alert">{{ icon("alert") }}<span>{{ err }}</span></div>{% endif %}
+      <form method="post" action="/ui/login">
+        <label for="username">Username</label>
+        <input id="username" name="username" type="text" autocomplete="username" required autofocus>
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+        <p><button type="submit" style="width:100%">Sign in</button></p>
+      </form>
+    </div>
+  </section>
 </div>
 {% endblock %}

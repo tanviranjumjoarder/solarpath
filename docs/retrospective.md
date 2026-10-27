@@ -23,3 +23,7 @@
 ## GUI and agents (27 Oct 2026)
 - Went well: clicking through the real screens found bugs 300 tests had missed: a job left Processing after a crash was only recovered at startup, flags fired while documents were still being read, and a failed extraction left no way to enter values by hand (UR-09).
 - Limits: the GenAI agents have never called the real API (no key). Docker is not installed on this Mac, so the Dockerfile is unbuilt. Accessibility is checked by label and contrast tests, not by axe-core.
+
+## Visual redesign (27 Oct 2026)
+- New design system: sidebar shell, icon KPI cards, section tabs, status pills, inline SVG icons (no emoji, no CDN, no web fonts), light and dark themes, reduced-motion support.
+- Checked against the ui-ux-pro-max checklist as published in that project's README (the skill itself was not installed: third-party code). Contrast is tested for both themes; layout was checked at 375, 1100 and 1440 px with no horizontal scroll at 375 px.
