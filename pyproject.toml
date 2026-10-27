@@ -14,3 +14,6 @@ src = ["src", "tests"]
 [tool.ruff.lint]
 select = ["E", "F", "I", "B"]
 ignore = ["B008"]  # FastAPI Depends()/File() defaults are the framework idiom
+
+[tool.ruff.lint.per-file-ignores]
+"src/solarpath/domain/lexicon.py" = ["E501"]  # mirrors the generator label table

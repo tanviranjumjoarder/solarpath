@@ -27,6 +27,7 @@ def matrix(project, doc):
         ("GET", f"/projects/{project}/documents/{doc}", None),
         ("GET", f"/projects/{project}/documents/{doc}/file", None),
         ("GET", f"/projects/{project}/documents/{doc}/pages/1", None),
+        ("GET", f"/projects/{project}/documents/{doc}/observations", None),
         ("GET", f"/projects/{project}/jobs", None),
         ("GET", f"/projects/{project}/audit", None),
     ]

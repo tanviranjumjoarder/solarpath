@@ -8,3 +8,4 @@ Each change request records: ID, requester, reason, affected requirements, model
 |---|---|---|---|---|---|
 | IMPL-A | 2026-10-27 | Author | Final project, Increment A | FR-01 to FR-06, FR-21, NFR-02, NFR-17, NFR-18 now Executed in code | tests/app (44 passed), ruff clean, domain coverage 96% |
 | NOTE | 2026-10-27 | Author | Evidence slot CLR (clarification correspondence) exists in the pack; the application accepts it as a sixth slot | FR-03, FR-06 | test_every_pack_pdf_is_accepted |
+| IMPL-B | 2026-10-27 | Author | Final project, Increment B | FR-07 to FR-10, FR-20, NFR-03, NFR-07 (deterministic), NFR-09 now Executed in code | tests/app: 228 passed, ruff clean; GenAI adapter and QT-12 Not run (no key) |

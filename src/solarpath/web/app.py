@@ -1,9 +1,6 @@
 """HTTP layer. Every route that touches project content calls `authorize` first (FR-02)."""
 from __future__ import annotations
 
-import io
-
-import pdfplumber
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel
@@ -12,9 +9,10 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from ..config import Settings
-from ..db import SLOTS, DocumentVersion, Job, Project, User, make_session_factory
-from ..domain import audit, documents, projects, users
+from ..db import SLOTS, DocumentVersion, Job, Observation, Project, User, make_session_factory
+from ..domain import audit, documents, pagetext, projects, users
 from ..domain.access import Denied, authorize
+from ..domain.worker import Worker
 from ..security import SessionSigner
 
 COOKIE = "sp_session"
@@ -59,6 +57,17 @@ def doc_json(d: DocumentVersion, latest: dict[str, int]) -> dict:
             "state": d.state, "is_current": d.version == latest[d.slot]}
 
 
+def obs_json(o: Observation) -> dict:
+    uncertain = o.value_status != "Present"
+    return {"id": o.id, "field": o.field, "raw_text": o.raw_text, "claimed_status": o.claimed_status,
+            "value_status": o.value_status, "page": o.page, "char_start": o.char_start, "char_end": o.char_end,
+            "literal_support": o.literal_support, "normalized": o.normalized, "unit_status": o.unit_status,
+            "review_state": o.review_state, "extractor": o.extractor, "extractor_version": o.extractor_version,
+            "run_id": o.run_id, "explanation": o.explanation,
+            "usable": o.value_status == "Present" and o.unit_status == "Ok",
+            "offers": ["manual_entry", "clarification_task"] if uncertain or o.unit_status != "Ok" else []}
+
+
 def create_app(settings: Settings) -> FastAPI:
     if not settings.secret_key:
         raise RuntimeError("SOLARPATH_SECRET_KEY is not set (see .env.example)")
@@ -68,6 +77,11 @@ def create_app(settings: Settings) -> FastAPI:
     app = FastAPI(title="SolarPath", docs_url=None, redoc_url=None, openapi_url=None)
     app.state.session_factory = factory
     app.state.settings = settings
+    app.state.worker = Worker(factory, settings)
+    if settings.run_worker:
+        app.state.worker.start()
+    else:
+        app.state.worker.recover_expired()
 
     def db():
         with factory() as s:
@@ -217,15 +231,24 @@ def create_app(settings: Settings) -> FastAPI:
         if not 1 <= page <= d.pages:
             raise HTTPException(404, "not found")
         raw = documents.blob_path(settings, project_id, d.sha256).read_bytes()
-        with pdfplumber.open(io.BytesIO(raw)) as pdf:
-            text = pdf.pages[page - 1].extract_text() or ""
+        text = pagetext.page_texts(raw)[page - 1]
         return {"document_id": d.id, "page": page, "sha256": d.sha256, "text": text}
 
     @app.get("/projects/{project_id}/jobs")
     def list_jobs(project_id: int, user: User = Depends(me), s: Session = Depends(db)):
         guard(s, user, project_id, "job.read")
         rows = s.scalars(select(Job).where(Job.project_id == project_id).order_by(Job.id))
-        return [{"id": j.id, "document_id": j.document_id, "state": j.state} for j in rows]
+        return [{"id": j.id, "document_id": j.document_id, "state": j.state, "attempts": j.attempts,
+                 "quarantined": j.quarantined, "error": j.error,
+                 "manual_review_offered": j.state == "Failed"} for j in rows]
+
+    @app.get("/projects/{project_id}/documents/{document_id}/observations")
+    def list_observations(project_id: int, document_id: int, user: User = Depends(me), s: Session = Depends(db)):
+        guard(s, user, project_id, "document.read")
+        load_doc(s, project_id, document_id)
+        rows = s.scalars(select(Observation).where(Observation.document_id == document_id)
+                         .order_by(Observation.id))
+        return [obs_json(o) for o in rows]
 
     @app.get("/projects/{project_id}/audit")
     def project_audit(project_id: int, user: User = Depends(me), s: Session = Depends(db)):

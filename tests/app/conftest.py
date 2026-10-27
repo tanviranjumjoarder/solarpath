@@ -54,16 +54,25 @@ def clock():
 
 
 @pytest.fixture
-def app(tmp_path, clock):
-    settings = Settings(data_dir=tmp_path, secret_key="test-secret", clock=clock)
-    application = create_app(settings)
-    from solarpath.domain.users import create_user
+def app_factory(tmp_path, clock):
+    def make(**settings_kw):
+        settings = Settings(data_dir=tmp_path, secret_key="test-secret", clock=clock, run_worker=False,
+                            **settings_kw)
+        application = create_app(settings)
+        from solarpath.domain.users import create_user
 
-    with application.state.session_factory() as s:
-        for name, role in USERS.items():
-            create_user(s, name, PW, role)
-        s.commit()
-    return application
+        with application.state.session_factory() as s:
+            for name, role in USERS.items():
+                create_user(s, name, PW, role)
+            s.commit()
+        return application
+
+    return make
+
+
+@pytest.fixture
+def app(app_factory):
+    return app_factory()
 
 
 class Session:

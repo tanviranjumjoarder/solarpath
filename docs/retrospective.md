@@ -4,3 +4,8 @@
 - Went well: writing the 44 tests first exposed the CLR slot and a project-state bug before anything was demoed. The route-matrix test (QT-02) failed when I added the jobs route without covering it, which is what it is for.
 - Went badly: while restoring the repo I overwrote 17 baseline-2.1 working files with the committed baseline-2.2 versions without first making the backup I intended (the backup command failed silently). The old content is still in `superseded/v2.1_SolarPath_Supporting_Package_FINAL.zip` and `solarpath 2/`. Rule for next time: check every backup step before the destructive one.
 - Known gaps (Medium): no login rate limit; blob is written before the DB commit (an orphan file is possible if the commit fails); upload race is mapped to HTTP 409 but not race-tested; HTML screens are not built (JSON API only).
+
+## Increment B (27 Oct 2026)
+- Went well: the oracle comparison on the 94 dev/validation documents found every layout bug (banner text inside form boxes, wrapped lines, a sentence-ending period inside "6.72 kW"). The generator's label table made L1-L3 straightforward.
+- Went badly: layout L4 exists only in the locked acceptance split, so it could not be tuned on real pack files; its tests use fresh generator records instead. That also means the 100% result says little about L4.
+- Honest limits: the reader knows the generator's wording (template bias, RISK-05). Spans point at the first unused matching occurrence on the page, so the reviewer still confirms the meaning (FR-08). Not built: ClaudeExtractor, manual entry and clarification tasks (offered in the API, built in Increment C).

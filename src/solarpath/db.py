@@ -73,8 +73,47 @@ class Job(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     project_id: Mapped[int] = mapped_column(ForeignKey("project.id"))
     document_id: Mapped[int] = mapped_column(ForeignKey("document_version.id"), unique=True)
-    state: Mapped[str] = mapped_column(String(16), default="Queued")
+    state: Mapped[str] = mapped_column(String(16), default="Queued")  # Queued Processing Succeeded Failed Recoverable
     attempts: Mapped[int] = mapped_column(Integer, default=0)
+    lease_until: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    error: Mapped[str] = mapped_column(String(200), default="")
+    quarantined: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
+class Observation(Base):
+    """A candidate value. It starts Unreviewed and is never an accepted fact (FR-07)."""
+
+    __tablename__ = "observation"
+    __table_args__ = (UniqueConstraint("job_id", "field"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    project_id: Mapped[int] = mapped_column(ForeignKey("project.id"))
+    document_id: Mapped[int] = mapped_column(ForeignKey("document_version.id"))
+    job_id: Mapped[int] = mapped_column(ForeignKey("job.id"))
+    run_id: Mapped[str] = mapped_column(String(40))
+    extractor: Mapped[str] = mapped_column(String(32))
+    extractor_version: Mapped[str] = mapped_column(String(16))
+    field: Mapped[str] = mapped_column(String(48))
+    raw_text: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    claimed_status: Mapped[str] = mapped_column(String(16))
+    value_status: Mapped[str] = mapped_column(String(16))
+    page: Mapped[int] = mapped_column(Integer)
+    char_start: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    char_end: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    literal_support: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
+    normalized: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    unit_status: Mapped[str] = mapped_column(String(20), default="Ok")
+    review_state: Mapped[str] = mapped_column(String(16), default="Unreviewed")
+    explanation: Mapped[str] = mapped_column(String(300), default="")
+
+
+class Quarantine(Base):
+    """Rejected extractor output. Holds a hash and the validation errors, not the output itself."""
+
+    __tablename__ = "quarantine"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    job_id: Mapped[int] = mapped_column(ForeignKey("job.id"))
+    payload_sha256: Mapped[str] = mapped_column(String(64))
+    errors: Mapped[list] = mapped_column(JSON, default=list)
 
 
 class AuditEvent(Base):

@@ -21,6 +21,11 @@ class Settings:
     clock: Callable[[], datetime] = utc_now  # injected so tests control time
     max_bytes: int = 10 * 1024 * 1024
     max_pages: int = 20
+    run_worker: bool = True  # background extraction thread; tests drive the worker directly
+    lease_seconds: int = 60
+    max_attempts: int = 2  # NFR-09
+    poll_seconds: float = 0.5
+    extractor_factory: Callable[[], object] | None = None  # default: DeterministicReader
 
     def __post_init__(self):
         self.data_dir = Path(self.data_dir)
