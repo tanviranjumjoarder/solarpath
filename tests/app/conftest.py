@@ -149,3 +149,61 @@ def upload(s, pid, data, *, slot="APP", name="a.pdf", supersedes=None, ctype="ap
     if supersedes is not None:
         form["supersedes"] = str(supersedes)
     return s.post(f"/projects/{pid}/documents", data=form, files={"file": (name, data, ctype)})
+
+
+# ---------------------------------------------------------------- Increment C helpers
+import csv  # noqa: E402
+import json  # noqa: E402
+
+ACCEPTANCE = {"P04", "P08", "P12", "P16", "P20", "P24"}  # locked: never opened during development
+MANIFEST = list(csv.DictReader((ROOT / "data/manifest.csv").open()))
+ORACLE = {p.stem: json.loads(p.read_text()) for p in (ROOT / "data/oracle").glob("P*.json")}
+DEV_VAL = sorted(p for p in ORACLE if p not in ACCEPTANCE)
+SLOT_ORDER = ["APP", "EQS", "SLD", "PMT", "HND"]
+
+
+def load_pack(app, s, pid, proj, arrival="base"):
+    """Upload the project's documents of one arrival kind and let the worker extract them."""
+    ids = {}
+    for row in MANIFEST:
+        if row["project"] != proj or row["slot"] == "CLR" or row["arrival"] != arrival:
+            continue
+        sup = None
+        if row["supersedes"]:
+            sup = ids.get(row["supersedes"]) or find_doc(s, pid, row["slot"])
+        r = upload(s, pid, (ROOT / "data" / row["filename"]).read_bytes(), slot=row["slot"],
+                   name=row["filename"].split("/")[-1], supersedes=sup)
+        assert r.status_code in (200, 201), (row["doc_id"], r.text)
+        ids[row["doc_id"]] = r.json()["document_id"]
+    app.state.worker.run_pending()
+    return ids
+
+
+def find_doc(s, pid, slot):
+    docs = [d for d in s.get(f"/projects/{pid}/documents").json() if d["slot"] == slot and d["is_current"]]
+    return docs[0]["id"] if docs else None
+
+
+def review_all(rev, pid, reason="checked against the source page"):
+    obs = rev.get(f"/projects/{pid}/observations").json()
+    ids = [o["id"] for o in obs if o["required"] and o["review_state"] != "Accepted"]
+    if ids:
+        r = rev.post(f"/projects/{pid}/decisions/bulk", json={"observation_ids": ids, "action": "accept",
+                                                              "reason": reason})
+        assert r.status_code == 200, r.text
+    return len(ids)
+
+
+def open_flags(s, pid):
+    return [f for f in s.get(f"/projects/{pid}/flags").json() if f["state"] == "Open"]
+
+
+def flag_key(f):
+    return (f["rule_id"], f["severity"], f["field"], sorted(f["docs"]), f["status"])
+
+
+def new_project(login, who="coord1", **ctx):
+    s = login(who)
+    r = s.post("/projects", json={**FULL_CONTEXT, "members": ["rev1"], **ctx})
+    assert r.status_code == 201, r.text
+    return s, r.json()["id"]

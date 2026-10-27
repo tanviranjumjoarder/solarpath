@@ -33,6 +33,7 @@ class Project(Base):
     storage: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
     checkpoint: Mapped[str] = mapped_column(String(32), default="")
     state: Mapped[str] = mapped_column(String(24), default="Collecting")
+    rule_pack: Mapped[str] = mapped_column(String(16), default="RP-1.0")
     members: Mapped[list[Membership]] = relationship(back_populates="project")
 
 
@@ -72,7 +73,7 @@ class Job(Base):
     __tablename__ = "job"
     id: Mapped[int] = mapped_column(primary_key=True)
     project_id: Mapped[int] = mapped_column(ForeignKey("project.id"))
-    document_id: Mapped[int] = mapped_column(ForeignKey("document_version.id"), unique=True)
+    document_id: Mapped[int] = mapped_column(ForeignKey("document_version.id"))  # reruns add jobs
     state: Mapped[str] = mapped_column(String(16), default="Queued")  # Queued Processing Succeeded Failed Recoverable
     attempts: Mapped[int] = mapped_column(Integer, default=0)
     lease_until: Mapped[str | None] = mapped_column(String(40), nullable=True)
@@ -129,24 +130,140 @@ class AuditEvent(Base):
     outcome: Mapped[str] = mapped_column(String(16))
 
 
+class DocumentWarning(Base):
+    """Instruction-like text found in a document. It is untrusted content and is only ever flagged."""
+
+    __tablename__ = "document_warning"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    project_id: Mapped[int] = mapped_column(ForeignKey("project.id"))
+    document_id: Mapped[int] = mapped_column(ForeignKey("document_version.id"))
+    page: Mapped[int] = mapped_column(Integer)
+    kind: Mapped[str] = mapped_column(String(32), default="instruction_like")
+
+
+class ReviewDecision(Base):
+    """Append-only reviewer decision on one observation (FR-14, NFR-04)."""
+
+    __tablename__ = "review_decision"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    project_id: Mapped[int] = mapped_column(ForeignKey("project.id"))
+    observation_id: Mapped[int] = mapped_column(ForeignKey("observation.id"))
+    document_id: Mapped[int] = mapped_column(ForeignKey("document_version.id"))
+    field: Mapped[str] = mapped_column(String(48))
+    action: Mapped[str] = mapped_column(String(12))  # accept reject correct manual
+    actor: Mapped[str] = mapped_column(String(64))
+    utc: Mapped[str] = mapped_column(String(40))
+    reason: Mapped[str] = mapped_column(String(300))
+    raw_at_decision: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    corrected_raw: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    source_document_id: Mapped[int | None] = mapped_column(ForeignKey("document_version.id"), nullable=True)
+    source_page: Mapped[int | None] = mapped_column(Integer, nullable=True)
+
+
+class Flag(Base):
+    """A documentary finding. Open/Closed is derived from the rule result, never from a task."""
+
+    __tablename__ = "flag"
+    __table_args__ = (UniqueConstraint("project_id", "key"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    project_id: Mapped[int] = mapped_column(ForeignKey("project.id"))
+    key: Mapped[str] = mapped_column(String(120))
+    rule_id: Mapped[str] = mapped_column(String(8))
+    severity: Mapped[str] = mapped_column(String(20))
+    field: Mapped[str] = mapped_column(String(60))
+    status: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    docs: Mapped[list] = mapped_column(JSON, default=list)
+    sources: Mapped[list] = mapped_column(JSON, default=list)
+    message: Mapped[str] = mapped_column(String(400), default="")
+    cited_sources: Mapped[list] = mapped_column(JSON, default=list)
+    state: Mapped[str] = mapped_column(String(8), default="Open")
+    opened_utc: Mapped[str] = mapped_column(String(40))
+    closed_utc: Mapped[str | None] = mapped_column(String(40), nullable=True)
+
+
+class FlagAck(Base):
+    __tablename__ = "flag_ack"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    flag_id: Mapped[int] = mapped_column(ForeignKey("flag.id"))
+    actor: Mapped[str] = mapped_column(String(64))
+    utc: Mapped[str] = mapped_column(String(40))
+    reason: Mapped[str] = mapped_column(String(300))
+
+
+class Task(Base):
+    __tablename__ = "task"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    project_id: Mapped[int] = mapped_column(ForeignKey("project.id"))
+    flag_id: Mapped[int] = mapped_column(ForeignKey("flag.id"))
+    action: Mapped[str] = mapped_column(String(300))
+    owner_id: Mapped[int] = mapped_column(ForeignKey("user_account.id"))
+    due: Mapped[str] = mapped_column(String(10))  # ISO date
+    state: Mapped[str] = mapped_column(String(8), default="Open")
+    created_utc: Mapped[str] = mapped_column(String(40))
+    closed_utc: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    owner: Mapped[User] = relationship()
+
+
+class ReadinessDecision(Base):
+    """Append-only internal readiness decision. It never touches external milestones (R-13)."""
+
+    __tablename__ = "readiness_decision"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    project_id: Mapped[int] = mapped_column(ForeignKey("project.id"))
+    actor: Mapped[str] = mapped_column(String(64))
+    utc: Mapped[str] = mapped_column(String(40))
+    outcome: Mapped[str] = mapped_column(String(12))
+    versions: Mapped[dict] = mapped_column(JSON, default=dict)
+    rule_pack: Mapped[str] = mapped_column(String(16))
+    reason: Mapped[str] = mapped_column(String(300))
+    unconfirmed: Mapped[list] = mapped_column(JSON, default=list)
+
+
+MILESTONES = ("city_final_inspection", "fpl_application_status", "bidirectional_meter", "permission_to_operate")
+
+
+class ExternalMilestone(Base):
+    __tablename__ = "external_milestone"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    project_id: Mapped[int] = mapped_column(ForeignKey("project.id"))
+    kind: Mapped[str] = mapped_column(String(32))
+    value: Mapped[str] = mapped_column(String(100))
+    date: Mapped[str] = mapped_column(String(10))
+    source_document_id: Mapped[int] = mapped_column(ForeignKey("document_version.id"))  # required (FR-22)
+    actor: Mapped[str] = mapped_column(String(64))
+    utc: Mapped[str] = mapped_column(String(40))
+
+
 _TRIGGERS = (
     "CREATE TRIGGER IF NOT EXISTS audit_no_update BEFORE UPDATE ON audit_event "
     "BEGIN SELECT RAISE(ABORT, 'audit_event is append-only'); END",
     "CREATE TRIGGER IF NOT EXISTS audit_no_delete BEFORE DELETE ON audit_event "
     "BEGIN SELECT RAISE(ABORT, 'audit_event is append-only'); END",
+) + tuple(
+    f"CREATE TRIGGER IF NOT EXISTS {tbl}_no_{op.lower()} BEFORE {op} ON {tbl} "
+    f"BEGIN SELECT RAISE(ABORT, '{tbl} is append-only'); END"
+    for tbl in ("review_decision", "flag_ack", "readiness_decision") for op in ("UPDATE", "DELETE")
 )
 
 
 def make_session_factory(db_path):
     db_path.parent.mkdir(parents=True, exist_ok=True)
-    engine = create_engine(f"sqlite:///{db_path}", connect_args={"check_same_thread": False})
+    engine = create_engine(f"sqlite:///{db_path}", connect_args={"check_same_thread": False, "timeout": 30})
 
     @event.listens_for(engine, "connect")
     def _pragmas(conn, _):
+        conn.isolation_level = None  # SQLAlchemy emits BEGIN itself (see _begin)
         cur = conn.cursor()
         cur.execute("PRAGMA journal_mode=WAL")
         cur.execute("PRAGMA foreign_keys=ON")
         cur.close()
+
+    @event.listens_for(engine, "begin")
+    def _begin(conn):
+        # Every transaction takes the write lock up front. A deferred transaction that reads and then writes
+        # fails with "database is locked" when another writer committed in between; this single-machine demo
+        # prefers serialized writers (ADR-03), and it is what makes the readiness guard atomic (FR-17).
+        conn.exec_driver_sql("BEGIN IMMEDIATE")
 
     Base.metadata.create_all(engine)
     with engine.begin() as c:

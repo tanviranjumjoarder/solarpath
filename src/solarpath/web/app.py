@@ -9,8 +9,19 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from ..config import Settings
-from ..db import SLOTS, DocumentVersion, Job, Observation, Project, User, make_session_factory
-from ..domain import audit, documents, pagetext, projects, users
+from ..db import (
+    SLOTS,
+    DocumentVersion,
+    Flag,
+    Job,
+    Observation,
+    Project,
+    Task,
+    User,
+    make_session_factory,
+)
+from ..domain import audit, documents, pagetext, projects, review, rules, users
+from ..domain import facts as fx
 from ..domain.access import Denied, authorize
 from ..domain.worker import Worker
 from ..security import SessionSigner
@@ -29,6 +40,47 @@ class ProjectIn(BaseModel):
     storage: bool | None = None
     checkpoint: str = ""
     members: list[str] = []
+
+
+class DecisionIn(BaseModel):
+    action: str
+    reason: str = ""
+    corrected_raw: str | None = None
+    source_document_id: int | None = None
+    source_page: int | None = None
+
+
+class BulkDecisionIn(BaseModel):
+    observation_ids: list[int]
+    action: str = "accept"
+    reason: str = ""
+
+
+class AckIn(BaseModel):
+    reason: str = ""
+
+
+class TaskIn(BaseModel):
+    action: str
+    owner: str
+    due: str
+
+
+class TaskPatch(BaseModel):
+    state: str
+
+
+class AcceptIn(BaseModel):
+    expected_versions: dict[str, int] | None = None
+    rule_pack: str = ""
+    reason: str = ""
+
+
+class MilestoneIn(BaseModel):
+    kind: str
+    value: str = ""
+    date: str | None = None
+    source_document_id: int | None = None
 
 
 class ProjectPatch(BaseModel):
@@ -87,18 +139,22 @@ def create_app(settings: Settings) -> FastAPI:
         with factory() as s:
             yield s
 
-    def me(request: Request, s: Session = Depends(db)) -> User:
+    def me(request: Request) -> User:
+        """Short transaction of its own, so the route's session is the only one holding the write lock."""
         data = signer.read(request.cookies.get(COOKIE))
-        user = s.get(User, data["uid"]) if data else None
+        with factory() as s0:
+            user = s0.get(User, data["uid"]) if data else None
         if user is None:
             raise HTTPException(401, "login required")
         request.state.csrf = data["csrf"]
         return user
 
-    def csrf(request: Request, user: User = Depends(me), s: Session = Depends(db)) -> User:
+    def csrf(request: Request, user: User = Depends(me)) -> User:
         if request.headers.get("X-CSRF-Token") != request.state.csrf:
-            audit.record(s, settings.clock(), user.username, "csrf.check", "denied", reason=request.url.path[:100])
-            s.commit()
+            with factory() as s0:
+                audit.record(s0, settings.clock(), user.username, "csrf.check", "denied",
+                             reason=request.url.path[:100])
+                s0.commit()
             raise HTTPException(403, "forbidden")
         return user
 
@@ -148,6 +204,7 @@ def create_app(settings: Settings) -> FastAPI:
         except projects.UnknownMember as e:
             s.rollback()
             raise HTTPException(422, f"unknown member {e}") from None
+        review.reevaluate(s, settings.clock(), p.id)
         s.commit()
         return {"id": p.id, "state": p.state}
 
@@ -167,6 +224,7 @@ def create_app(settings: Settings) -> FastAPI:
         guard(s, user, project_id, "project.update")
         p = projects.update_context(s, settings.clock(), user, s.get(Project, project_id),
                                     body.model_dump(exclude_unset=True))
+        review.reevaluate(s, settings.clock(), project_id)
         s.commit()
         return project_json(p)
 
@@ -186,6 +244,7 @@ def create_app(settings: Settings) -> FastAPI:
             s.rollback()
             return JSONResponse({"reason": "A concurrent upload changed this slot; reload and retry."},
                                 status_code=409)
+        review.reevaluate(s, settings.clock(), project_id)
         s.commit()
         body = {"document_id": res.doc.id, "job_id": res.job.id, "version": res.doc.version,
                 "sha256": res.doc.sha256, "duplicate": res.duplicate}
@@ -242,13 +301,208 @@ def create_app(settings: Settings) -> FastAPI:
                  "quarantined": j.quarantined, "error": j.error,
                  "manual_review_offered": j.state == "Failed"} for j in rows]
 
+    def flag_json(f: Flag, acked: set[int]) -> dict:
+        return {"id": f.id, "rule_id": f.rule_id, "severity": f.severity, "field": f.field, "status": f.status,
+                "docs": f.docs, "sources": f.sources, "message": f.message, "cited_sources": f.cited_sources,
+                "state": f.state, "opened_utc": f.opened_utc, "closed_utc": f.closed_utc,
+                "acknowledged": f.id in acked}
+
+    def view(s: Session, pid: int, doc_id: int | None = None) -> list[dict]:
+        facts = fx.build(s, pid)
+        out = []
+        for f in facts.all:
+            if doc_id is not None and f.doc_id != doc_id:
+                continue
+            o = s.get(Observation, f.obs_id)
+            d = obs_json(o)
+            d.update({"slot": f.slot, "required": f.required, "review_state": f.review, "document_id": f.doc_id,
+                      "effective_value": f.raw, "effective_status": f.status})
+            out.append(d)
+        return out
+
     @app.get("/projects/{project_id}/documents/{document_id}/observations")
     def list_observations(project_id: int, document_id: int, user: User = Depends(me), s: Session = Depends(db)):
         guard(s, user, project_id, "document.read")
         load_doc(s, project_id, document_id)
-        rows = s.scalars(select(Observation).where(Observation.document_id == document_id)
-                         .order_by(Observation.id))
-        return [obs_json(o) for o in rows]
+        return view(s, project_id, document_id)
+
+    @app.get("/projects/{project_id}/observations")
+    def project_observations(project_id: int, user: User = Depends(me), s: Session = Depends(db)):
+        guard(s, user, project_id, "document.read")
+        return view(s, project_id)
+
+    def load_obs(s: Session, pid: int, oid: int) -> Observation:
+        o = s.get(Observation, oid)
+        if o is None or o.project_id != pid:
+            raise HTTPException(404, "not found")
+        return o
+
+    def invalid(e: Exception):
+        return JSONResponse({"reason": str(e)}, status_code=422)
+
+    @app.post("/projects/{project_id}/observations/{observation_id}/decisions", status_code=201)
+    def decide(project_id: int, observation_id: int, body: DecisionIn, user: User = Depends(csrf),
+               s: Session = Depends(db)):
+        guard(s, user, project_id, "decision.write")
+        o = load_obs(s, project_id, observation_id)
+        try:
+            dec = review.decide(s, settings.clock(), user, s.get(Project, project_id), o, body.action, body.reason,
+                                body.corrected_raw, body.source_document_id, body.source_page)
+        except review.Invalid as e:
+            s.rollback()
+            return invalid(e)
+        review.reevaluate(s, settings.clock(), project_id)
+        s.commit()
+        return {"id": dec.id}
+
+    @app.post("/projects/{project_id}/decisions/bulk")
+    def decide_bulk(project_id: int, body: BulkDecisionIn, user: User = Depends(csrf), s: Session = Depends(db)):
+        guard(s, user, project_id, "decision.write")
+        ids = []
+        try:
+            for oid in body.observation_ids:
+                ids.append(review.decide(s, settings.clock(), user, s.get(Project, project_id),
+                                         load_obs(s, project_id, oid), body.action, body.reason).id)
+        except review.Invalid as e:
+            s.rollback()
+            return invalid(e)
+        review.reevaluate(s, settings.clock(), project_id)
+        s.commit()
+        return {"decisions": ids}
+
+    @app.get("/projects/{project_id}/flags")
+    def list_flags(project_id: int, user: User = Depends(me), s: Session = Depends(db)):
+        guard(s, user, project_id, "flag.read")
+        acked = review.acked_ids(s, project_id)
+        return [flag_json(f, acked) for f in s.scalars(select(Flag).where(Flag.project_id == project_id)
+                                                       .order_by(Flag.id))]
+
+    def load_flag(s: Session, pid: int, fid: int) -> Flag:
+        f = s.get(Flag, fid)
+        if f is None or f.project_id != pid:
+            raise HTTPException(404, "not found")
+        return f
+
+    @app.post("/projects/{project_id}/flags/{flag_id}/ack", status_code=201)
+    def ack_flag(project_id: int, flag_id: int, body: AckIn, user: User = Depends(csrf), s: Session = Depends(db)):
+        guard(s, user, project_id, "flag.ack")
+        try:
+            a = review.acknowledge(s, settings.clock(), user, s.get(Project, project_id),
+                                   load_flag(s, project_id, flag_id), body.reason)
+        except review.Invalid as e:
+            s.rollback()
+            return invalid(e)
+        review.reevaluate(s, settings.clock(), project_id)
+        s.commit()
+        return {"id": a.id}
+
+    @app.post("/projects/{project_id}/flags/{flag_id}/tasks", status_code=201)
+    def create_task(project_id: int, flag_id: int, body: TaskIn, user: User = Depends(csrf),
+                    s: Session = Depends(db)):
+        guard(s, user, project_id, "task.write")
+        try:
+            t = review.assign_task(s, settings.clock(), user, s.get(Project, project_id),
+                                   load_flag(s, project_id, flag_id), body.action, body.owner, body.due)
+        except review.Invalid as e:
+            s.rollback()
+            return invalid(e)
+        s.commit()
+        return {"id": t.id}
+
+    @app.patch("/projects/{project_id}/tasks/{task_id}")
+    def patch_task(project_id: int, task_id: int, body: TaskPatch, user: User = Depends(csrf),
+                   s: Session = Depends(db)):
+        guard(s, user, project_id, "task.write")
+        t = s.get(Task, task_id)
+        if t is None or t.project_id != project_id or body.state not in ("Open", "Done"):
+            raise HTTPException(404, "not found")
+        t.state = body.state
+        t.closed_utc = settings.clock().isoformat() if body.state == "Done" else None
+        audit.record(s, settings.clock(), user.username, "task.update", "ok", project_id=project_id,
+                     affected={"task_id": t.id, "state": t.state})
+        s.commit()  # a task never changes a flag (FR-15)
+        return {"id": t.id, "state": t.state}
+
+    @app.get("/projects/{project_id}/tasks")
+    def list_tasks(project_id: int, user: User = Depends(me), s: Session = Depends(db)):
+        guard(s, user, project_id, "flag.read")
+        return [{"id": t.id, "flag_id": t.flag_id, "action": t.action, "owner": t.owner.username, "due": t.due,
+                 "state": t.state} for t in s.scalars(select(Task).where(Task.project_id == project_id)
+                                                      .order_by(Task.id))]
+
+    @app.get("/projects/{project_id}/escalations")
+    def list_escalations(project_id: int, user: User = Depends(me), s: Session = Depends(db)):
+        guard(s, user, project_id, "flag.read")
+        return review.escalations(s, settings.clock(), project_id)
+
+    @app.post("/projects/{project_id}/documents/{document_id}/rerun", status_code=202)
+    def rerun(project_id: int, document_id: int, user: User = Depends(csrf), s: Session = Depends(db)):
+        guard(s, user, project_id, "document.upload")
+        load_doc(s, project_id, document_id)
+        j = Job(project_id=project_id, document_id=document_id, state="Queued")
+        s.add(j)
+        audit.record(s, settings.clock(), user.username, "document.rerun", "ok", project_id=project_id,
+                     affected={"document_id": document_id})
+        s.flush()
+        review.reevaluate(s, settings.clock(), project_id)
+        s.commit()
+        return {"job_id": j.id}
+
+    @app.get("/projects/{project_id}/readiness")
+    def get_readiness(project_id: int, user: User = Depends(me), s: Session = Depends(db)):
+        guard(s, user, project_id, "readiness.read")
+        p = s.get(Project, project_id)
+        review.reevaluate(s, settings.clock(), project_id)
+        s.commit()
+        facts = fx.build(s, project_id)
+        acc = review.last_acceptance(s, project_id)
+        acked = review.acked_ids(s, project_id)
+        return {"state": p.state, "rule_pack": rules.RULEPACK_ID, "current_versions": review.current_versions(facts),
+                "unreviewed": review.unreviewed_count(facts),
+                "reasons": review.guard_reasons(s, p, review.current_versions(facts), rules.RULEPACK_ID),
+                "unconfirmed": [{"flag_id": f.id, "rule_id": f.rule_id, "field": f.field}
+                                for f in review.open_flags(s, project_id)
+                                if f.severity == "NeedsConfirmation" and f.id in acked]
+                if acc is not None else [],
+                "accepted_by": acc.actor if acc else None, "accepted_utc": acc.utc if acc else None}
+
+    @app.post("/projects/{project_id}/readiness/accept")
+    def accept_readiness(project_id: int, body: AcceptIn, user: User = Depends(csrf), s: Session = Depends(db)):
+        guard(s, user, project_id, "readiness.accept")  # the whole request is one BEGIN IMMEDIATE transaction
+        try:
+            dec, created = review.accept_readiness(s, settings.clock(), user, s.get(Project, project_id),
+                                                   body.expected_versions, body.rule_pack, body.reason)
+        except review.Refused as e:
+            return JSONResponse({"reasons": e.reasons}, status_code=409)
+        except review.Invalid as e:
+            s.rollback()
+            return invalid(e)
+        s.commit()
+        return {"id": dec.id, "state": "Accepted", "created": created}
+
+    @app.get("/projects/{project_id}/milestones")
+    def get_milestones(project_id: int, user: User = Depends(me), s: Session = Depends(db)):
+        guard(s, user, project_id, "readiness.read")
+        return review.milestones(s, project_id)
+
+    @app.post("/projects/{project_id}/milestones", status_code=201)
+    def post_milestone(project_id: int, body: MilestoneIn, user: User = Depends(csrf), s: Session = Depends(db)):
+        guard(s, user, project_id, "milestone.write")
+        try:
+            m = review.record_milestone(s, settings.clock(), user, s.get(Project, project_id), body.kind, body.value,
+                                        body.date, body.source_document_id)
+        except review.Invalid as e:
+            s.rollback()
+            return invalid(e)
+        s.commit()
+        return {"id": m.id}
+
+    @app.get("/queue")
+    def get_queue(status: str | None = None, owner: str | None = None, flag_type: str | None = None,
+                  due_before: str | None = None, processing: str | None = None, user: User = Depends(me),
+                  s: Session = Depends(db)):
+        return review.queue(s, user, status=status, owner=owner, flag_type=flag_type, due_before=due_before,
+                            processing=processing)
 
     @app.get("/projects/{project_id}/audit")
     def project_audit(project_id: int, user: User = Depends(me), s: Session = Depends(db)):

@@ -75,6 +75,9 @@ class DeterministicReader:
     version = "1.0"
 
     def extract(self, req: ExtractRequest) -> dict:
+        if req.slot not in lx.SLOT_FIELDS:  # CLR: free-text correspondence is read by people, not parsed
+            return {"project_id": req.project_id, "document_version_id": req.document_version_id,
+                    "extraction_run_id": req.extraction_run_id, "observations": []}
         with pdfplumber.open(io.BytesIO(req.pdf_bytes)) as pdf:
             pages = [(p.extract_text() or "", p.extract_words()) for p in pdf.pages]
         found: dict[str, tuple[str, int]] = {}  # field -> (raw, page)

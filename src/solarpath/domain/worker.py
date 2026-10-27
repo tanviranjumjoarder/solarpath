@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from ..config import Settings
 from ..db import DocumentVersion, Job, Observation, Quarantine
-from . import audit, documents, extraction, pagetext
+from . import audit, documents, extraction, pagetext, review
 from .reader import DeterministicReader, ExtractRequest
 
 EXPLAIN_CAP = 300
@@ -60,23 +60,31 @@ class Worker:
 
     # ------------------------------------------------------------ one job
     def run_job(self, job_id: int) -> None:
+        # Read, then extract with no transaction open (a provider call can take 30 s), then write.
         with self.factory() as s:
             job = s.get(Job, job_id)
             doc = s.get(DocumentVersion, job.document_id)
             raw = documents.blob_path(self.settings, doc.project_id, doc.sha256).read_bytes()
-            extractor = self._extractor()
-            run_id = f"job{job.id}-a{job.attempts}"
-            req = ExtractRequest(raw, doc.slot, str(doc.project_id), str(doc.id), run_id)
-            try:
-                payload = extractor.extract(req)
-            except (extraction.ProviderTimeout, extraction.ProviderError) as e:
-                self._attempt_failed(s, job, doc, f"{type(e).__name__}")
-                return
+            attempts, doc_id, project_id, slot = job.attempts, doc.id, doc.project_id, doc.slot
+        extractor = self._extractor()
+        run_id = f"job{job_id}-a{attempts}"
+        req = ExtractRequest(raw, slot, str(project_id), str(doc_id), run_id)
+        outcome, payload, errors = "ok", None, []
+        try:
+            payload = extractor.extract(req)
             errors = extraction.schema_errors(payload)
             if errors:
+                outcome = "quarantine"
+        except (extraction.ProviderTimeout, extraction.ProviderError) as e:
+            outcome, errors = "failed", [type(e).__name__]
+        with self.factory() as s:
+            job, doc = s.get(Job, job_id), s.get(DocumentVersion, doc_id)
+            if outcome == "failed":
+                self._attempt_failed(s, job, doc, errors[0])
+            elif outcome == "quarantine":
                 self._quarantine(s, job, doc, payload, errors)
-                return
-            self._ingest(s, job, doc, extractor, run_id, payload, raw)
+            else:
+                self._ingest(s, job, doc, extractor, run_id, payload, raw)
 
     def _attempt_failed(self, s: Session, job: Job, doc: DocumentVersion, why: str) -> None:
         job.error, job.lease_until = why, None
@@ -84,6 +92,8 @@ class Worker:
             job.state = "Queued"
         else:
             job.state, doc.state = "Failed", "Failed"  # manual review is offered, not forced
+        s.flush()
+        review.reevaluate(s, self.settings.clock(), doc.project_id)
         audit.record(s, self.settings.clock(), "system", "job.run", "retry" if job.state == "Queued" else "failed",
                      project_id=doc.project_id, affected={"job_id": job.id, "document_id": doc.id},
                      reason=why)
@@ -93,6 +103,8 @@ class Worker:
         s.add(Quarantine(job_id=job.id, payload_sha256=extraction.payload_sha(payload), errors=errors))
         job.state, job.quarantined, job.error, job.lease_until = "Failed", True, "Output failed the schema check", None
         doc.state = "Failed"
+        s.flush()
+        review.reevaluate(s, self.settings.clock(), doc.project_id)
         audit.record(s, self.settings.clock(), "system", "job.run", "quarantined", project_id=doc.project_id,
                      affected={"job_id": job.id, "document_id": doc.id}, reason="schema check failed")
         s.commit()
@@ -119,10 +131,13 @@ class Worker:
                 literal_support=(sup.ok if o["raw_text"] else None), normalized=norm, unit_status=unit_status,
                 explanation=(o.get("explanation") or "")[:EXPLAIN_CAP]))
         s.add_all(rows)  # one transaction: all candidates or none
+        review.scan_document(s, self.settings, doc)
         job.state, job.error, job.lease_until = "Succeeded", "", None
         doc.state = "UnderReview"
         audit.record(s, self.settings.clock(), "system", "job.run", "ok", project_id=doc.project_id,
                      affected={"job_id": job.id, "document_id": doc.id, "observations": len(rows)})
+        s.flush()
+        review.reevaluate(s, self.settings.clock(), doc.project_id)
         s.commit()
 
     # ------------------------------------------------------------ background thread

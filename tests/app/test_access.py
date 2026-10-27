@@ -1,4 +1,6 @@
 """TC-02 / QT-02 (FR-02, NFR-02): server-side authorization, CSRF, cookies, 127.0.0.1."""
+import re
+
 import pytest
 from fastapi.routing import APIRoute
 
@@ -6,7 +8,7 @@ from solarpath.config import Settings
 
 from .conftest import FULL_CONTEXT, pdf_bytes, upload
 
-PUBLIC = {"/login", "/health"}
+PUBLIC = {"/login", "/health", "/queue"}  # /queue is scoped to the caller's memberships (tested in test_review)
 
 
 @pytest.fixture
@@ -28,6 +30,23 @@ def matrix(project, doc):
         ("GET", f"/projects/{project}/documents/{doc}/file", None),
         ("GET", f"/projects/{project}/documents/{doc}/pages/1", None),
         ("GET", f"/projects/{project}/documents/{doc}/observations", None),
+        ("POST", f"/projects/{project}/documents/{doc}/rerun", None),
+        ("GET", f"/projects/{project}/observations", None),
+        ("POST", f"/projects/{project}/observations/1/decisions", {"json": {"action": "accept", "reason": "x"}}),
+        ("POST", f"/projects/{project}/decisions/bulk", {"json": {"observation_ids": [1], "reason": "x"}}),
+        ("GET", f"/projects/{project}/flags", None),
+        ("POST", f"/projects/{project}/flags/1/ack", {"json": {"reason": "x"}}),
+        ("POST", f"/projects/{project}/flags/1/tasks",
+         {"json": {"action": "a", "owner": "coord1", "due": "2026-10-09"}}),
+        ("GET", f"/projects/{project}/tasks", None),
+        ("PATCH", f"/projects/{project}/tasks/1", {"json": {"state": "Done"}}),
+        ("GET", f"/projects/{project}/escalations", None),
+        ("GET", f"/projects/{project}/readiness", None),
+        ("POST", f"/projects/{project}/readiness/accept", {"json": {"expected_versions": {}, "rule_pack": "RP-1.0",
+                                                                    "reason": "x"}}),
+        ("GET", f"/projects/{project}/milestones", None),
+        ("POST", f"/projects/{project}/milestones", {"json": {"kind": "permission_to_operate", "value": "x",
+                                                              "date": "2026-10-01", "source_document_id": 1}}),
         ("GET", f"/projects/{project}/jobs", None),
         ("GET", f"/projects/{project}/audit", None),
     ]
@@ -42,18 +61,10 @@ def test_every_content_route_is_in_the_matrix(app, project, doc):
                 templates.add((m, route.path))
     # Compare shapes: replace concrete ids with placeholders.
     def shape(p):
-        parts = p.split("/")
-        out = []
-        for i, seg in enumerate(parts):
-            if seg == str(project) and parts[i - 1] == "projects":
-                out.append("{project_id}")
-            elif seg == str(doc) and parts[i - 1] == "documents":
-                out.append("{document_id}")
-            elif parts[i - 1] == "pages" and seg.isdigit():
-                out.append("{page}")
-            else:
-                out.append(seg)
-        return "/".join(out)
+        for name, concrete in (("projects", project), ("documents", doc)):
+            p = re.sub(rf"/{name}/{concrete}(?=/|$)", f"/{name}/{{{name[:-1]}_id}}", p)
+        p = re.sub(r"/(observations|flags|tasks)/1(?=/|$)", lambda m: f"/{m.group(1)}/{{{m.group(1)[:-1]}_id}}", p)
+        return re.sub(r"/pages/\d+", "/pages/{page}", p)
 
     got = {(m, shape(p)) for m, p in covered}
     assert templates <= got, f"routes missing from the QT-02 matrix: {templates - got}"

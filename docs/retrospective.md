@@ -9,3 +9,8 @@
 - Went well: the oracle comparison on the 94 dev/validation documents found every layout bug (banner text inside form boxes, wrapped lines, a sentence-ending period inside "6.72 kW"). The generator's label table made L1-L3 straightforward.
 - Went badly: layout L4 exists only in the locked acceptance split, so it could not be tuned on real pack files; its tests use fresh generator records instead. That also means the 100% result says little about L4.
 - Honest limits: the reader knows the generator's wording (template bias, RISK-05). Spans point at the first unused matching occurrence on the page, so the reviewer still confirms the meaning (FR-08). Not built: ClaudeExtractor, manual entry and clarification tasks (offered in the API, built in Increment C).
+
+## Increment C (27 Oct 2026)
+- Went well: comparing flags to the oracle on 19 dev/validation projects found the key-collision bug at once. The two-reviewer race test found a real locking problem before any demo.
+- Went badly: the first full run hung for minutes because a worker thread died before a barrier; I read it as a deadlock. Lesson: run new test files with a timeout first.
+- Limits: all transactions are serialized (single-machine demo, ADR-03). The rule logic knows the pack's field names. No HTML screens yet.

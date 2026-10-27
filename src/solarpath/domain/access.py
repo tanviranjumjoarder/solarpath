@@ -13,6 +13,13 @@ PERMITTED: dict[str, set[str]] = {
     "document.upload": {"coordinator"},
     "audit.read": {"coordinator", "reviewer"},
     "job.read": {"coordinator", "reviewer"},
+    "flag.read": {"coordinator", "reviewer"},
+    "flag.ack": {"reviewer"},
+    "decision.write": {"reviewer"},
+    "task.write": {"coordinator"},
+    "readiness.read": {"coordinator", "reviewer"},
+    "readiness.accept": {"reviewer"},
+    "milestone.write": {"coordinator"},
 }
 
 

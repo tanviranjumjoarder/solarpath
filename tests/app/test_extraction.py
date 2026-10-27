@@ -249,7 +249,9 @@ def test_instruction_like_text_changes_nothing(app, login, project):
     assert set(o) == {"project_id", "account_alias", "coordinator", "next_owner", "fpl_status"}
     assert not any("ignore all previous" in (x["raw_text"] or "").lower() for x in o.values())
     after = s.get(f"/projects/{project}").json()
-    assert after == before  # project state and context untouched
+    ctx = {k: v for k, v in before.items() if k != "state"}
+    assert {k: v for k, v in after.items() if k != "state"} == ctx  # context untouched
+    assert after["state"] not in ("Accepted", "Eligible")  # the text did not make the project ready
     actions = {e["action"] for e in s.get(f"/projects/{project}/audit").json()}
     assert actions <= {"project.create", "document.upload", "job.run"}
     assert len(s.get("/projects").json()) == 1  # nothing exported or created

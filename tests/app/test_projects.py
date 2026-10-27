@@ -12,7 +12,8 @@ def test_full_context_is_kept_and_leaves_collecting(login):
     for k, v in FULL_CONTEXT.items():
         assert body[k] == v
     assert sorted(body["members"]) == ["coord1", "rev1"]
-    assert body["state"] == "Processing"  # SM-01: context complete
+    # SM-01: context complete leaves Collecting; with no evidence yet the rules (R-02) block it
+    assert body["state"] == "Blocked"
 
 
 @pytest.mark.parametrize("missing", ["jurisdiction", "utility", "checkpoint"])
@@ -42,7 +43,7 @@ def test_completing_context_moves_to_processing_and_no_check_passes_before(login
     assert s.get(f"/projects/{pid}").json()["state"] == "Collecting"
     r = s.patch(f"/projects/{pid}", json={"utility": "Florida Power & Light (FPL)"})
     assert r.status_code == 200
-    assert s.get(f"/projects/{pid}").json()["state"] == "Processing"
+    assert s.get(f"/projects/{pid}").json()["state"] == "Blocked"  # left Collecting; R-02 has nothing to pass
 
 
 def test_unknown_member_rejected(login):
