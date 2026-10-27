@@ -14,3 +14,8 @@
 - Went well: comparing flags to the oracle on 19 dev/validation projects found the key-collision bug at once. The two-reviewer race test found a real locking problem before any demo.
 - Went badly: the first full run hung for minutes because a worker thread died before a barrier; I read it as a deadlock. Lesson: run new test files with a timeout first.
 - Limits: all transactions are serialized (single-machine demo, ADR-03). The rule logic knows the pack's field names. No HTML screens yet.
+
+## Increment D (27 Oct 2026)
+- Went well: the derived Stale state made FR-19 mostly a consequence of existing logic; report bytes stay untouched because Current/Superseded is computed, not written.
+- Went badly: PKG-01 says the domain must not import the db package, and it does. I recorded DV-01 (CR-004) instead of editing the model.
+- Not done: HTML screens and the axe-core checks (NFR-06), the Dockerfile was never built, the GenAI extractor, evaluation on the locked acceptance set (EVALUATE mode), Report v3.

@@ -23,6 +23,7 @@ from ..db import (
     Project,
     ReadinessDecision,
     ReviewDecision,
+    RulePackVersion,
     Task,
     User,
 )
@@ -52,6 +53,10 @@ def scan_document(s: Session, settings, doc: DocumentVersion) -> None:
 
 
 # ------------------------------------------------------------------ flag sync and derived state
+def active_pack_id(s: Session) -> str:
+    return s.scalar(select(RulePackVersion.id).where(RulePackVersion.status == "Active")) or rules.RULEPACK_ID
+
+
 def _context(p: Project) -> dict:
     return {f: getattr(p, f) for f in projects.CONTEXT_FIELDS}
 
@@ -76,8 +81,25 @@ def reevaluate(s: Session, now, project_id: int) -> str:
         if key not in specs and fl.state == "Open":
             fl.state, fl.closed_utc = "Closed", stamp
     s.flush()
+    p.rule_pack = active_pack_id(s)
     p.state = derive_state(s, p, facts)
+    if p.state == "Stale":
+        _open_rereview_task(s, now, p)
     return p.state
+
+
+REREVIEW = "Re-review after a change to documents, context or rule pack"
+
+
+def _open_rereview_task(s: Session, now, p: Project) -> None:
+    if s.scalar(select(Task.id).where(Task.project_id == p.id, Task.flag_id.is_(None), Task.state == "Open")):
+        return
+    reviewer = s.scalar(select(User).join(Membership, Membership.user_id == User.id)
+                        .where(Membership.project_id == p.id, Membership.role == "reviewer").order_by(User.id))
+    if reviewer is not None:
+        s.add(Task(project_id=p.id, flag_id=None, action=REREVIEW, owner_id=reviewer.id,
+                   due=(now.date().isoformat()), created_utc=now.isoformat()))
+        s.flush()
 
 
 def open_flags(s: Session, project_id: int) -> list[Flag]:
@@ -110,8 +132,8 @@ def derive_state(s: Session, p: Project, facts: fx.Facts) -> str:
         return "Processing"
     acc = last_acceptance(s, p.id)
     if acc is not None:
-        same = {k: v for k, v in acc.versions.items()} == {k: v for k, v in current_versions(facts).items()}
-        return "Accepted" if same and acc.rule_pack == rules.RULEPACK_ID else "Stale"
+        same = dict(acc.versions) == current_versions(facts) and acc.context == _context(p)
+        return "Accepted" if same and acc.rule_pack == active_pack_id(s) else "Stale"
     flags = open_flags(s, p.id)
     if any(f.severity == "OutOfScope" for f in flags):
         return "OutOfScope"
@@ -204,8 +226,8 @@ def guard_reasons(s: Session, p: Project, expected: dict[str, int] | None, rule_
     stale = sorted(k for k in set(current) | set(exp) if current.get(k) != exp.get(k))
     if stale:
         reasons.append("stale_versions: " + ", ".join(stale))
-    if rule_pack != rules.RULEPACK_ID:
-        reasons.append(f"rule_pack: expected {rule_pack}, current {rules.RULEPACK_ID}")
+    if rule_pack != active_pack_id(s):
+        reasons.append(f"rule_pack: expected {rule_pack}, current {active_pack_id(s)}")
     if s.scalar(select(Job.id).where(Job.project_id == p.id, Job.state.in_(("Queued", "Processing", "Recoverable")))
                 .limit(1)):
         reasons.append("processing: extraction jobs are still running")
@@ -221,8 +243,8 @@ def guard_reasons(s: Session, p: Project, expected: dict[str, int] | None, rule_
     return reasons
 
 
-def accept_readiness(s: Session, now, user: User, p: Project, expected: dict[str, int] | None, rule_pack: str,
-                     reason: str) -> tuple[ReadinessDecision, bool]:
+def accept_readiness(s: Session, now, settings, user: User, p: Project, expected: dict[str, int] | None,
+                     rule_pack: str, reason: str) -> tuple[ReadinessDecision, bool]:
     """Runs inside a BEGIN IMMEDIATE transaction. Returns (decision, created)."""
     if not reason.strip():
         raise Invalid("a reason is required")
@@ -230,7 +252,7 @@ def accept_readiness(s: Session, now, user: User, p: Project, expected: dict[str
     facts = fx.build(s, p.id)
     prior = last_acceptance(s, p.id)
     if prior is not None and prior.versions == current_versions(facts) and prior.rule_pack == rule_pack \
-            and {k: int(v) for k, v in (expected or {}).items()} == prior.versions:
+            and prior.context == _context(p) and {k: int(v) for k, v in (expected or {}).items()} == prior.versions:
         return prior, False  # same request again: idempotent
     reasons = guard_reasons(s, p, expected, rule_pack)
     if reasons:
@@ -242,9 +264,14 @@ def accept_readiness(s: Session, now, user: User, p: Project, expected: dict[str
                    if f.severity == "NeedsConfirmation" and f.id in acks]
     dec = ReadinessDecision(project_id=p.id, actor=user.username, utc=now.isoformat(), outcome="accepted",
                             versions=current_versions(facts), rule_pack=rule_pack, reason=reason.strip()[:300],
-                            unconfirmed=unconfirmed)
+                            unconfirmed=unconfirmed, context=_context(p))
     s.add(dec)
     s.flush()
+    from . import reports  # imported here: reports reads this module
+
+    reports.create_snapshot(s, settings, p.id, dec)
+    for t in s.scalars(select(Task).where(Task.project_id == p.id, Task.flag_id.is_(None), Task.state == "Open")):
+        t.state, t.closed_utc = "Done", now.isoformat()
     audit.record(s, now, user.username, "readiness.accept", "ok", project_id=p.id,
                  versions={k: v for k, v in dec.versions.items()})
     p.state = "Accepted"

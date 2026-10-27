@@ -2,7 +2,7 @@
 
 | Backlog | Ready | Build (WIP 1) | Review (WIP 1) | Done |
 |---|---|---|---|---|
-| Increment A: evidence foundation | Stakeholder outreach (send, author) | - | Report author review | Plan and prompt |
+| | Stakeholder outreach (send, author) | - | Report author review | Plan and prompt |
 | Increment B: candidate extraction | Assignment 2 architecture (after SWE-5) | | | Source verification (W01-W08) |
 | Increment C: review and coordination | | | | Synthetic pack + validator (EV-01, EV-02) |
 | Increment D: reports and evolution | | | | Requirements 2.0 + consistency checks (EV-04) |

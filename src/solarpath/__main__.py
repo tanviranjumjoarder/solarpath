@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import secrets
+from pathlib import Path
 
 import uvicorn
 from sqlalchemy import select
@@ -33,11 +34,12 @@ def seed(settings: Settings) -> None:
     print(f"Seeded {len(DEMO)} demo users. Passwords are in {path}")
 
 
-def main() -> None:
+def main(argv=None) -> None:
     ap = argparse.ArgumentParser(prog="solarpath")
-    ap.add_argument("cmd", choices=["seed", "run"])
+    ap.add_argument("cmd", choices=["seed", "run", "backup", "restore"])
+    ap.add_argument("path", nargs="?", help="backup folder for backup and restore")
     ap.add_argument("--host", default=None)
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
     settings = Settings()
     if not settings.secret_key:
         key_file = settings.data_dir / "secret_key"
@@ -46,7 +48,13 @@ def main() -> None:
             key_file.write_text(secrets.token_urlsafe(32))
             key_file.chmod(0o600)
         settings.secret_key = key_file.read_text().strip()
-    if args.cmd == "seed":
+    if args.cmd in ("backup", "restore"):
+        from . import backup as bk
+
+        if not args.path:
+            ap.error("a folder is required")
+        print(getattr(bk, args.cmd)(settings, Path(args.path)))
+    elif args.cmd == "seed":
         seed(settings)
     else:
         seed(settings)

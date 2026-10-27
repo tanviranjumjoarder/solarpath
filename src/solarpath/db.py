@@ -194,7 +194,7 @@ class Task(Base):
     __tablename__ = "task"
     id: Mapped[int] = mapped_column(primary_key=True)
     project_id: Mapped[int] = mapped_column(ForeignKey("project.id"))
-    flag_id: Mapped[int] = mapped_column(ForeignKey("flag.id"))
+    flag_id: Mapped[int | None] = mapped_column(ForeignKey("flag.id"), nullable=True)  # None: re-review task
     action: Mapped[str] = mapped_column(String(300))
     owner_id: Mapped[int] = mapped_column(ForeignKey("user_account.id"))
     due: Mapped[str] = mapped_column(String(10))  # ISO date
@@ -217,6 +217,45 @@ class ReadinessDecision(Base):
     rule_pack: Mapped[str] = mapped_column(String(16))
     reason: Mapped[str] = mapped_column(String(300))
     unconfirmed: Mapped[list] = mapped_column(JSON, default=list)
+    context: Mapped[dict] = mapped_column(JSON, default=dict)
+
+
+class ReportSnapshot(Base):
+    """An exported report. The file is write-once; Current/Superseded is derived, never written to the file."""
+
+    __tablename__ = "report_snapshot"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    project_id: Mapped[int] = mapped_column(ForeignKey("project.id"))
+    decision_id: Mapped[int] = mapped_column(ForeignKey("readiness_decision.id"))
+    sha256: Mapped[str] = mapped_column(String(64))
+    size: Mapped[int] = mapped_column(Integer)
+    created_utc: Mapped[str] = mapped_column(String(40))
+    complete: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
+class RulePackVersion(Base):
+    __tablename__ = "rule_pack_version"
+    id: Mapped[str] = mapped_column(String(16), primary_key=True)
+    status: Mapped[str] = mapped_column(String(10))  # Proposed Active Retired
+    proposed_by: Mapped[str] = mapped_column(String(64))
+    approved_by: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    change_reason: Mapped[str] = mapped_column(String(300))
+    rules: Mapped[list] = mapped_column(JSON, default=list)
+    created_utc: Mapped[str] = mapped_column(String(40))
+    activated_utc: Mapped[str | None] = mapped_column(String(40), nullable=True)
+
+
+class ExplanationDraft(Base):
+    __tablename__ = "explanation_draft"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    project_id: Mapped[int] = mapped_column(ForeignKey("project.id"))
+    flag_id: Mapped[int] = mapped_column(ForeignKey("flag.id"))
+    kind: Mapped[str] = mapped_column(String(10))  # ai | template
+    text: Mapped[str] = mapped_column(String(1200))
+    edited: Mapped[bool] = mapped_column(Boolean, default=False)
+    state: Mapped[str] = mapped_column(String(10), default="Draft")  # Draft Approved
+    author: Mapped[str] = mapped_column(String(64))
+    approved_by: Mapped[str | None] = mapped_column(String(64), nullable=True)
 
 
 MILESTONES = ("city_final_inspection", "fpl_application_status", "bidirectional_meter", "permission_to_operate")

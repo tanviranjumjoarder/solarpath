@@ -12,15 +12,29 @@ from ..config import Settings
 from ..db import (
     SLOTS,
     DocumentVersion,
+    ExplanationDraft,
     Flag,
     Job,
     Observation,
     Project,
+    ReportSnapshot,
+    RulePackVersion,
     Task,
     User,
     make_session_factory,
 )
-from ..domain import audit, documents, pagetext, projects, review, rules, users
+from ..domain import (
+    audit,
+    deletion,
+    documents,
+    explain,
+    pagetext,
+    projects,
+    reports,
+    review,
+    rulepacks,
+    users,
+)
 from ..domain import facts as fx
 from ..domain.access import Denied, authorize
 from ..domain.worker import Worker
@@ -83,6 +97,23 @@ class MilestoneIn(BaseModel):
     source_document_id: int | None = None
 
 
+class RuleIn(BaseModel):
+    id: str
+    source: str = ""
+    applicability: str = ""
+    reason: str = ""
+
+
+class ProposalIn(BaseModel):
+    version: str
+    change_reason: str = ""
+    rules: list[RuleIn] = []
+
+
+class TextIn(BaseModel):
+    text: str
+
+
 class ProjectPatch(BaseModel):
     installer_project_id: str | None = None
     property_alias: str | None = None
@@ -129,6 +160,8 @@ def create_app(settings: Settings) -> FastAPI:
     app = FastAPI(title="SolarPath", docs_url=None, redoc_url=None, openapi_url=None)
     app.state.session_factory = factory
     app.state.settings = settings
+    with factory() as s0:
+        rulepacks.seed(s0, settings.clock())
     app.state.worker = Worker(factory, settings)
     if settings.run_worker:
         app.state.worker.start()
@@ -457,9 +490,10 @@ def create_app(settings: Settings) -> FastAPI:
         facts = fx.build(s, project_id)
         acc = review.last_acceptance(s, project_id)
         acked = review.acked_ids(s, project_id)
-        return {"state": p.state, "rule_pack": rules.RULEPACK_ID, "current_versions": review.current_versions(facts),
+        return {"state": p.state, "rule_pack": review.active_pack_id(s),
+                "current_versions": review.current_versions(facts),
                 "unreviewed": review.unreviewed_count(facts),
-                "reasons": review.guard_reasons(s, p, review.current_versions(facts), rules.RULEPACK_ID),
+                "reasons": review.guard_reasons(s, p, review.current_versions(facts), review.active_pack_id(s)),
                 "unconfirmed": [{"flag_id": f.id, "rule_id": f.rule_id, "field": f.field}
                                 for f in review.open_flags(s, project_id)
                                 if f.severity == "NeedsConfirmation" and f.id in acked]
@@ -470,7 +504,7 @@ def create_app(settings: Settings) -> FastAPI:
     def accept_readiness(project_id: int, body: AcceptIn, user: User = Depends(csrf), s: Session = Depends(db)):
         guard(s, user, project_id, "readiness.accept")  # the whole request is one BEGIN IMMEDIATE transaction
         try:
-            dec, created = review.accept_readiness(s, settings.clock(), user, s.get(Project, project_id),
+            dec, created = review.accept_readiness(s, settings.clock(), settings, user, s.get(Project, project_id),
                                                    body.expected_versions, body.rule_pack, body.reason)
         except review.Refused as e:
             return JSONResponse({"reasons": e.reasons}, status_code=409)
@@ -503,6 +537,137 @@ def create_app(settings: Settings) -> FastAPI:
                   s: Session = Depends(db)):
         return review.queue(s, user, status=status, owner=owner, flag_type=flag_type, due_before=due_before,
                             processing=processing)
+
+    # ------------------------------------------------------------ reports (FR-18, FR-19)
+    def snapshot_json(s: Session, snap: ReportSnapshot) -> dict:
+        p = s.get(Project, snap.project_id)
+        last = review.last_acceptance(s, snap.project_id)
+        current = p.state == "Accepted" and last is not None and last.id == snap.decision_id
+        return {"id": snap.id, "decision_id": snap.decision_id, "sha256": snap.sha256, "size": snap.size,
+                "created_utc": snap.created_utc, "complete": snap.complete,
+                "status": "Current" if current else "Superseded"}
+
+    @app.get("/projects/{project_id}/reports")
+    def list_reports(project_id: int, user: User = Depends(me), s: Session = Depends(db)):
+        guard(s, user, project_id, "readiness.read")
+        review.reevaluate(s, settings.clock(), project_id)
+        s.commit()
+        return [snapshot_json(s, r) for r in s.scalars(select(ReportSnapshot)
+                                                       .where(ReportSnapshot.project_id == project_id)
+                                                       .order_by(ReportSnapshot.id))]
+
+    @app.get("/projects/{project_id}/reports/{report_id}/file")
+    def report_file(project_id: int, report_id: int, user: User = Depends(me), s: Session = Depends(db)):
+        guard(s, user, project_id, "readiness.read")
+        snap = s.get(ReportSnapshot, report_id)
+        if snap is None or snap.project_id != project_id or not snap.complete:
+            raise HTTPException(404, "not found")
+        raw = (reports.snapshot_dir(settings, project_id) / f"{snap.id}.pdf").read_bytes()
+        return Response(raw, media_type="application/pdf",
+                        headers={"X-Content-Type-Options": "nosniff",
+                                 "Content-Disposition": "attachment; filename=report.pdf"})
+
+    # ------------------------------------------------------------ explanation drafts (FR-25)
+    def draft_json(d: ExplanationDraft) -> dict:
+        return {"id": d.id, "flag_id": d.flag_id, "label": explain.label(d), "text": d.text, "state": d.state,
+                "author": d.author, "approved_by": d.approved_by}
+
+    def load_draft(s: Session, pid: int, did: int) -> ExplanationDraft:
+        d = s.get(ExplanationDraft, did)
+        if d is None or d.project_id != pid:
+            raise HTTPException(404, "not found")
+        return d
+
+    @app.post("/projects/{project_id}/flags/{flag_id}/explanation", status_code=201)
+    def make_explanation(project_id: int, flag_id: int, user: User = Depends(csrf), s: Session = Depends(db)):
+        guard(s, user, project_id, "flag.ack")
+        explainer = settings.explainer_factory() if settings.explainer_factory else None
+        d = explain.draft(s, settings.clock(), user, s.get(Project, project_id), load_flag(s, project_id, flag_id),
+                          explainer)
+        s.commit()
+        return draft_json(d)
+
+    @app.patch("/projects/{project_id}/explanations/{draft_id}")
+    def edit_explanation(project_id: int, draft_id: int, body: TextIn, user: User = Depends(csrf),
+                         s: Session = Depends(db)):
+        guard(s, user, project_id, "flag.ack")
+        d = load_draft(s, project_id, draft_id)
+        if d.state != "Draft" or not body.text.strip():
+            return invalid(ValueError("only a non-empty draft can be edited"))
+        d.text, d.edited = body.text.strip()[:1200], True
+        s.commit()
+        return draft_json(d)
+
+    @app.post("/projects/{project_id}/explanations/{draft_id}/approve")
+    def approve_explanation(project_id: int, draft_id: int, user: User = Depends(csrf), s: Session = Depends(db)):
+        guard(s, user, project_id, "flag.ack")
+        d = load_draft(s, project_id, draft_id)
+        d.state, d.approved_by = "Approved", user.username
+        audit.record(s, settings.clock(), user.username, "explanation.approve", "ok", project_id=project_id,
+                     affected={"draft_id": d.id})
+        s.commit()
+        return draft_json(d)
+
+    # ------------------------------------------------------------ deletion (NFR-13)
+    @app.delete("/projects/{project_id}")
+    def delete_project(project_id: int, user: User = Depends(csrf), s: Session = Depends(db)):
+        if user.role != "admin":
+            audit.record(s, settings.clock(), user.username, "project.delete", "denied",
+                         project_id=project_id if s.get(Project, project_id) else None)
+            s.commit()
+            raise Denied("project.delete")
+        if s.get(Project, project_id) is None:
+            raise HTTPException(404, "not found")
+        deletion.delete_project(s, settings, user, project_id)
+        return {"deleted": project_id}
+
+    # ------------------------------------------------------------ rule-pack change control (FR-23)
+    def require_role(user: User, role: str, action: str, s: Session):
+        if user.role != role:
+            audit.record(s, settings.clock(), user.username, action, "denied")
+            s.commit()
+            raise Denied(action)
+
+    @app.post("/rulepacks", status_code=201)
+    def propose_pack(body: ProposalIn, user: User = Depends(csrf), s: Session = Depends(db)):
+        require_role(user, "maintainer", "rulepack.propose", s)
+        try:
+            rulepacks.propose(s, settings.clock(), user, body.version, body.change_reason,
+                              [r.model_dump() for r in body.rules])
+        except rulepacks.Invalid as e:
+            s.rollback()
+            return invalid(e)
+        s.commit()
+        return {"id": body.version, "status": "Proposed"}
+
+    @app.get("/rulepacks")
+    def list_packs(user: User = Depends(me), s: Session = Depends(db)):
+        if user.role not in ("maintainer", "admin"):
+            raise Denied("rulepack.read")
+        return [{"id": r.id, "status": r.status, "proposed_by": r.proposed_by, "approved_by": r.approved_by,
+                 "change_reason": r.change_reason, "rules": r.rules}
+                for r in s.scalars(select(RulePackVersion).order_by(RulePackVersion.created_utc, RulePackVersion.id))]
+
+    @app.get("/rulepacks/audit")
+    def pack_audit(user: User = Depends(me), s: Session = Depends(db)):
+        if user.role not in ("maintainer", "admin"):
+            raise Denied("rulepack.read")
+        from ..db import AuditEvent
+
+        rows = s.scalars(select(AuditEvent).where(AuditEvent.action.like("rulepack.%")).order_by(AuditEvent.id))
+        return [{"id": e.id, "utc": e.utc, "actor": e.actor, "action": e.action, "outcome": e.outcome,
+                 "affected": e.affected} for e in rows]
+
+    @app.post("/rulepacks/{pack_id}/activate")
+    def activate_pack(pack_id: str, user: User = Depends(csrf), s: Session = Depends(db)):
+        require_role(user, "admin", "rulepack.activate", s)
+        try:
+            stale = rulepacks.activate(s, settings.clock(), user, pack_id)
+        except rulepacks.Invalid as e:
+            s.rollback()
+            return invalid(e)
+        s.commit()
+        return {"id": pack_id, "status": "Active", "stale_projects": stale}
 
     @app.get("/projects/{project_id}/audit")
     def project_audit(project_id: int, user: User = Depends(me), s: Session = Depends(db)):

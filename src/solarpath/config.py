@@ -25,6 +25,7 @@ class Settings:
     lease_seconds: int = 60
     max_attempts: int = 2  # NFR-09
     poll_seconds: float = 0.5
+    explainer_factory: Callable[[], object] | None = None  # AI explanation drafts: off unless provided
     extractor_factory: Callable[[], object] | None = None  # default: DeterministicReader
 
     def __post_init__(self):

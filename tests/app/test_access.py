@@ -8,7 +8,9 @@ from solarpath.config import Settings
 
 from .conftest import FULL_CONTEXT, pdf_bytes, upload
 
-PUBLIC = {"/login", "/health", "/queue"}  # /queue is scoped to the caller's memberships (tested in test_review)
+# /queue is scoped to the caller's memberships and /rulepacks* are role-gated, not project-scoped
+# (both are tested in test_review and test_evolution)
+PUBLIC = {"/login", "/health", "/queue", "/rulepacks", "/rulepacks/audit", "/rulepacks/{pack_id}/activate"}
 
 
 @pytest.fixture
@@ -44,6 +46,12 @@ def matrix(project, doc):
         ("GET", f"/projects/{project}/readiness", None),
         ("POST", f"/projects/{project}/readiness/accept", {"json": {"expected_versions": {}, "rule_pack": "RP-1.0",
                                                                     "reason": "x"}}),
+        ("GET", f"/projects/{project}/reports", None),
+        ("GET", f"/projects/{project}/reports/1/file", None),
+        ("POST", f"/projects/{project}/flags/1/explanation", None),
+        ("PATCH", f"/projects/{project}/explanations/1", {"json": {"text": "x"}}),
+        ("POST", f"/projects/{project}/explanations/1/approve", None),
+        ("DELETE", f"/projects/{project}", None),
         ("GET", f"/projects/{project}/milestones", None),
         ("POST", f"/projects/{project}/milestones", {"json": {"kind": "permission_to_operate", "value": "x",
                                                               "date": "2026-10-01", "source_document_id": 1}}),
@@ -63,7 +71,10 @@ def test_every_content_route_is_in_the_matrix(app, project, doc):
     def shape(p):
         for name, concrete in (("projects", project), ("documents", doc)):
             p = re.sub(rf"/{name}/{concrete}(?=/|$)", f"/{name}/{{{name[:-1]}_id}}", p)
-        p = re.sub(r"/(observations|flags|tasks)/1(?=/|$)", lambda m: f"/{m.group(1)}/{{{m.group(1)[:-1]}_id}}", p)
+        names = {"observations": "observation_id", "flags": "flag_id", "tasks": "task_id", "reports": "report_id",
+                 "explanations": "draft_id"}
+        p = re.sub(r"/(observations|flags|tasks|reports|explanations)/1(?=/|$)",
+                   lambda m: f"/{m.group(1)}/{{{names[m.group(1)]}}}", p)
         return re.sub(r"/pages/\d+", "/pages/{page}", p)
 
     got = {(m, shape(p)) for m, p in covered}

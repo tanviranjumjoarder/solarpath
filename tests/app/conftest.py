@@ -25,6 +25,8 @@ USERS = {
     "coord2": "coordinator",
     "rev1": "reviewer",
     "rev2": "reviewer",
+    "maint1": "maintainer",
+    "admin1": "admin",
 }
 
 FULL_CONTEXT = {
@@ -98,6 +100,10 @@ class Session:
     def post(self, url, **kw):
         kw["headers"] = self._h(kw.get("headers"))
         return self.c.post(url, **kw)
+
+    def delete(self, url, **kw):
+        kw["headers"] = self._h(kw.get("headers"))
+        return self.c.delete(url, **kw)
 
     def patch(self, url, **kw):
         kw["headers"] = self._h(kw.get("headers"))
@@ -186,7 +192,7 @@ def find_doc(s, pid, slot):
 
 def review_all(rev, pid, reason="checked against the source page"):
     obs = rev.get(f"/projects/{pid}/observations").json()
-    ids = [o["id"] for o in obs if o["required"] and o["review_state"] != "Accepted"]
+    ids = [o["id"] for o in obs if o["required"] and o["review_state"] not in ("Accepted", "Corrected")]
     if ids:
         r = rev.post(f"/projects/{pid}/decisions/bulk", json={"observation_ids": ids, "action": "accept",
                                                               "reason": reason})

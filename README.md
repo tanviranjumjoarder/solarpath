@@ -2,7 +2,7 @@
 
 Evidence readiness review before the final FPL net-metering submission: a requirements baseline, UML models and a synthetic evidence pack for CEN5035 / CEN 4010 Assignment 1 (Tanvir Anjum Joarder, Florida Atlantic University, Fall 2026).
 
-> **Status:** analysis and design baseline. No application code exists yet; the software is built in the final project (Increments A-D). Every number in the report comes from files in this repository.
+> **Status:** analysis and design baseline plus the final-project application, Increments A-D (JSON API, no HTML screens yet). See `docs/retrospective.md` for what is built and what is not. Every number in the report comes from files in this repository.
 
 ## What is here
 
@@ -33,3 +33,13 @@ PlantUML 1.2026.8 and a Java runtime are needed to re-render diagrams (`plantuml
 ## Data policy
 
 All project documents are synthetic and every page is stamped *SYNTHETIC EDUCATIONAL DATA - NOT VALID FOR SUBMISSION*. Public sources are cited, hashed and not redistributed (`sources_cache/` is git-ignored). The application must never read `data/oracle/` or `data/events/`.
+
+## Run the application (Increments A-D)
+
+```sh
+make setup   # Python 3.12 venv, pinned packages
+make run     # seeds demo users (passwords in var/demo_users.txt) and serves http://127.0.0.1:8000
+make check   # ruff + tests + 80% coverage gate on solarpath.domain
+```
+
+Backup and restore: `python -m solarpath backup DIR` and `python -m solarpath restore DIR`.
