@@ -34,12 +34,40 @@ PlantUML 1.2026.8 and a Java runtime are needed to re-render diagrams (`plantuml
 
 All project documents are synthetic and every page is stamped *SYNTHETIC EDUCATIONAL DATA - NOT VALID FOR SUBMISSION*. Public sources are cited, hashed and not redistributed (`sources_cache/` is git-ignored). The application must never read `data/oracle/` or `data/events/`.
 
-## Run the application (Increments A-D)
+## Run the application
 
 ```sh
-make setup   # Python 3.12 venv, pinned packages
-make run     # seeds demo users (passwords in var/demo_users.txt) and serves http://127.0.0.1:8000
-make check   # ruff + tests + 80% coverage gate on solarpath.domain
+make setup                              # Python 3.12 venv and pinned packages
+PYTHONPATH=src .venv/bin/python -m solarpath demo   # optional: 5 synthetic demo projects
+make run                                # http://127.0.0.1:8000  (bound to this machine only)
 ```
 
-Backup and restore: `python -m solarpath backup DIR` and `python -m solarpath restore DIR`.
+Demo sign-ins are created on first start; their random passwords are in `var/demo_users.txt` (git-ignored):
+`coordinator1`, `coordinator2` (coordinators), `reviewer1` (reviewer), `maintainer1` (rule maintainer), `admin1` (administrator).
+
+| Screen | Who | What it does |
+|---|---|---|
+| Queue (`/ui`) | coordinator, reviewer | Projects you belong to, filtered by status, flag rule, owner, due date, extraction state |
+| Project page | coordinator, reviewer | Documents and upload, flags with tasks and escalation, extracted values with review decisions, readiness guard, external milestones, reports, audit |
+| Source viewer | coordinator, reviewer | The page text with the cited value highlighted |
+| Rule packs | maintainer, administrator | Propose a version; a different person activates it |
+| Settings | administrator | Backup instructions, AI status, project deletion |
+
+The JSON API behind the screens is under `/projects`, `/queue` and `/rulepacks` (same authorization).
+
+### AI agents (off by default)
+
+Three GenAI capabilities are built (`src/solarpath/adapters/claude.py`): the candidate extractor, the slot checker and the
+flag-explanation drafter. They run only when both `ANTHROPIC_API_KEY` and `SOLARPATH_AI=on` are set (see `.env.example`).
+Model `claude-opus-5-5` by default, no tools, one document per call, server-side refusal fallback, a USD 2.00 cost cap
+per project per day, and a provenance row per call (`ai_call` table, no text). Without a key the deterministic reader,
+the rule-based slot check and template explanations are used. **The agents were tested against a fake client only;
+they have not been run against the real API.**
+
+### Other commands
+
+```sh
+make check                                                  # lint + tests + 80% domain coverage gate
+PYTHONPATH=src .venv/bin/python -m solarpath backup FOLDER  # then: restore FOLDER
+.venv/bin/python tools/evaluate.py                          # one-time evaluation on the locked acceptance set
+```

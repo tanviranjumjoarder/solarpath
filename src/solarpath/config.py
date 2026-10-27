@@ -25,11 +25,18 @@ class Settings:
     lease_seconds: int = 60
     max_attempts: int = 2  # NFR-09
     poll_seconds: float = 0.5
+    ai_model: str = field(default_factory=lambda: os.environ.get("SOLARPATH_AI_MODEL", ""))
+    ai_batch_cap_usd: str = "2.00"  # NFR-12
+    slot_checker_factory: Callable[[], object] | None = None
     explainer_factory: Callable[[], object] | None = None  # AI explanation drafts: off unless provided
     extractor_factory: Callable[[], object] | None = None  # default: DeterministicReader
 
     def __post_init__(self):
         self.data_dir = Path(self.data_dir)
+
+    @property
+    def ai_enabled(self) -> bool:
+        return bool(os.environ.get("ANTHROPIC_API_KEY")) and os.environ.get("SOLARPATH_AI", "off") == "on"
 
     @property
     def db_path(self) -> Path:

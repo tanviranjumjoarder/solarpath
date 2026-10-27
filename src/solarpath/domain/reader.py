@@ -32,6 +32,18 @@ class ExtractRequest:
     extraction_run_id: str
 
 
+TITLE_SLOTS = {"Net Metering Application Summary": "APP", "Equipment Specification Summary": "EQS",
+               "System Information Sheet": "SLD", "Permit and Inspection Status Record": "PMT",
+               "Coordinator Handoff": "HND", "Clarification Correspondence": "CLR"}
+
+
+def slot_from_title(text: str) -> str:
+    """Rule-based slot check: the document's own title line, or UNKNOWN (never a guess)."""
+    head = "\n".join(text.splitlines()[:6])
+    hits = {slot for title, slot in TITLE_SLOTS.items() if title in head}
+    return hits.pop() if len(hits) == 1 else "UNKNOWN"
+
+
 def date_status(raw: str) -> str:
     """dd/mm vs mm/dd cannot be told apart when both parts are 12 or less and differ."""
     m = SLASH_DATE.match(raw or "")

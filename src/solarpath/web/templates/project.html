@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+{% block title %}{{ p.installer_project_id or "Project" }}{% endblock %}
+{% block head %}{% if processing %}<meta http-equiv="refresh" content="3">{% endif %}{% endblock %}
+{% block content %}
+<p><a href="/ui">← Queue</a></p>
+<h1>{{ p.installer_project_id or ("Project " ~ p.id) }} {{ badge(state) }}</h1>
+<p class="sub">{{ p.service_address }} · {{ p.jurisdiction or "jurisdiction not stated" }} · {{ p.utility or "utility not stated" }} · checkpoint {{ p.checkpoint or "not stated" }} · rule pack {{ rule_pack }}</p>
+<p class="legend sub"><span class="who-human">● Human decision</span><span class="who-rule">● Rule result</span><span class="who-ai">● Extractor candidate</span></p>
+{% if processing %}<div class="msg ok" role="status">Extraction is running. This page refreshes every 3 seconds.</div>{% endif %}
+
+<div class="kpis">
+  <div class="kpi"><b>{{ docs|selectattr("is_current")|list|length }}</b><small>current documents</small></div>
+  <div class="kpi"><b>{{ open_flags|length }}</b><small>open flags</small></div>
+  <div class="kpi"><b>{{ unreviewed }}</b><small>values to review</small></div>
+  <div class="kpi"><b>{{ escalations|length }}</b><small>escalations</small></div>
+</div>
+
+<!-- ============================================================ readiness -->
+<section class="panel" aria-labelledby="h-ready">
+  <h2 id="h-ready">Internal readiness</h2>
+  {% if state == "Accepted" %}
+    <p>{{ badge("Accepted") }} by <span class="who-human">{{ accepted_by }}</span> at {{ accepted_utc }}. External statuses stay separate below.</p>
+  {% else %}
+    {% if reasons %}<p>Readiness cannot be accepted yet:</p><ul class="reasons">{% for r in reasons %}<li>{{ r }}</li>{% endfor %}</ul>
+    {% else %}<p>{{ badge("Eligible") }} Every guard condition holds.</p>{% endif %}
+  {% endif %}
+  {% if is_rev and state != "Accepted" %}
+  <form method="post" action="/ui/projects/{{ p.id }}/accept">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    {% for slot, did in versions.items() %}<input type="hidden" name="v_{{ slot }}" value="{{ did }}">{% endfor %}
+    <input type="hidden" name="rule_pack" value="{{ rule_pack }}">
+    <label for="accept-reason">Reason for accepting</label>
+    <input id="accept-reason" name="reason" type="text" required>
+    <p><button type="submit" {% if reasons %}aria-describedby="h-ready"{% endif %}>Accept internal readiness</button>
+    <small class="sub">The server re-checks every condition at the moment you submit, against the versions shown on this page.</small></p>
+  </form>
+  {% endif %}
+</section>
+
+<!-- ============================================================ flags -->
+<section class="panel" aria-labelledby="h-flags">
+  <h2 id="h-flags">Flags</h2>
+  {% if not open_flags %}<p>{{ badge("Closed") }} No open flags.</p>{% else %}
+  <div class="tbl-wrap"><table>
+  <thead><tr><th scope="col">Rule</th><th scope="col">Severity</th><th scope="col">Field</th><th scope="col">Sources</th><th scope="col">What it means</th><th scope="col">Follow-up</th></tr></thead>
+  <tbody>
+  {% for f in open_flags %}
+  <tr>
+    <td class="who-rule">{{ f.rule_id }}</td>
+    <td>{{ badge(f.severity) }}{% if f.state == "Closed" %} {{ badge("Closed") }}{% endif %}{% if f.acknowledged %} <span class="badge b-ok">Acknowledged</span>{% endif %}</td>
+    <td>{{ f.field }}{% if f.status %} ({{ f.status }}){% endif %}</td>
+    <td>{{ f.docs|join(", ") or "—" }}{% for s in f.sources %}<br><small>{{ s.slot }} p.{{ s.page }}: {{ s.value }}</small>{% endfor %}</td>
+    <td>{{ f.message }}{% if f.cited_sources %}<br><small>Source: {{ f.cited_sources|join(", ") }}</small>{% endif %}
+      {% for d in f.drafts %}
+      <div class="panel" style="margin:8px 0;padding:8px">
+        <b class="{{ 'who-ai' if d.kind == 'ai' else 'who-rule' }}">{{ d.label }}</b> {{ badge(d.state) }}
+        <p>{{ d.text }}</p>
+        {% if is_rev and d.state == "Draft" %}
+        <details><summary>Edit or approve</summary>
+          <form method="post" action="/ui/projects/{{ p.id }}/explanations/{{ d.id }}/edit">
+            <input type="hidden" name="csrf_token" value="{{ csrf }}">
+            <label for="ex-{{ d.id }}">Text</label><textarea id="ex-{{ d.id }}" name="text">{{ d.text }}</textarea>
+            <button class="small secondary" type="submit">Save edit</button></form>
+          <form class="inline" method="post" action="/ui/projects/{{ p.id }}/explanations/{{ d.id }}/approve">
+            <input type="hidden" name="csrf_token" value="{{ csrf }}"><button class="small" type="submit">Approve for the report</button></form>
+        </details>{% endif %}
+      </div>
+      {% endfor %}
+    </td>
+    <td>
+      {% for t in f.tasks %}<div>{{ badge(t.state) }} {{ t.action }} — {{ t.owner }}, due {{ t.due }}
+        {% if is_coord and t.state == "Open" %}<form class="inline" method="post" action="/ui/projects/{{ p.id }}/tasks/{{ t.id }}/done">
+          <input type="hidden" name="csrf_token" value="{{ csrf }}"><button class="small secondary" type="submit">Mark task done</button></form>{% endif %}</div>{% endfor %}
+      {% if f.state == "Open" %}
+        {% if is_coord and f.severity in ("Blocking", "Unresolved") %}
+        <details><summary>Assign next action</summary>
+          <form method="post" action="/ui/projects/{{ p.id }}/flags/{{ f.id }}/task">
+            <input type="hidden" name="csrf_token" value="{{ csrf }}">
+            <label for="ta-{{ f.id }}">Action</label><input id="ta-{{ f.id }}" name="action" type="text" required>
+            <label for="to-{{ f.id }}">Owner</label><select id="to-{{ f.id }}" name="owner">{% for m in members %}<option>{{ m }}</option>{% endfor %}</select>
+            <label for="td-{{ f.id }}">Due</label><input id="td-{{ f.id }}" name="due" type="date" required>
+            <button class="small" type="submit">Assign</button></form></details>
+        {% endif %}
+        {% if is_rev and f.severity in ("NeedsConfirmation", "Review") and not f.acknowledged %}
+        <details><summary>Acknowledge</summary>
+          <form method="post" action="/ui/projects/{{ p.id }}/flags/{{ f.id }}/ack">
+            <input type="hidden" name="csrf_token" value="{{ csrf }}">
+            <label for="ak-{{ f.id }}">Reason</label><input id="ak-{{ f.id }}" name="reason" type="text" required>
+            <button class="small" type="submit">Acknowledge</button></form></details>
+        {% endif %}
+        {% if is_rev %}<form method="post" action="/ui/projects/{{ p.id }}/flags/{{ f.id }}/explain">
+          <input type="hidden" name="csrf_token" value="{{ csrf }}"><button class="small secondary" type="submit">Draft an explanation</button></form>{% endif %}
+      {% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody></table></div>{% endif %}
+  {% set closed = flags|selectattr("state", "equalto", "Closed")|list %}
+  {% if closed %}<details><summary>Closed flags ({{ closed|length }}): history</summary><ul>
+  {% for f in closed %}<li>{{ f.rule_id }} {{ f.field }}: closed by re-evaluation. {{ f.message }}</li>{% endfor %}</ul></details>{% endif %}
+  {% if escalations %}<h3>Escalation queue</h3><ul>{% for e in escalations %}<li>{{ badge(e.kind) }} flag #{{ e.flag_id }}{% if e.task_id %}, task #{{ e.task_id }} due {{ e.due }} ({{ e.owner }}){% else %} has no owner{% endif %}</li>{% endfor %}</ul>{% endif %}
+  {% set rr = tasks|selectattr("flag_id", "none")|selectattr("state", "equalto", "Open")|list %}
+  {% if rr %}<h3>Re-review</h3>{% for t in rr %}<p>{{ badge("Stale") }} {{ t.action }} — {{ t.owner }}</p>{% endfor %}{% endif %}
+</section>
+
+<!-- ============================================================ documents -->
+<section class="panel" aria-labelledby="h-docs">
+  <h2 id="h-docs">Evidence documents</h2>
+  <div class="tbl-wrap"><table>
+  <thead><tr><th scope="col">Slot</th><th scope="col">Version</th><th scope="col">File</th><th scope="col">Pages</th><th scope="col">Received (UTC)</th><th scope="col">State</th><th scope="col">Hash</th><th scope="col"></th></tr></thead>
+  <tbody>{% for d in docs %}<tr>
+    <td>{{ d.slot }}</td><td>v{{ d.version }} {% if d.is_current %}{{ badge("Current") }}{% else %}{{ badge("Superseded") }}{% endif %}</td>
+    <td><a href="/ui/projects/{{ p.id }}/documents/{{ d.id }}?page=1">{{ d.filename }}</a></td><td>{{ d.pages }}</td>
+    <td class="mono">{{ d.received_utc[:19] }}</td><td>{{ badge(d.state) }}{% if d.job and d.job.state == "Failed" %}<br><small>Extraction failed; values can be entered by hand below.</small>{% endif %}</td>
+    <td class="mono">{{ d.sha256[:16] }}…</td>
+    <td>{% if is_coord and d.is_current %}<form class="inline" method="post" action="/ui/projects/{{ p.id }}/documents/{{ d.id }}/rerun"><input type="hidden" name="csrf_token" value="{{ csrf }}"><button class="small secondary" type="submit">Re-run extraction</button></form>{% endif %}
+      {% if is_rev and d.is_current and d.fields %}<details><summary>Enter a value by hand</summary>
+      <form method="post" action="/ui/projects/{{ p.id }}/documents/{{ d.id }}/manual">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <label for="mf-{{ d.id }}">Field</label><select id="mf-{{ d.id }}" name="field">{% for f in d.fields %}<option>{{ f }}</option>{% endfor %}</select>
+        <label for="mv-{{ d.id }}">Value as written on the page</label><input id="mv-{{ d.id }}" name="value" type="text" required>
+        <label for="mp-{{ d.id }}">Page</label><input id="mp-{{ d.id }}" name="page" type="number" min="1" max="{{ d.pages }}" value="1" required>
+        <label for="mr-{{ d.id }}">Reason</label><input id="mr-{{ d.id }}" name="reason" type="text" required>
+        <p><button class="small" type="submit">Record value</button></p></form></details>{% endif %}</td>
+  </tr>{% else %}<tr><td colspan="8">No documents yet.</td></tr>{% endfor %}</tbody></table></div>
+  {% if is_coord %}
+  <form method="post" action="/ui/projects/{{ p.id }}/upload" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <div class="row">
+      <div><label for="up-slot">Slot</label><select id="up-slot" name="slot">{% for s, title in slots %}<option value="{{ s }}">{{ s }} — {{ title }}</option>{% endfor %}</select></div>
+      <div><label for="up-file">PDF file (max 10 MiB, 20 pages)</label><input id="up-file" name="file" type="file" accept="application/pdf" required></div>
+      <div><label><input type="checkbox" name="revision" value="1"> This replaces the current version of the slot</label></div>
+      <div><button type="submit">Upload</button></div>
+    </div>
+  </form>
+  {% endif %}
+</section>
+
+<!-- ============================================================ observations -->
+<section class="panel" aria-labelledby="h-obs">
+  <h2 id="h-obs">Extracted values</h2>
+  <p class="sub">Candidates start Unreviewed. Only values the rules read are required. Every value links to its page.</p>
+  {% for slot, rows in obs_by_slot %}
+  <h3>{{ slot }}</h3>
+  <form method="post" action="/ui/projects/{{ p.id }}/accept-values" id="bulk-{{ slot }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+  </form>
+  <div class="tbl-wrap"><table>
+  <thead><tr>{% if is_rev %}<th scope="col"><span class="sub">Select</span></th>{% endif %}<th scope="col">Field</th><th scope="col">Value</th><th scope="col">Status</th><th scope="col">Review</th><th scope="col">Source</th>{% if is_rev %}<th scope="col">Decide</th>{% endif %}</tr></thead>
+  <tbody>{% for o in rows %}<tr>
+    {% if is_rev %}<td>{% if o.review_state in ("Unreviewed", "Stale") %}<input type="checkbox" form="bulk-{{ slot }}" name="ids" value="{{ o.id }}" aria-label="Select {{ o.field }}">{% endif %}</td>{% endif %}
+    <td>{{ o.field }}{% if o.required %} <small class="sub">(required)</small>{% endif %}</td>
+    <td>{% if o.review_state == "Corrected" %}<span class="who-human">{{ o.effective_value }}</span><br><small>candidate: {{ o.raw_text or "—" }}</small>
+        {% else %}<span class="who-ai">{{ o.raw_text or "—" }}</span>{% endif %}
+        {% if o.normalized and o.normalized != o.raw_text %}<br><small>normalized {{ o.normalized }}</small>{% endif %}
+        {% if o.unit_status != "Ok" %} {{ badge(o.unit_status) }}{% endif %}</td>
+    <td>{{ badge(o.effective_status) }}</td>
+    <td>{{ badge(o.review_state) }}</td>
+    <td><a href="/ui/projects/{{ p.id }}/documents/{{ o.document_id }}?page={{ o.page }}&amp;obs={{ o.id }}">page {{ o.page }}</a><br><small>{{ o.extractor }} {{ o.extractor_version }}</small></td>
+    {% if is_rev %}<td><details><summary>Decide</summary>
+      <form method="post" action="/ui/projects/{{ p.id }}/observations/{{ o.id }}/decide">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <label for="a-{{ o.id }}">Decision</label>
+        <select id="a-{{ o.id }}" name="action"><option value="accept">Accept as shown</option><option value="correct">Correct the value</option><option value="manual">Enter by hand</option><option value="reject">Reject</option></select>
+        <label for="r-{{ o.id }}">Reason</label><input id="r-{{ o.id }}" name="reason" type="text" required>
+        <label for="c-{{ o.id }}">Corrected value (correct / enter by hand)</label><input id="c-{{ o.id }}" name="corrected_raw" type="text">
+        <div class="row"><div><label for="sd-{{ o.id }}">Source document</label>
+          <select id="sd-{{ o.id }}" name="source_document_id"><option value="">—</option>{% for d in docs %}<option value="{{ d.id }}">{{ d.slot }} v{{ d.version }}</option>{% endfor %}</select></div>
+          <div><label for="sp-{{ o.id }}">Page</label><input id="sp-{{ o.id }}" name="source_page" type="number" min="1" value="{{ o.page }}"></div></div>
+        <p><button class="small" type="submit">Record decision</button></p>
+      </form></details></td>{% endif %}
+  </tr>{% endfor %}</tbody></table></div>
+  {% if is_rev %}<p><label for="bulk-reason-{{ slot }}">Reason for the selected values</label>
+    <input id="bulk-reason-{{ slot }}" form="bulk-{{ slot }}" name="reason" type="text" placeholder="checked each value against its page">
+    <button class="small" type="submit" form="bulk-{{ slot }}">Accept selected values</button></p>{% endif %}
+  {% else %}<p>No extracted values yet.</p>{% endfor %}
+</section>
+
+<!-- ============================================================ external + reports -->
+<div class="grid">
+<section class="panel" aria-labelledby="h-ext">
+  <h2 id="h-ext">External milestones</h2>
+  <p class="sub">Recorded by the coordinator from a source document. SolarPath never submits to the city or FPL.</p>
+  <table><tbody>{% for m in milestones %}<tr><th scope="row">{{ m.kind.replace("_", " ") }}</th><td>{{ m.value }}{% if m.date %} ({{ m.date }}){% endif %}</td></tr>{% endfor %}</tbody></table>
+  {% if is_coord %}<details><summary>Record a milestone</summary>
+  <form method="post" action="/ui/projects/{{ p.id }}/milestones">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <label for="mk">Milestone</label><select id="mk" name="kind">{% for m in milestones %}<option value="{{ m.kind }}">{{ m.kind.replace("_", " ") }}</option>{% endfor %}</select>
+    <label for="mv">Value</label><input id="mv" name="value" type="text" required>
+    <label for="md">Date</label><input id="md" name="date" type="date" required>
+    <label for="ms">Source document</label><select id="ms" name="source_document_id" required>{% for d in docs %}<option value="{{ d.id }}">{{ d.slot }} v{{ d.version }}</option>{% endfor %}</select>
+    <p><button class="small" type="submit">Record</button></p></form></details>{% endif %}
+</section>
+<section class="panel" aria-labelledby="h-rep">
+  <h2 id="h-rep">Reports</h2>
+  {% for r in reports %}<p>{{ badge(r.status) }} <a href="/projects/{{ p.id }}/reports/{{ r.id }}/file">Report #{{ r.id }}</a> · {{ r.created_utc[:19] }}<br><span class="mono">sha256 {{ r.sha256 }}</span></p>
+  {% else %}<p>No report yet. One is exported when a reviewer accepts readiness.</p>{% endfor %}
+  <p><a href="/ui/projects/{{ p.id }}/audit">Audit trail</a></p>
+</section>
+</div>
+
+{% if is_coord %}
+<details class="panel"><summary>Edit project context</summary>
+<form method="post" action="/ui/projects/{{ p.id }}/context">
+  <input type="hidden" name="csrf_token" value="{{ csrf }}">
+  <div class="grid">{% for name, label, value in context_fields %}<div><label for="cx-{{ name }}">{{ label }}</label><input id="cx-{{ name }}" name="{{ name }}" type="text" value="{{ value or '' }}"></div>{% endfor %}</div>
+  <p><button type="submit">Save context</button> <small class="sub">A change after acceptance makes readiness Stale.</small></p>
+</form></details>
+{% endif %}
+{% endblock %}

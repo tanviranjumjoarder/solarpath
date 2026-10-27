@@ -10,6 +10,6 @@ test:
 	. .venv/bin/activate && python -m pytest tests -q
 
 check:
-	. .venv/bin/activate && ruff check src tests/app && python -m pytest tests -q --cov=solarpath.domain --cov-fail-under=80
+	. .venv/bin/activate && ruff check src tests/app tests/browser && python -m pytest tests -q --cov=solarpath.domain --cov-fail-under=80
 
 .PHONY: setup run test check

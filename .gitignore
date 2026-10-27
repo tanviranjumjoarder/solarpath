@@ -8,3 +8,4 @@ sources_cache/
 docs/report/out/*.zip
 var/
 .coverage
+junit.xml

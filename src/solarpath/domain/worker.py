@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from ..config import Settings
 from ..db import DocumentVersion, Job, Observation, Quarantine
-from . import audit, documents, extraction, pagetext, review
+from . import aicalls, audit, documents, extraction, pagetext, review
 from .reader import DeterministicReader, ExtractRequest
 
 EXPLAIN_CAP = 300
@@ -68,6 +68,15 @@ class Worker:
             attempts, doc_id, project_id, slot = job.attempts, doc.id, doc.project_id, doc.slot
         extractor = self._extractor()
         run_id = f"job{job_id}-a{attempts}"
+        if getattr(extractor, "uses_ai", False):
+            with self.factory() as s:
+                capped = aicalls.cap_reached(s, project_id, self.settings.clock(), self.settings.ai_batch_cap_usd)
+            if capped:  # NFR-12: no new call at the cap; the job fails visibly and manual entry stays open
+                with self.factory() as s:
+                    job, doc = s.get(Job, job_id), s.get(DocumentVersion, doc_id)
+                    job.attempts = self.settings.max_attempts
+                    self._attempt_failed(s, job, doc, "cost cap reached")
+                return
         req = ExtractRequest(raw, slot, str(project_id), str(doc_id), run_id)
         outcome, payload, errors = "ok", None, []
         try:
@@ -79,12 +88,33 @@ class Worker:
             outcome, errors = "failed", [type(e).__name__]
         with self.factory() as s:
             job, doc = s.get(Job, job_id), s.get(DocumentVersion, doc_id)
+            aicalls.record(s, self.settings.clock(), project_id, getattr(extractor, "last_call", None),
+                           review.active_pack_id(s), document_id=doc_id, document_sha256=doc.sha256,
+                           attempt=attempts)
+            self._check_slot(s, doc, raw)
             if outcome == "failed":
                 self._attempt_failed(s, job, doc, errors[0])
             elif outcome == "quarantine":
                 self._quarantine(s, job, doc, payload, errors)
             else:
                 self._ingest(s, job, doc, extractor, run_id, payload, raw)
+
+    def _check_slot(self, s: Session, doc: DocumentVersion, raw: bytes) -> None:
+        """Does the document look like the slot it was uploaded to? Advisory only; a person decides."""
+        from .reader import slot_from_title
+
+        guess, by = slot_from_title("\n".join(pagetext.page_texts(raw))), "rule"
+        checker = self.settings.slot_checker_factory() if self.settings.slot_checker_factory else None
+        if guess == "UNKNOWN" and checker is not None:
+            if not aicalls.cap_reached(s, doc.project_id, self.settings.clock(), self.settings.ai_batch_cap_usd):
+                try:
+                    guess, _ = checker.suggest(raw)
+                    by = "ai"
+                except (extraction.ProviderError, extraction.ProviderTimeout):
+                    pass
+                aicalls.record(s, self.settings.clock(), doc.project_id, getattr(checker, "last_call", None),
+                               review.active_pack_id(s), document_id=doc.id, document_sha256=doc.sha256)
+        doc.suggested_slot, doc.suggested_by = guess, by
 
     def _attempt_failed(self, s: Session, job: Job, doc: DocumentVersion, why: str) -> None:
         job.error, job.lease_until = why, None
@@ -152,6 +182,7 @@ class Worker:
     def _loop(self) -> None:
         while not self._stop.wait(self.settings.poll_seconds):
             try:
+                self.recover_expired()  # a job whose worker died mid-run comes back after its lease expires
                 self.run_pending()
             except Exception:  # keep the worker alive; the job stays Processing and its lease expires
                 continue

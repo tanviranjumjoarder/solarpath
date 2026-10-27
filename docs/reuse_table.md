@@ -16,3 +16,7 @@ Versions are the ones the tests ran against (`requirements-app.txt`). Licenses a
 | ruff | Lint | MIT | Active | CLI | 0.17.3 | flake8 |
 | uvicorn | Local ASGI server on 127.0.0.1 | BSD-3 | Active | CLI | 0.54.0 | hypercorn |
 | scrypt (stdlib hashlib) | Password hashes, no extra package | PSF | stdlib | Python API | 3.12 | argon2-cffi |
+| anthropic (Python SDK) | GenAI agents behind a key switch (AIR-08) | MIT | Active | Python API | 2.3.0 | Agents off; deterministic reader and templates |
+| Jinja2 | Server-rendered screens, auto-escaping | BSD-3 | Active | Python API | 3.1.6 (lock) | plain string templates |
+| Playwright | Keyboard-only browser test with the installed Chrome | Apache-2.0 | Active | Python API | 1.63.0 (lock) | skipped where Chrome is absent |
+| pytest-timeout | Stops a hung test instead of hanging CI | MIT | Active | pytest plugin | 2.4.0 | none |

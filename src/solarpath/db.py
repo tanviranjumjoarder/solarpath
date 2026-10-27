@@ -64,6 +64,8 @@ class DocumentVersion(Base):
     size: Mapped[int] = mapped_column(Integer)
     pages: Mapped[int] = mapped_column(Integer)
     state: Mapped[str] = mapped_column(String(16), default="Queued")  # SM-02
+    suggested_slot: Mapped[str | None] = mapped_column(String(8), nullable=True)  # slot check (AIR-02 b)
+    suggested_by: Mapped[str | None] = mapped_column(String(16), nullable=True)
     uploader: Mapped[User] = relationship()
 
 
@@ -256,6 +258,29 @@ class ExplanationDraft(Base):
     state: Mapped[str] = mapped_column(String(10), default="Draft")  # Draft Approved
     author: Mapped[str] = mapped_column(String(64))
     approved_by: Mapped[str | None] = mapped_column(String(64), nullable=True)
+
+
+class AiCall(Base):
+    """Provenance of one GenAI call (AIR-09): versions, tokens, cost, outcome. Never prompt or document text."""
+
+    __tablename__ = "ai_call"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    project_id: Mapped[int] = mapped_column(ForeignKey("project.id"))
+    document_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    flag_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    utc: Mapped[str] = mapped_column(String(40))
+    capability: Mapped[str] = mapped_column(String(12))
+    model: Mapped[str] = mapped_column(String(40))
+    served_by: Mapped[str] = mapped_column(String(40), default="")
+    prompt_version: Mapped[str] = mapped_column(String(20))
+    schema_version: Mapped[str] = mapped_column(String(40))
+    rule_pack: Mapped[str] = mapped_column(String(16))
+    document_sha256: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    attempt: Mapped[int] = mapped_column(Integer, default=1)
+    input_tokens: Mapped[int] = mapped_column(Integer, default=0)
+    output_tokens: Mapped[int] = mapped_column(Integer, default=0)
+    cost_usd: Mapped[str] = mapped_column(String(20), default="0")
+    outcome: Mapped[str] = mapped_column(String(24))
 
 
 MILESTONES = ("city_final_inspection", "fpl_application_status", "bidirectional_meter", "permission_to_operate")

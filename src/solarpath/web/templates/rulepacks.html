@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Rule packs{% endblock %}
+{% block content %}
+<h1>Rule packs</h1>
+<p class="sub">A maintainer proposes; a different person with the administrator role activates. Activation marks affected accepted projects Stale and never changes an existing report.</p>
+<div class="panel tbl-wrap"><table>
+<thead><tr><th scope="col">Version</th><th scope="col">Status</th><th scope="col">Proposed by</th><th scope="col">Approved by</th><th scope="col">Reason</th><th scope="col">Rules</th><th scope="col">Action</th></tr></thead>
+<tbody>{% for p in packs %}<tr><td>{{ p.id }}</td><td>{{ badge(p.status) }}</td><td>{{ p.proposed_by }}</td><td>{{ p.approved_by or "—" }}</td>
+<td>{{ p.change_reason }}</td><td>{{ p.rules|map(attribute="id")|join(", ") }}</td>
+<td>{% if p.status == "Proposed" and user.role == "admin" %}
+<form class="inline" method="post" action="/ui/admin/rulepacks/{{ p.id }}/activate"><input type="hidden" name="csrf_token" value="{{ csrf }}"><button class="small">Activate</button></form>{% endif %}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% if user.role == "maintainer" %}
+<form class="panel" method="post" action="/ui/admin/rulepacks">
+  <h2>Propose a version</h2>
+  <input type="hidden" name="csrf_token" value="{{ csrf }}">
+  <div class="row"><div><label for="version">Version</label><input id="version" name="version" type="text" placeholder="RP-1.1" required></div>
+  <div><label for="change_reason">Change reason</label><input id="change_reason" name="change_reason" type="text" required></div></div>
+  <label for="rules">Rules, one per line: id | source | applicability | reason</label>
+  <textarea id="rules" name="rules" required placeholder="R-02 | W01 | Boca Raton Tier 1 PV | clarified wording"></textarea>
+  <p><button type="submit">Propose</button></p>
+</form>
+{% endif %}
+{% endblock %}

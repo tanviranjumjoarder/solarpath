@@ -327,7 +327,38 @@ def queue(s: Session, user: User, *, status=None, owner=None, flag_type=None, du
             continue
         nxt = min(tasks, key=lambda t: (t.due, t.id)) if tasks else None
         rows.append({"id": p.id, "installer_project_id": p.installer_project_id, "state": p.state,
-                     "open_flags": [f"{f.rule_id}" for f in flags], "next_action": nxt.action if nxt else None,
+                     "open_flags": sorted({f.rule_id for f in flags}), "next_action": nxt.action if nxt else None,
                      "owner": nxt.owner.username if nxt else None, "due": nxt.due if nxt else None,
                      "processing": sorted(set(jobs))})
     return rows
+
+
+# ------------------------------------------------------------------ manual entry (FR-09, FR-14, UR-09)
+def manual_entry(s: Session, now, user: User, p: Project, doc: DocumentVersion, field: str, raw: str, page: int,
+                 reason: str) -> ReviewDecision:
+    """A reviewer enters a value by hand, citing the page. Works when extraction failed or found nothing."""
+    from .lexicon import SLOT_FIELDS
+
+    allowed = [f for f in SLOT_FIELDS.get(doc.slot, []) if f not in ("checklist", "notes")]
+    if field not in allowed:
+        raise Invalid(f"{field} is not a field of the {doc.slot} document")
+    if not (1 <= (page or 0) <= doc.pages):
+        raise Invalid("the page must exist in the document")
+    latest = s.scalar(select(Observation.job_id).where(Observation.document_id == doc.id)
+                      .order_by(Observation.job_id.desc()).limit(1))
+    obs = s.scalar(select(Observation).where(Observation.job_id == latest, Observation.field == field)) \
+        if latest else None
+    if obs is None:
+        if latest is None:  # nothing was ever extracted: a manual run holds the hand-entered values
+            job = Job(project_id=p.id, document_id=doc.id, state="Succeeded", error="manual entry")
+            s.add(job)
+            s.flush()
+            latest = job.id
+        obs = Observation(project_id=p.id, document_id=doc.id, job_id=latest, run_id="manual", extractor="manual",
+                          extractor_version="-", field=field, raw_text=None, claimed_status="Missing",
+                          value_status="Missing", page=page, explanation="Entered by hand")
+        s.add(obs)
+        s.flush()
+    if doc.state == "Failed":
+        doc.state = "ManualReview"  # SM-02: Failed -> ManualReview
+    return decide(s, now, user, p, obs, "manual", reason, raw, doc.id, page)

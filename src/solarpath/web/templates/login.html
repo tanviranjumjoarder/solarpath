@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+<div class="panel" style="max-width:420px;margin:40px auto">
+  <h1>Sign in</h1>
+  <p class="sub">Interconnection evidence review for residential solar installers.</p>
+  <form method="post" action="/ui/login">
+    <label for="username">Username</label>
+    <input id="username" name="username" type="text" autocomplete="username" required autofocus>
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" autocomplete="current-password" required>
+    <p><button type="submit">Sign in</button></p>
+  </form>
+</div>
+{% endblock %}

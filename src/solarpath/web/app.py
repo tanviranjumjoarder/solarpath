@@ -64,6 +64,13 @@ class DecisionIn(BaseModel):
     source_page: int | None = None
 
 
+class ManualIn(BaseModel):
+    field: str
+    value: str = ""
+    page: int = 1
+    reason: str = ""
+
+
 class BulkDecisionIn(BaseModel):
     observation_ids: list[int]
     action: str = "accept"
@@ -137,7 +144,8 @@ def doc_json(d: DocumentVersion, latest: dict[str, int]) -> dict:
     return {"id": d.id, "project_id": d.project_id, "slot": d.slot, "version": d.version,
             "supersedes_id": d.supersedes_id, "filename": d.filename, "uploader": d.uploader.username,
             "received_utc": d.received_utc, "sha256": d.sha256, "size": d.size, "pages": d.pages,
-            "state": d.state, "is_current": d.version == latest[d.slot]}
+            "state": d.state, "is_current": d.version == latest[d.slot], "suggested_slot": d.suggested_slot,
+            "suggested_by": d.suggested_by}
 
 
 def obs_json(o: Observation) -> dict:
@@ -155,6 +163,12 @@ def create_app(settings: Settings) -> FastAPI:
     if not settings.secret_key:
         raise RuntimeError("SOLARPATH_SECRET_KEY is not set (see .env.example)")
     settings.data_dir.mkdir(parents=True, exist_ok=True)
+    if settings.ai_enabled:  # GenAI agents only with a key AND SOLARPATH_AI=on (AIR-08)
+        from ..adapters import claude
+
+        settings.extractor_factory = settings.extractor_factory or claude.ClaudeExtractor
+        settings.explainer_factory = settings.explainer_factory or claude.ClaudeExplainer
+        settings.slot_checker_factory = settings.slot_checker_factory or claude.ClaudeSlotChecker
     factory = make_session_factory(settings.db_path)
     signer = SessionSigner(settings.secret_key)
     app = FastAPI(title="SolarPath", docs_url=None, redoc_url=None, openapi_url=None)
@@ -193,6 +207,8 @@ def create_app(settings: Settings) -> FastAPI:
 
     @app.exception_handler(Denied)
     async def _denied(request: Request, exc: Denied):
+        if request.url.path.startswith("/ui"):
+            return app.state.ui_denied(request)
         return JSONResponse({"detail": "forbidden"}, status_code=403)
 
     def guard(s: Session, user: User, pid: int, action: str):
@@ -222,7 +238,8 @@ def create_app(settings: Settings) -> FastAPI:
         audit.record(s, now, user.username, "login", "ok")
         s.commit()
         r = JSONResponse({"csrf_token": token_csrf, "username": user.username, "role": user.role})
-        r.set_cookie(COOKIE, token, httponly=True, samesite="strict", secure=False, path="/")
+        r.set_cookie(COOKIE, token, httponly=True, samesite="strict", secure=False, path="/",
+                     max_age=signer.max_age)
         return r
 
     @app.post("/projects", status_code=201)
@@ -381,6 +398,21 @@ def create_app(settings: Settings) -> FastAPI:
         try:
             dec = review.decide(s, settings.clock(), user, s.get(Project, project_id), o, body.action, body.reason,
                                 body.corrected_raw, body.source_document_id, body.source_page)
+        except review.Invalid as e:
+            s.rollback()
+            return invalid(e)
+        review.reevaluate(s, settings.clock(), project_id)
+        s.commit()
+        return {"id": dec.id}
+
+    @app.post("/projects/{project_id}/documents/{document_id}/manual", status_code=201)
+    def manual_value(project_id: int, document_id: int, body: ManualIn, user: User = Depends(csrf),
+                     s: Session = Depends(db)):
+        guard(s, user, project_id, "decision.write")
+        doc = load_doc(s, project_id, document_id)
+        try:
+            dec = review.manual_entry(s, settings.clock(), user, s.get(Project, project_id), doc, body.field,
+                                      body.value, body.page, body.reason)
         except review.Invalid as e:
             s.rollback()
             return invalid(e)
@@ -583,7 +615,7 @@ def create_app(settings: Settings) -> FastAPI:
         guard(s, user, project_id, "flag.ack")
         explainer = settings.explainer_factory() if settings.explainer_factory else None
         d = explain.draft(s, settings.clock(), user, s.get(Project, project_id), load_flag(s, project_id, flag_id),
-                          explainer)
+                          explainer, settings.ai_batch_cap_usd)
         s.commit()
         return draft_json(d)
 
@@ -678,4 +710,7 @@ def create_app(settings: Settings) -> FastAPI:
         return [{"id": e.id, "utc": e.utc, "actor": e.actor, "action": e.action, "outcome": e.outcome,
                  "affected": e.affected, "versions": e.versions, "reason": e.reason} for e in rows]
 
+    from .ui import mount
+
+    mount(app, factory, settings, signer, COOKIE)
     return app

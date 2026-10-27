@@ -34,9 +34,25 @@ def seed(settings: Settings) -> None:
     print(f"Seeded {len(DEMO)} demo users. Passwords are in {path}")
 
 
+def ai_check() -> None:
+    """One real call to the extractor on one synthetic page, to prove the live API path works.
+    Spends real money (about one cent); only run with the owner's approval."""
+    from .adapters import claude
+    from .domain.reader import ExtractRequest
+
+    pdf = (Path(__file__).resolve().parents[2] / "data/runtime_inputs/P01/P01-HND-v1.pdf").read_bytes()
+    ext = claude.ClaudeExtractor()
+    out = ext.extract(ExtractRequest(pdf, "HND", "check", "check", "check"))
+    call = ext.last_call
+    print(f"model={call.model} served_by={call.served_by} outcome={call.outcome} tokens={call.input_tokens}/"
+          f"{call.output_tokens} cost_usd={call.cost_usd}")
+    obs = out["observations"]
+    print(f"observations returned: {len(obs) if isinstance(obs, list) else 'malformed'}")
+
+
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser(prog="solarpath")
-    ap.add_argument("cmd", choices=["seed", "run", "backup", "restore"])
+    ap.add_argument("cmd", choices=["seed", "run", "backup", "restore", "demo", "ai-check"])
     ap.add_argument("path", nargs="?", help="backup folder for backup and restore")
     ap.add_argument("--host", default=None)
     args = ap.parse_args(argv)
@@ -56,6 +72,13 @@ def main(argv=None) -> None:
         print(getattr(bk, args.cmd)(settings, Path(args.path)))
     elif args.cmd == "seed":
         seed(settings)
+    elif args.cmd == "ai-check":
+        ai_check()
+    elif args.cmd == "demo":
+        from .demo import load
+
+        seed(settings)
+        print(f"Demo projects loaded: {load(settings)}")
     else:
         seed(settings)
         uvicorn.run(create_app(settings), host=args.host or settings.host, port=settings.port)

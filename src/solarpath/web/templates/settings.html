@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+<h1>Settings</h1>
+<div class="panel">
+  <h2>Data and backups</h2>
+  <p>This demo keeps <b>no automatic backups</b>. Make one with <span class="mono">python -m solarpath backup FOLDER</span> and restore it with <span class="mono">python -m solarpath restore FOLDER</span>. Both check file hashes and row counts.</p>
+  <h2>AI assistance</h2>
+  <p>GenAI provider: <b>{{ "on (" ~ ai_model ~ ")" if ai_on else "off" }}</b>. Per-batch cost cap: USD {{ cap }}.
+  {% if not ai_on %}The deterministic reader and template explanations are used; manual entry is always available.{% endif %}</p>
+  <h2>Delete a project</h2>
+  <p>Removes every row and stored file for that project and leaves one tombstone audit event. Administrators see project numbers only, not their content.</p>
+  <table><thead><tr><th scope="col">Project</th><th scope="col">State</th><th scope="col">Delete</th></tr></thead><tbody>
+  {% for p in projects %}<tr><td>#{{ p.id }}</td><td>{{ p.state }}</td><td>
+  <form class="row" method="post" action="/ui/admin/projects/{{ p.id }}/delete"><input type="hidden" name="csrf_token" value="{{ csrf }}">
+  <div><label for="del-{{ p.id }}">Type {{ p.id }} to confirm</label><input id="del-{{ p.id }}" name="confirm" type="text" required></div>
+  <div><button class="danger small" type="submit">Delete</button></div></form></td></tr>
+  {% else %}<tr><td colspan="3">No projects.</td></tr>{% endfor %}</tbody></table>
+</div>
+{% endblock %}

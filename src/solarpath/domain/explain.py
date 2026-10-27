@@ -6,7 +6,7 @@ import re
 from sqlalchemy.orm import Session
 
 from ..db import ExplanationDraft, Flag, Project, User
-from . import audit
+from . import aicalls, audit
 
 NUM = re.compile(r"\d[\d,.]*\d|\d")
 
@@ -28,9 +28,13 @@ def _allowed_numbers(inputs: dict) -> set[str]:
     return set(NUM.findall(blob))
 
 
-def draft(s: Session, now, user: User, p: Project, flag: Flag, explainer) -> ExplanationDraft:
+def draft(s: Session, now, user: User, p: Project, flag: Flag, explainer, cap: str = "2.00") -> ExplanationDraft:
     inputs = _inputs(flag)
     kind, text = "template", _template(inputs)
+    if explainer is not None and getattr(explainer, "uses_ai", False) and aicalls.cap_reached(s, p.id, now, cap):
+        audit.record(s, now, user.username, "explanation.draft", "capped", project_id=p.id,
+                     affected={"flag_id": flag.id}, reason="cost cap reached; template used")
+        explainer = None
     if explainer is not None:
         try:
             candidate = str(explainer(inputs))[:1200]
@@ -42,6 +46,9 @@ def draft(s: Session, now, user: User, p: Project, flag: Flag, explainer) -> Exp
         except Exception:
             audit.record(s, now, user.username, "explanation.draft", "failed", project_id=p.id,
                          affected={"flag_id": flag.id})
+        from .review import active_pack_id
+
+        aicalls.record(s, now, p.id, getattr(explainer, "last_call", None), active_pack_id(s), flag_id=flag.id)
     d = ExplanationDraft(project_id=p.id, flag_id=flag.id, kind=kind, text=text, author=user.username)
     s.add(d)
     s.flush()

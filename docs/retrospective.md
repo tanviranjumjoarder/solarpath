@@ -19,3 +19,7 @@
 - Went well: the derived Stale state made FR-19 mostly a consequence of existing logic; report bytes stay untouched because Current/Superseded is computed, not written.
 - Went badly: PKG-01 says the domain must not import the db package, and it does. I recorded DV-01 (CR-004) instead of editing the model.
 - Not done: HTML screens and the axe-core checks (NFR-06), the Dockerfile was never built, the GenAI extractor, evaluation on the locked acceptance set (EVALUATE mode), Report v3.
+
+## GUI and agents (27 Oct 2026)
+- Went well: clicking through the real screens found bugs 300 tests had missed: a job left Processing after a crash was only recovered at startup, flags fired while documents were still being read, and a failed extraction left no way to enter values by hand (UR-09).
+- Limits: the GenAI agents have never called the real API (no key). Docker is not installed on this Mac, so the Dockerfile is unbuilt. Accessibility is checked by label and contrast tests, not by axe-core.

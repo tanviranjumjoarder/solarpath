@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}New project{% endblock %}
+{% block content %}
+<h1>New project</h1>
+<p class="sub">State the permitting jurisdiction explicitly. A Boca Raton mailing address does not mean the City of Boca Raton (R-01).</p>
+<form class="panel" method="post" action="/ui/projects">
+  <input type="hidden" name="csrf_token" value="{{ csrf }}">
+  <div class="grid">
+    {% for name, label, value in fields %}
+    <div><label for="{{ name }}">{{ label }}</label><input id="{{ name }}" name="{{ name }}" type="text" value="{{ value }}"></div>
+    {% endfor %}
+    <div><label for="storage">Battery storage</label>
+      <select id="storage" name="storage"><option value="no">No storage</option><option value="yes">Has storage</option><option value="">Not stated</option></select></div>
+    <div><label for="members">Other members (usernames, comma separated)</label><input id="members" name="members" type="text" placeholder="reviewer1"></div>
+  </div>
+  <p><button type="submit">Create project</button></p>
+</form>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% macro badge(text) -%}
+{%- set cls = {"Accepted": "b-ok", "Eligible": "b-ok", "Present": "b-ok", "Succeeded": "b-ok", "Current": "b-ok",
+  "Corrected": "b-ok", "Closed": "b-muted", "Done": "b-muted", "Superseded": "b-muted", "Collecting": "b-muted",
+  "Unreviewed": "b-info", "UnderReview": "b-info", "Processing": "b-info", "Queued": "b-info", "Review": "b-info",
+  "NeedsConfirmation": "b-warn", "Stale": "b-warn", "Ambiguous": "b-warn", "Overdue": "b-warn", "Unassigned": "b-warn",
+  "Recoverable": "b-warn", "Open": "b-warn", "Draft": "b-info", "Approved": "b-ok",
+  "Blocked": "b-bad", "Blocking": "b-bad", "OutOfScope": "b-bad", "Unresolved": "b-bad", "Missing": "b-bad",
+  "Unreadable": "b-bad", "Unsupported": "b-bad", "Failed": "b-bad", "Rejected": "b-bad", "IncompatibleUnit": "b-bad"} -%}
+<span class="badge {{ cls.get(text, 'b-muted') }}">{{ text }}</span>
+{%- endmacro %}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}SolarPath{% endblock %} · SolarPath</title>
+<link rel="stylesheet" href="/static/app.css">
+{% block head %}{% endblock %}
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="banner" role="note">SYNTHETIC EDUCATIONAL DATA — NOT VALID FOR SUBMISSION · Internal review of covered checks only</div>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/ui">Solar<span>Path</span></a>
+  {% if user %}
+  <nav aria-label="Main">
+    {% if user.role in ("coordinator", "reviewer") %}<a href="/ui">Queue</a>{% endif %}
+    {% if user.role == "coordinator" %}<a href="/ui/projects/new">New project</a>{% endif %}
+    {% if user.role in ("maintainer", "admin") %}<a href="/ui/admin/rulepacks">Rule packs</a>{% endif %}
+    {% if user.role == "admin" %}<a href="/ui/admin/settings">Settings</a>{% endif %}
+  </nav>
+  <form class="inline" method="post" action="/ui/logout">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <span>Signed in as <b>{{ user.username }}</b> ({{ user.role }})</span>
+    <button class="small secondary" type="submit">Sign out</button>
+  </form>
+  {% endif %}
+</div></header>
+<main id="main" class="wrap">
+{% if msg %}<div class="msg ok" role="status">{{ msg }}</div>{% endif %}
+{% if err %}<div class="msg err" role="alert">{{ err }}</div>{% endif %}
+{% block content %}{% endblock %}
+</main>
+<footer>SolarPath · CEN5035 term project (Tanvir Anjum Joarder, FAU, Fall 2026) · Internal readiness never changes city or FPL status.</footer>
+</body>
+</html>

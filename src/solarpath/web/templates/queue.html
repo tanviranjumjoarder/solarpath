@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Queue{% endblock %}
+{% block content %}
+<h1>Project queue</h1>
+<p class="sub">Only projects you are a member of are listed.</p>
+<form class="panel" method="get" action="/ui" aria-label="Filter projects">
+  <div class="row">
+    <div><label for="f-status">Status</label>
+      <select id="f-status" name="status"><option value="">Any</option>
+      {% for s in states %}<option {% if f.status == s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+    <div><label for="f-flag">Flag rule</label>
+      <select id="f-flag" name="flag_type"><option value="">Any</option>
+      {% for r in rule_ids %}<option {% if f.flag_type == r %}selected{% endif %}>{{ r }}</option>{% endfor %}</select></div>
+    <div><label for="f-owner">Task owner</label><input id="f-owner" name="owner" type="text" value="{{ f.owner or '' }}"></div>
+    <div><label for="f-due">Due on or before</label><input id="f-due" name="due_before" type="date" value="{{ f.due_before or '' }}"></div>
+    <div><label for="f-proc">Processing</label>
+      <select id="f-proc" name="processing"><option value="">Any</option>
+      {% for p in ("Queued", "Processing", "Succeeded", "Failed", "Recoverable") %}<option {% if f.processing == p %}selected{% endif %}>{{ p }}</option>{% endfor %}</select></div>
+    <div><button type="submit">Filter</button> <a class="btn secondary" href="/ui">Clear</a></div>
+  </div>
+</form>
+<div class="panel tbl-wrap">
+<table>
+  <caption class="sub" style="text-align:left">{{ rows|length }} project(s)</caption>
+  <thead><tr><th scope="col">Project</th><th scope="col">Readiness</th><th scope="col">Open flags</th><th scope="col">Next action</th><th scope="col">Owner</th><th scope="col">Due</th><th scope="col">Extraction</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+  <tr>
+    <td><a href="/ui/projects/{{ r.id }}">{{ r.installer_project_id or ("Project " ~ r.id) }}</a></td>
+    <td>{{ badge(r.state) }}</td>
+    <td>{% if r.open_flags %}{{ r.open_flags|join(", ") }}{% else %}None{% endif %}</td>
+    <td>{{ r.next_action or "—" }}</td><td>{{ r.owner or "—" }}</td><td>{{ r.due or "—" }}</td>
+    <td>{{ r.processing|join(", ") or "No documents" }}</td>
+  </tr>
+  {% else %}
+  <tr><td colspan="7">No projects match.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

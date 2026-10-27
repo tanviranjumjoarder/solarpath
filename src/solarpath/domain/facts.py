@@ -60,6 +60,15 @@ class Facts:
         fs = [f for f in self.all if f.slot == slot]
         return bool(fs) and all(f.status == "Unreadable" for f in fs)
 
+    def pending(self, slot: str) -> bool:
+        """The document exists but extraction has not produced anything yet: no rule judges it now."""
+        d = self.docs.get(slot)
+        return d is not None and d.state not in ("Failed", "ManualReview") and \
+            not any(f.slot == slot for f in self.all)
+
+    def checkable(self, slot: str) -> bool:
+        return self.has_doc(slot) and not self.unreadable(slot) and not self.pending(slot)
+
 
 def current_docs(s: Session, project_id: int) -> dict[str, DocumentVersion]:
     out: dict[str, DocumentVersion] = {}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Source page{% endblock %}
+{% block content %}
+<p><a href="/ui/projects/{{ pid }}">← Back to project</a></p>
+<h1>{{ doc.slot }} v{{ doc.version }} · page {{ page }} of {{ doc.pages }}</h1>
+<p class="sub">{{ doc.filename }} · <span class="mono">sha256 {{ doc.sha256 }}</span></p>
+{% if obs %}<p>Highlighted: <b>{{ obs.field }}</b> = “{{ obs.raw_text }}” (characters {{ obs.char_start }}–{{ obs.char_end }}).
+  Literal support: {% if obs.literal_support %}{{ badge("Present") }} the value is on this page{% else %}{{ badge("Unsupported") }}{% endif %}</p>{% endif %}
+<pre class="page" aria-label="Page text">{{ before }}{% if marked %}<mark>{{ marked }}</mark>{% endif %}{{ after }}</pre>
+<p>{% if page > 1 %}<a href="?page={{ page - 1 }}">Previous page</a>{% endif %}
+   {% if page < doc.pages %}<a href="?page={{ page + 1 }}">Next page</a>{% endif %}
+   · <a href="/projects/{{ pid }}/documents/{{ doc.id }}/file">Download the original PDF</a></p>
+{% endblock %}

@@ -303,3 +303,33 @@ def test_background_worker_thread_processes_uploads(tmp_path, clock):
         time.sleep(0.05)
     app.state.worker.stop()
     assert s.get(f"/projects/{pid}/jobs").json()[0]["state"] == "Succeeded"
+
+
+def test_running_worker_recovers_a_job_whose_lease_expired(tmp_path, clock):
+    """A worker that died mid-job leaves it Processing; the live loop must pick it up after the lease."""
+    from solarpath.config import Settings
+    from solarpath.domain.users import create_user
+    from solarpath.web.app import create_app
+
+    app = create_app(Settings(data_dir=tmp_path, secret_key="k", clock=clock, run_worker=False))
+    with app.state.session_factory() as db:
+        create_user(db, "coord1", "test-only-password", "coordinator")
+        db.commit()
+    s = Session(app, "coord1")
+    pid = s.post("/projects", json=FULL_CONTEXT).json()["id"]
+    upload(s, pid, (PACK / "P01/P01-HND-v1.pdf").read_bytes(), slot="HND")
+    w = app.state.worker
+    assert w.claim_next() is not None  # the "dead" worker took the lease
+    clock.now += timedelta(seconds=app.state.settings.lease_seconds + 1)
+    app.state.settings.poll_seconds = 0.05
+    w._thread = None
+    import threading
+
+    t = threading.Thread(target=w._loop, daemon=True)
+    t.start()
+    for _ in range(100):
+        if s.get(f"/projects/{pid}/jobs").json()[0]["state"] == "Succeeded":
+            break
+        time.sleep(0.05)
+    w.stop()
+    assert s.get(f"/projects/{pid}/jobs").json()[0]["state"] == "Succeeded"

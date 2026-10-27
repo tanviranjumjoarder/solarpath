@@ -33,6 +33,8 @@ def matrix(project, doc):
         ("GET", f"/projects/{project}/documents/{doc}/pages/1", None),
         ("GET", f"/projects/{project}/documents/{doc}/observations", None),
         ("POST", f"/projects/{project}/documents/{doc}/rerun", None),
+        ("POST", f"/projects/{project}/documents/{doc}/manual", {"json": {"field": "permit_number", "value": "x",
+                                                                          "page": 1, "reason": "x"}}),
         ("GET", f"/projects/{project}/observations", None),
         ("POST", f"/projects/{project}/observations/1/decisions", {"json": {"action": "accept", "reason": "x"}}),
         ("POST", f"/projects/{project}/decisions/bulk", {"json": {"observation_ids": [1], "reason": "x"}}),
@@ -64,7 +66,8 @@ def test_every_content_route_is_in_the_matrix(app, project, doc):
     covered = {(m, p.split("/")[-1] if False else p) for m, p, _ in matrix(project, doc)}
     templates = set()
     for route in app.routes:
-        if isinstance(route, APIRoute) and route.path not in PUBLIC and route.path != "/projects":
+        if isinstance(route, APIRoute) and route.path not in PUBLIC and route.path != "/projects" \
+                and not route.path.startswith("/ui") and route.path != "/":
             for m in route.methods:
                 templates.add((m, route.path))
     # Compare shapes: replace concrete ids with placeholders.
@@ -148,3 +151,46 @@ def test_bad_login_is_rejected_and_audited(login):
 
 def test_server_binds_to_loopback_by_default():
     assert Settings.__dataclass_fields__["host"].default == "127.0.0.1"
+
+
+def test_every_ui_project_route_denies_non_members(app, login, project, doc):
+    """The browser screens use the same membership and role check: enumerate every /ui project route."""
+    import re as _re
+
+    routes = []
+    for route in app.routes:
+        if isinstance(route, APIRoute) and route.path.startswith("/ui/projects/{pid}"):
+            for m in route.methods:
+                url = route.path.replace("{pid}", str(project)).replace("{did}", str(doc))
+                url = _re.sub(r"\{\w+\}", "1", url)
+                routes.append((m, url))
+    assert len(routes) >= 15, routes
+    from fastapi.testclient import TestClient
+
+    for who in ("coord2", "rev2"):
+        c = TestClient(app, base_url="http://testserver", follow_redirects=False)
+        c.post("/ui/login", data={"username": who, "password": "test-only-password"})
+        token = _re.search(r'name="csrf_token" value="([^"]+)"', c.get("/ui", follow_redirects=True).text).group(1)
+        for method, url in routes:
+            files = {"file": ("a.pdf", b"%PDF-1.4", "application/pdf")} if url.endswith("/upload") else None
+            data = {"csrf_token": token, "slot": "APP"}
+            r = c.request(method, url, data=data, files=files) if method == "POST" else c.get(url)
+            assert r.status_code == 403, (who, method, url, r.status_code)
+            assert "ECS-26-0001" not in r.text and "SYN-PROP-1" not in r.text
+    anon = TestClient(app, base_url="http://testserver", follow_redirects=False)
+    for method, url in routes:
+        r = anon.request(method, url)
+        assert r.status_code in (303, 403, 422), (method, url, r.status_code)
+        assert "ECS-26-0001" not in r.text
+
+
+def test_session_expires():
+    import time as _t
+
+    from solarpath.security import SessionSigner
+
+    s = SessionSigner("k", max_age=1)
+    token, _ = s.issue(1)
+    assert s.read(token)["uid"] == 1
+    _t.sleep(2.1)
+    assert s.read(token) is None

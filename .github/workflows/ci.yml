@@ -1,0 +1,22 @@
+# Continuous integration (XP, NFR-17): lint, all tests, 80% coverage gate on the domain services.
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-lock.txt -r requirements-app.txt
+      - run: ruff check src tests/app tests/browser
+      - run: python -m pytest tests -q --timeout=300 --cov=solarpath.domain --cov-fail-under=80 --junitxml=junit.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: junit
+          path: junit.xml

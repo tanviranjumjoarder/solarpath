@@ -129,7 +129,7 @@ def r04(ctx, facts):
     out = []
     for s in ("APP", "EQS", "SLD"):
         f = facts.get(s, "dc_kw_stated")
-        if f is None or facts.unreadable(s):
+        if f is None or not facts.checkable(s):
             continue
         if f.unit_status == "IncompatibleUnit":
             out.append(Spec("R-04", "Blocking", "dc_kw_stated", [s], "IncompatibleUnit", key=f"dc_kw_stated@{s}",
@@ -173,7 +173,7 @@ def r05_r06(ctx, facts):
 
 # ------------------------------------------------------------------ R-07 sizing
 def r07(ctx, facts):
-    if not facts.has_doc("APP") or facts.unreadable("APP"):
+    if not facts.checkable("APP"):
         return []
     prod, cons = facts.get("APP", "est_annual_production_kwh"), facts.get("APP", "annual_consumption_kwh")
     p, c = _dec(prod), _dec(cons)
@@ -195,7 +195,7 @@ def _missing(f: Fact | None) -> bool:
 
 
 def r08(ctx, facts):
-    if not facts.has_doc("PMT") or facts.unreadable("PMT"):
+    if not facts.checkable("PMT"):
         return []
     out = []
     for fld in ("permit_number", "building_department", "service_address", "work_description"):
@@ -217,7 +217,7 @@ def r08(ctx, facts):
 
 # ------------------------------------------------------------------ R-09 inverter statements
 def r09(ctx, facts):
-    if not facts.has_doc("EQS") or facts.unreadable("EQS"):
+    if not facts.checkable("EQS"):
         return []
     out = []
     for fld, pat, what in (("inverter_ul1741", r"UL\s*1741", "a UL 1741 listing"),
@@ -232,7 +232,7 @@ def r09(ctx, facts):
 
 # ------------------------------------------------------------------ R-10 pre-approval and agreement
 def r10(ctx, facts):
-    if not facts.has_doc("APP") or facts.unreadable("APP"):
+    if not facts.checkable("APP"):
         return []
     return [Spec("R-10", "Blocking", fld, ["APP"], message=f"R-10: the application summary has no {fld}.")
             for fld in ("preapproval_ref", "preapproval_date", "ia_signed_date") if _missing(facts.get("APP", fld))]
@@ -261,7 +261,7 @@ def r11(ctx, facts):
 
 # ------------------------------------------------------------------ R-14 mechanical sign-off (interpretation)
 def r14(ctx, facts):
-    if not facts.has_doc("PMT") or facts.unreadable("PMT"):
+    if not facts.checkable("PMT"):
         return []
     f = facts.get("PMT", "inspection_sts_status")
     if _missing(f) or (f.usable and ws(f.raw).lower() != "approved"):
