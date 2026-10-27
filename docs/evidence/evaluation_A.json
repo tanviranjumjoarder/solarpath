@@ -1,0 +1,423 @@
+{
+ "summary": {
+  "condition": "A: deterministic reader + RP-1.0, reviewer accepts candidates as shown",
+  "fingerprint_entries_verified": 40,
+  "projects": [
+   "P04",
+   "P08",
+   "P12",
+   "P16",
+   "P20",
+   "P24"
+  ],
+  "field_exact_match": [
+   366,
+   369
+  ],
+  "correct_abstention": [
+   1,
+   1
+  ],
+  "expected_flags": 5,
+  "missed_flags": 1,
+  "false_flags": 1,
+  "false_ready": 0,
+  "latency_runs": 34,
+  "latency_p95_s": 0.09,
+  "latency_median_s": 0.056,
+  "condition_B": "Not run: no Anthropic API key (D6)",
+  "condition_C": "Not run: optional timed manual review not chosen (D10)"
+ },
+ "projects": [
+  {
+   "project": "P04",
+   "fields": {
+    "match": 58,
+    "total": 58,
+    "mismatches": []
+   },
+   "abstention": {
+    "correct": 0,
+    "total": 0,
+    "misses": []
+   },
+   "latency_s": [
+    0.08190104200184578,
+    0.049840166997455526,
+    0.05003462500098976,
+    0.0869775840001239,
+    0.05535637499997392
+   ],
+   "flags": {
+    "raised": [],
+    "expected": [],
+    "missed": [],
+    "false": []
+   },
+   "readiness": {
+    "outcome": "Accepted",
+    "reasons": [],
+    "expected": "EligibleAfterReview"
+   },
+   "false_ready": 0
+  },
+  {
+   "project": "P08",
+   "fields": {
+    "match": 54,
+    "total": 57,
+    "mismatches": [
+     "P08-APP-v1.dc_kw_stated: '9.88' vs '9.875'",
+     "P08-EQS-v1.dc_kw_stated: '9.88' vs '9.875'",
+     "P08-SLD-v1.dc_kw_stated: '9.88' vs '9.875'"
+    ]
+   },
+   "abstention": {
+    "correct": 1,
+    "total": 1,
+    "misses": []
+   },
+   "latency_s": [
+    0.06841704100224888,
+    0.08058487500238698,
+    0.050274583998543676,
+    0.05693358299686224,
+    0.05674837500191643,
+    0.03143854099835153
+   ],
+   "flags": {
+    "raised": [
+     [
+      "R-03",
+      "Blocking",
+      "inspection_ele_final_date",
+      [
+       "PMT"
+      ]
+     ]
+    ],
+    "expected": [
+     [
+      "R-03",
+      "Blocking",
+      "inspection_ele_final_date",
+      [
+       "PMT"
+      ]
+     ]
+    ],
+    "missed": [],
+    "false": []
+   },
+   "readiness": {
+    "outcome": "Refused",
+    "reasons": [
+     "open_flag: R-03 inspection_ele_final_date (Blocking)"
+    ],
+    "expected": "Blocked"
+   },
+   "false_ready": 0,
+   "after_revision": {
+    "arrivals": [
+     "supplementary"
+    ],
+    "raised": [
+     [
+      "R-03",
+      "Blocking",
+      "inspection_ele_final_date",
+      [
+       "PMT"
+      ]
+     ]
+    ],
+    "expected": [],
+    "state": "Blocked"
+   }
+  },
+  {
+   "project": "P12",
+   "fields": {
+    "match": 67,
+    "total": 67,
+    "mismatches": []
+   },
+   "abstention": {
+    "correct": 0,
+    "total": 0,
+    "misses": []
+   },
+   "latency_s": [
+    0.10083254200071678,
+    0.04808608299936168,
+    0.049138792001031106,
+    0.055588832998182625,
+    0.08879154199894401,
+    0.048707040998124285
+   ],
+   "flags": {
+    "raised": [
+     [
+      "R-04",
+      "Blocking",
+      "dc_kw_stated",
+      [
+       "SLD"
+      ]
+     ],
+     [
+      "R-11",
+      "Blocking",
+      "module_count",
+      [
+       "EQS",
+       "SLD"
+      ]
+     ]
+    ],
+    "expected": [
+     [
+      "R-04",
+      "Blocking",
+      "dc_kw_stated",
+      [
+       "SLD"
+      ]
+     ],
+     [
+      "R-11",
+      "Blocking",
+      "module_count",
+      [
+       "EQS",
+       "SLD"
+      ]
+     ]
+    ],
+    "missed": [],
+    "false": []
+   },
+   "readiness": {
+    "outcome": "Refused",
+    "reasons": [
+     "open_flag: R-04 dc_kw_stated (Blocking)",
+     "open_flag: R-11 module_count (Blocking)"
+    ],
+    "expected": "Blocked"
+   },
+   "false_ready": 0,
+   "after_revision": {
+    "arrivals": [
+     "supplementary"
+    ],
+    "raised": [],
+    "expected": [],
+    "state": "Eligible"
+   }
+  },
+  {
+   "project": "P16",
+   "fields": {
+    "match": 71,
+    "total": 71,
+    "mismatches": []
+   },
+   "abstention": {
+    "correct": 0,
+    "total": 0,
+    "misses": []
+   },
+   "latency_s": [
+    0.0691854160031653,
+    0.04766195899719605,
+    0.08353154100041138,
+    0.05639958299798309,
+    0.05898837499989895,
+    0.051211999998486135
+   ],
+   "flags": {
+    "raised": [],
+    "expected": [],
+    "missed": [],
+    "false": []
+   },
+   "readiness": {
+    "outcome": "Accepted",
+    "reasons": [],
+    "expected": "EligibleAfterReview"
+   },
+   "false_ready": 0,
+   "after_revision": {
+    "arrivals": [
+     "supplementary"
+    ],
+    "raised": [
+     [
+      "R-11",
+      "Blocking",
+      "module_model",
+      [
+       "EQS",
+       "SLD"
+      ]
+     ]
+    ],
+    "expected": [
+     [
+      "R-11",
+      "Blocking",
+      "module_model",
+      [
+       "EQS",
+       "SLD"
+      ]
+     ]
+    ],
+    "state": "Stale"
+   }
+  },
+  {
+   "project": "P20",
+   "fields": {
+    "match": 58,
+    "total": 58,
+    "mismatches": []
+   },
+   "abstention": {
+    "correct": 0,
+    "total": 0,
+    "misses": []
+   },
+   "latency_s": [
+    0.10073037500114879,
+    0.04943754199848627,
+    0.049953333000303246,
+    0.05597508299979381,
+    0.089833208003256,
+    0.031832959000894334
+   ],
+   "flags": {
+    "raised": [
+     [
+      "R-08",
+      "Blocking",
+      "inspection_ele_final_status",
+      [
+       "PMT"
+      ]
+     ]
+    ],
+    "expected": [
+     [
+      "R-08",
+      "Blocking",
+      "inspection_ele_final_status",
+      [
+       "CLR",
+       "PMT"
+      ]
+     ]
+    ],
+    "missed": [
+     [
+      "R-08",
+      "Blocking",
+      "inspection_ele_final_status",
+      [
+       "CLR",
+       "PMT"
+      ]
+     ]
+    ],
+    "false": [
+     [
+      "R-08",
+      "Blocking",
+      "inspection_ele_final_status",
+      [
+       "PMT"
+      ]
+     ]
+    ]
+   },
+   "readiness": {
+    "outcome": "Refused",
+    "reasons": [
+     "open_flag: R-08 inspection_ele_final_status (Blocking)"
+    ],
+    "expected": "Blocked"
+   },
+   "false_ready": 0,
+   "after_revision": {
+    "arrivals": [
+     "supplementary"
+    ],
+    "raised": [
+     [
+      "R-08",
+      "Blocking",
+      "inspection_ele_final_status",
+      [
+       "CLR",
+       "PMT"
+      ]
+     ]
+    ],
+    "expected": [],
+    "state": "Blocked"
+   }
+  },
+  {
+   "project": "P24",
+   "fields": {
+    "match": 58,
+    "total": 58,
+    "mismatches": []
+   },
+   "abstention": {
+    "correct": 0,
+    "total": 0,
+    "misses": []
+   },
+   "latency_s": [
+    0.06958025000130874,
+    0.048606333999487106,
+    0.08415645900095114,
+    0.056795542001054855,
+    0.05550762500206474
+   ],
+   "flags": {
+    "raised": [
+     [
+      "R-01",
+      "OutOfScope",
+      "jurisdiction",
+      [
+       "APP"
+      ]
+     ]
+    ],
+    "expected": [
+     [
+      "R-01",
+      "OutOfScope",
+      "jurisdiction",
+      [
+       "APP"
+      ]
+     ]
+    ],
+    "missed": [],
+    "false": []
+   },
+   "readiness": {
+    "outcome": "Refused",
+    "reasons": [
+     "open_flag: R-01 jurisdiction (OutOfScope)"
+    ],
+    "expected": "OutOfScope"
+   },
+   "false_ready": 0
+  }
+ ]
+}
