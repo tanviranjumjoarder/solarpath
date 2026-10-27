@@ -1,0 +1,13 @@
+# Application dependencies (Increments A-D). Pinned to the versions the tests ran against.
+# Reuse record (fit / license / maintenance / interface / version / fallback): docs/reuse_table.md
+fastapi==0.162.0
+uvicorn==0.54.0
+sqlalchemy==2.1.6
+pydantic==2.14.1
+python-multipart==0.0.32
+itsdangerous==2.2.0
+pypdf==6.19.0
+httpx==0.28.1
+pytest-cov==7.1.0
+hypothesis==6.170.12
+ruff==0.17.3

@@ -15,5 +15,6 @@ Tools: ChatGPT (early ideation, per the author's notes); Claude (Anthropic) in t
 | AI-12 | Visual redesign | Rotated pages for wide diagrams | Rejected | Portrait only: class model split into CLS-01/CLS-02, OBJ-01 and CTX-01 re-laid out |
 | AI-10 | Independent review of the report | Five must-fix items (risk table, check total, title wording, interpretation rules blocking, package not attached) | Accepted | All fixed before submission; a test enforces that interpretation rules never block |
 | AI-09 | Brief compliance audit | Four gaps: inputs/outputs/review/escalation table, quantified delay, info vs control arrows, buildability | Accepted | Fixed; buildability enforced by an EV-04 test |
+| AI-13 | Increment A code and tests (Claude Code, 27 Oct 2026) | Tests written first (44), then FastAPI/SQLAlchemy implementation | Revised | First run: 40/44 passed. Failures: pack uses a sixth slot CLR (code fixed), project state bug (code fixed), route missing from QT-02 matrix (test fixed, the check worked), one wrong test assertion (test fixed). Limits: no rate limiting, upload race handled by 409 but not race-tested |
 
 Runtime provenance for GenAI extraction (AIR-09) will be logged separately by the application.

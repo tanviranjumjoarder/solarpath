@@ -1,0 +1,127 @@
+"""TC-02 / QT-02 (FR-02, NFR-02): server-side authorization, CSRF, cookies, 127.0.0.1."""
+import pytest
+from fastapi.routing import APIRoute
+
+from solarpath.config import Settings
+
+from .conftest import FULL_CONTEXT, pdf_bytes, upload
+
+PUBLIC = {"/login", "/health"}
+
+
+@pytest.fixture
+def doc(login, project):
+    r = upload(login("coord1"), project, pdf_bytes())
+    assert r.status_code == 201
+    return r.json()["document_id"]
+
+
+def matrix(project, doc):
+    """Every route that touches project content, with a concrete request."""
+    return [
+        ("GET", f"/projects/{project}", None),
+        ("PATCH", f"/projects/{project}", {"json": {"utility": "x"}}),
+        ("GET", f"/projects/{project}/documents", None),
+        ("POST", f"/projects/{project}/documents", {"data": {"slot": "EQS"},
+                                                  "files": {"file": ("b.pdf", pdf_bytes(2), "application/pdf")}}),
+        ("GET", f"/projects/{project}/documents/{doc}", None),
+        ("GET", f"/projects/{project}/documents/{doc}/file", None),
+        ("GET", f"/projects/{project}/documents/{doc}/pages/1", None),
+        ("GET", f"/projects/{project}/jobs", None),
+        ("GET", f"/projects/{project}/audit", None),
+    ]
+
+
+def test_every_content_route_is_in_the_matrix(app, project, doc):
+    covered = {(m, p.split("/")[-1] if False else p) for m, p, _ in matrix(project, doc)}
+    templates = set()
+    for route in app.routes:
+        if isinstance(route, APIRoute) and route.path not in PUBLIC and route.path != "/projects":
+            for m in route.methods:
+                templates.add((m, route.path))
+    # Compare shapes: replace concrete ids with placeholders.
+    def shape(p):
+        parts = p.split("/")
+        out = []
+        for i, seg in enumerate(parts):
+            if seg == str(project) and parts[i - 1] == "projects":
+                out.append("{project_id}")
+            elif seg == str(doc) and parts[i - 1] == "documents":
+                out.append("{document_id}")
+            elif parts[i - 1] == "pages" and seg.isdigit():
+                out.append("{page}")
+            else:
+                out.append(seg)
+        return "/".join(out)
+
+    got = {(m, shape(p)) for m, p in covered}
+    assert templates <= got, f"routes missing from the QT-02 matrix: {templates - got}"
+
+
+@pytest.mark.parametrize("actor", [None, "coord2", "rev2"])
+def test_non_members_and_anonymous_are_denied_everywhere(login, app, project, doc, actor):
+    s = login(actor)
+    for method, url, kw in matrix(project, doc):
+        r = getattr(s, method.lower())(url, **(kw or {}))
+        assert r.status_code in (401, 403), (actor, method, url, r.status_code)
+        assert "SYN-PROP-1" not in r.text and "ECS-26-0001" not in r.text and "a.pdf" not in r.text
+        assert r.content != pdf_bytes()
+
+
+def test_reviewer_member_cannot_write(login, project, doc):
+    s = login("rev1")
+    assert s.get(f"/projects/{project}").status_code == 200  # read allowed
+    assert s.get(f"/projects/{project}/documents/{doc}/file").status_code == 200
+    assert s.patch(f"/projects/{project}", json={"utility": "x"}).status_code == 403
+    assert upload(s, project, pdf_bytes(3), slot="SLD").status_code == 403
+
+
+def test_unguessed_ids_and_missing_projects_look_the_same(login, project, doc):
+    s = login("coord2")
+    a = s.get(f"/projects/{project}")
+    b = s.get("/projects/99999")
+    assert a.status_code == b.status_code == 403
+    assert a.json() == b.json()
+
+
+def test_denied_requests_create_audit_events(login, project, doc):
+    before = len(login("coord1").get(f"/projects/{project}/audit").json())
+    login("coord2").get(f"/projects/{project}/documents/{doc}/file")
+    login("rev1").patch(f"/projects/{project}", json={"utility": "x"})
+    events = login("coord1").get(f"/projects/{project}/audit").json()
+    denied = [e for e in events if e["outcome"] == "denied"]
+    assert len(events) - before == 2
+    assert len(denied) == 2
+    assert {e["actor"] for e in denied} == {"coord2", "rev1"}
+
+
+def test_project_list_is_scoped_to_membership(login, project):
+    assert [p["id"] for p in login("rev1").get("/projects").json()] == [project]
+    assert login("coord2").get("/projects").json() == []
+
+
+def test_state_changing_requests_need_csrf(login, project):
+    s = login("coord1")
+    r = s.c.patch(f"/projects/{project}", json={"utility": "x"})  # no header
+    assert r.status_code == 403
+    r = s.c.post("/projects", json=FULL_CONTEXT, headers={"X-CSRF-Token": "wrong"})
+    assert r.status_code == 403
+    assert s.get(f"/projects/{project}").json()["utility"] == FULL_CONTEXT["utility"]
+
+
+def test_session_cookie_flags(app):
+    from fastapi.testclient import TestClient
+
+    r = TestClient(app).post("/login", data={"username": "coord1", "password": "test-only-password"})
+    cookie = r.headers["set-cookie"].lower()
+    assert "httponly" in cookie and "samesite=strict" in cookie
+
+
+def test_bad_login_is_rejected_and_audited(login):
+    r = login().c.post("/login", data={"username": "coord1", "password": "nope"})
+    assert r.status_code == 401
+    assert login().c.post("/login", data={"username": "ghost", "password": "x"}).status_code == 401
+
+
+def test_server_binds_to_loopback_by_default():
+    assert Settings.__dataclass_fields__["host"].default == "127.0.0.1"

@@ -6,3 +6,5 @@ sources_cache/
 .DS_Store
 .env
 docs/report/out/*.zip
+var/
+.coverage
