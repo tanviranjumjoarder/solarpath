@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 {% block title %}Source page{% endblock %}
 {% block content %}
-<a class="crumb" href="/ui/projects/{{ pid }}">{{ icon("back") }} Back to project</a>
-<h1>{{ doc.slot }} v{{ doc.version }} · page {{ page }} of {{ doc.pages }}</h1>
+<a class="crumb" href="/ui/projects/{{ pid }}#h-obs">{{ icon("back") }} Back to project</a>
+<p class="eyebrow">SOURCE EVIDENCE</p><h1>{{ doc.slot }} v{{ doc.version }} · page {{ page }} of {{ doc.pages }}</h1>
 <p class="sub">{{ doc.filename }} · <span class="mono">sha256 {{ doc.sha256 }}</span></p>
 {% if obs %}<p>Highlighted: <b>{{ obs.field }}</b> = “{{ obs.raw_text }}” (characters {{ obs.char_start }}–{{ obs.char_end }}).
   Literal support: {% if obs.literal_support %}{{ badge("Present") }} the value is on this page{% else %}{{ badge("Unsupported") }}{% endif %}</p>{% endif %}

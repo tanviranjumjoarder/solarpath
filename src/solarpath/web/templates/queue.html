@@ -2,7 +2,7 @@
 {% block title %}Queue{% endblock %}
 {% block content %}
 <div class="page-head">
-  <div><h1>Project queue</h1><p class="sub">Only projects you are a member of are listed.</p></div>
+  <div><p class="eyebrow">WORKSPACE OVERVIEW</p><h1>Project queue</h1><p class="sub">Keep evidence moving. See what needs attention and take the next step.</p></div>
   {% if user.role == "coordinator" %}<a class="btn" href="/ui/projects/new">{{ icon("plus") }} New project</a>{% endif %}
 </div>
 {% set blocked = rows|selectattr("state", "in", ["Blocked", "OutOfScope"])|list|length %}
@@ -13,6 +13,7 @@
   <div class="kpi"><span class="ic">{{ icon("check") }}</span><div><b>{{ ready }}</b><small>eligible or accepted</small></div></div>
 </div>
 <form class="panel flat" method="get" action="/ui" aria-label="Filter projects">
+  <div class="search-line"><div><label for="f-search">Find a project</label><input id="f-search" name="q" type="search" placeholder="Search by project ID…" value="{{ f.q }}"></div><span class="sub">Only projects you belong to are shown.</span></div>
   <div class="row">
     <div><label for="f-status">Status</label>
       <select id="f-status" name="status"><option value="">Any</option>
@@ -38,11 +39,11 @@
     <td><a href="/ui/projects/{{ r.id }}"><b>{{ r.installer_project_id or ("Project " ~ r.id) }}</b></a></td>
     <td>{{ badge(r.state) }}</td>
     <td>{% if r.open_flags %}{{ r.open_flags|join(", ") }}{% else %}None{% endif %}</td>
-    <td>{{ r.next_action or "—" }}</td><td>{{ r.owner or "—" }}</td><td>{{ r.due or "—" }}</td>
-    <td>{{ r.processing|join(", ") or "No documents" }}</td>
+    <td><a class="action-link" href="/ui/projects/{{ r.id }}">{{ r.next_action or r.suggested_action }} <span aria-hidden="true">↗</span></a></td><td>{{ r.owner or "—" }}</td><td>{{ r.due or "—" }}</td>
+    <td>{% for status in r.processing %}{{ badge(status) }}{% else %}<span class="sub">No documents</span>{% endfor %}</td>
   </tr>
   {% else %}
-  <tr><td colspan="7">No projects match.</td></tr>
+  <tr><td colspan="7"><div class="empty-state">{{ icon("queue") }}<h3>No projects match.</h3><p>Try another project ID or clear your filters.</p><a class="btn secondary" href="/ui">Clear filters</a>{% if user.role == "coordinator" %} <a class="btn" href="/ui/projects/new">Create a project</a>{% endif %}</div></td></tr>
   {% endfor %}
   </tbody>
 </table>

@@ -32,3 +32,9 @@
 - Went well: the planted-bug check paid for itself at once. Breaking the R-04 tolerance (0.01 to 1 kW) passed every test, because no pack project sits near the boundary; a boundary test now guards it (BUG-20). The rule-free AI class draft exposed two classes that exist in code but not in CLS-02 (CR-005).
 - Went badly: two of my new tests were wrong at first, one with a guessed field name and one with a wrong expectation (BUG-19, BUG-21). Both times I read the code before changing anything, and the code was right.
 - Limits: the work list reads data only; it is a command-line view, not a screen. The model comparison used two Claude models only.
+
+## Workspace hardening and merge (27-29 Oct 2026)
+- Went well: the evening workspace work removed every crash found by feeding malformed form values, and kept users' entries after an error.
+- Went badly: that work was never committed, and the CodePath pass on 29 Oct was first built from GitHub without it. The two were merged, with a full backup made first. Rule since then: commit at the end of every working session, and always ask which local copy is current before changing anything.
+- The merge review found two rules that lived only in the screen code (re-run guard, project search). Both now live in `domain/` and are used by the API too.
+

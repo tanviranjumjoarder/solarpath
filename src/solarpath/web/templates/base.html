@@ -6,7 +6,7 @@
   "Recoverable": "b-warn", "Open": "b-warn", "Draft": "b-info", "Approved": "b-ok", "ManualReview": "b-warn",
   "Blocked": "b-bad", "Blocking": "b-bad", "OutOfScope": "b-bad", "Unresolved": "b-bad", "Missing": "b-bad",
   "Unreadable": "b-bad", "Unsupported": "b-bad", "Failed": "b-bad", "Rejected": "b-bad", "IncompatibleUnit": "b-bad"} -%}
-<span class="badge {{ cls.get(text, 'b-muted') }}">{{ text }}</span>
+<span class="badge {{ cls.get(text, 'b-muted') }}">{{ {"UnderReview": "Under review", "OutOfScope": "Out of scope", "NeedsConfirmation": "Needs confirmation", "ManualReview": "Manual review", "IncompatibleUnit": "Incompatible unit"}.get(text, text) }}</span>
 {%- endmacro %}
 {% macro icon(name) -%}
 {%- set p = {
@@ -31,10 +31,10 @@
 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">{{ p[name]|safe }}</svg>
 {%- endmacro %}
 {% macro navlinks(user, path) -%}
-  {% if user.role in ("coordinator", "reviewer") %}<a href="/ui" {% if path == "/ui" or path.startswith("/ui/projects/") and path != "/ui/projects/new" %}aria-current="page"{% endif %}>{{ icon("queue") }}<span>Queue</span></a>{% endif %}
-  {% if user.role == "coordinator" %}<a href="/ui/projects/new" {% if path == "/ui/projects/new" %}aria-current="page"{% endif %}>{{ icon("plus") }}<span>New project</span></a>{% endif %}
-  {% if user.role in ("maintainer", "admin") %}<a href="/ui/admin/rulepacks" {% if path.startswith("/ui/admin/rulepacks") %}aria-current="page"{% endif %}>{{ icon("rules") }}<span>Rule packs</span></a>{% endif %}
-  {% if user.role == "admin" %}<a href="/ui/admin/settings" {% if path == "/ui/admin/settings" %}aria-current="page"{% endif %}>{{ icon("settings") }}<span>Settings</span></a>{% endif %}
+  {% if user.role in ("coordinator", "reviewer") %}<a href="/ui" aria-label="Queue" {% if path == "/ui" or path.startswith("/ui/projects/") and path != "/ui/projects/new" %}aria-current="page"{% endif %}>{{ icon("queue") }}<span>Queue</span></a>{% endif %}
+  {% if user.role == "coordinator" %}<a href="/ui/projects/new" aria-label="New project" {% if path == "/ui/projects/new" %}aria-current="page"{% endif %}>{{ icon("plus") }}<span>New project</span></a>{% endif %}
+  {% if user.role in ("maintainer", "admin") %}<a href="/ui/admin/rulepacks" aria-label="Rule packs" {% if path.startswith("/ui/admin/rulepacks") %}aria-current="page"{% endif %}>{{ icon("rules") }}<span>Rule packs</span></a>{% endif %}
+  {% if user.role == "admin" %}<a href="/ui/admin/settings" aria-label="Settings" {% if path == "/ui/admin/settings" %}aria-current="page"{% endif %}>{{ icon("settings") }}<span>Settings</span></a>{% endif %}
 {%- endmacro %}
 <!doctype html>
 <html lang="en">
@@ -43,7 +43,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>{% block title %}SolarPath{% endblock %} · SolarPath</title>
-<link rel="stylesheet" href="/static/app.css">
+<link rel="stylesheet" href="/static/app.css?v=2">
+<script src="/static/app.js?v=2" defer></script>
 {% block head %}{% endblock %}
 </head>
 <body>
@@ -53,8 +54,9 @@
 <div class="shell">
   <aside class="side" aria-label="Sidebar">
     <a class="brand" href="/ui"><span class="logo">{{ icon("sun") }}</span>SolarPath</a>
-    <div class="label">Workspace</div>
+    <div class="label">Evidence workspace</div>
     <nav aria-label="Main">{{ navlinks(user, request.url.path) }}</nav>
+    <div class="side-note"><span class="eyebrow">Clarity before submission</span><p>One place for evidence, review decisions, and the next step.</p><span class="badge b-muted">Educational workspace</span></div>
     <div class="me">
       <b>{{ user.username }}</b><small>{{ user.role|capitalize }}</small>
       <form method="post" action="/ui/logout">
@@ -72,6 +74,7 @@
         <button class="small secondary" type="submit" aria-label="Sign out {{ user.username }}">{{ icon("out") }}</button>
       </form>
     </header>
+    <div class="workspace-bar"><span>Workspace <span class="separator">/</span> {{ self.title() }}</span><span>{{ user.role|capitalize }} workspace</span></div>
     <main id="main" class="wrap">
       {% if msg %}<div class="msg ok" role="status">{{ icon("check") }}<span>{{ msg }}</span></div>{% endif %}
       {% if err %}<div class="msg err" role="alert">{{ icon("alert") }}<span>{{ err }}</span></div>{% endif %}

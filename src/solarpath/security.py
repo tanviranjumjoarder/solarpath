@@ -7,7 +7,7 @@ import hmac
 import os
 import secrets
 
-from itsdangerous import BadSignature, URLSafeTimedSerializer
+from itsdangerous import BadData, URLSafeTimedSerializer
 
 _N, _R, _P = 2**14, 8, 1
 
@@ -43,6 +43,11 @@ class SessionSigner:
         if not token:
             return None
         try:
-            return self._s.loads(token, max_age=self.max_age)  # expired tokens raise SignatureExpired
-        except BadSignature:
+            data = self._s.loads(token, max_age=self.max_age)
+            if not isinstance(data, dict) or type(data.get("uid")) is not int or data["uid"] < 1:
+                return None
+            if not isinstance(data.get("csrf"), str) or not data["csrf"]:
+                return None
+            return data
+        except BadData:
             return None

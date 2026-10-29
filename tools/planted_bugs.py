@@ -45,6 +45,11 @@ BUGS = [  # id, what it breaks, file, original text, broken text, guarding test 
     ("PB-10", "Queue screen starts using rule severity logic", "src/solarpath/web/ui.py",
      'rule_ids=[r["id"] for r in rules.RULEPACK["rules"]])',
      'rule_ids=[r["id"] for r in rules.RULEPACK["rules"] if rules.BLOCKING])', "tests/app/test_layers.py"),
+    ("PB-11", "Superseded document versions can be re-extracted (FR-20)", "src/solarpath/domain/documents.py",
+     "if current is None or current.id != doc.id:", "if current is None:", "tests/app/test_review.py"),
+    ("PB-12", "Repeated re-run queues duplicate jobs", "src/solarpath/domain/documents.py",
+     "    if active is not None:\n        return active, False", "    if False:\n        return active, False",
+     "tests/app/test_review.py"),
 ]
 
 

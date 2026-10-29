@@ -1,16 +1,22 @@
 {% extends "base.html" %}
 {% block title %}{{ p.installer_project_id or "Project" }}{% endblock %}
-{% block head %}{% if processing %}<meta http-equiv="refresh" content="3">{% endif %}{% endblock %}
+
 {% block content %}
+{% set totals = namespace(required=0) %}
+{% for slot, values in obs_by_slot %}{% set totals.required = totals.required + (values|selectattr("required")|list|length) %}{% endfor %}
+{% set required_total = required_total|default(totals.required) %}
+{% set slot_titles = slot_titles|default(dict(slots)) %}
+{% set max_bytes = max_bytes|default(10485760) %}
+{% set max_pages = max_pages|default(20) %}
 <a class="crumb" href="/ui">{{ icon("back") }} Queue</a>
 <div class="page-head">
   <div>
-    <h1>{{ p.installer_project_id or ("Project " ~ p.id) }} {{ badge(state) }}</h1>
+    <p class="eyebrow">PROJECT WORKSPACE</p><h1>{{ p.installer_project_id or ("Project " ~ p.id) }} {{ badge(state) }}</h1>
     <p class="sub" style="margin:0">{{ p.service_address }} · {{ p.jurisdiction or "jurisdiction not stated" }} · {{ p.utility or "utility not stated" }} · checkpoint {{ p.checkpoint or "not stated" }} · rule pack {{ rule_pack }}</p>
   </div>
 </div>
 <p class="legend"><span><i class="dot" style="background:var(--human)"></i><span class="who-human">Human decision</span></span><span><i class="dot" style="background:var(--rule)"></i><span class="who-rule">Rule result</span></span><span><i class="dot" style="background:var(--ai)"></i><span class="who-ai">Extractor candidate</span></span></p>
-{% if processing %}<div class="msg ok" role="status">Extraction is running. This page refreshes every 3 seconds.</div>{% endif %}
+{% if processing %}<div class="msg ok" role="status">Extraction is running. Refresh when you are ready to see the latest results. <a href="/ui/projects/{{ p.id }}" class="btn secondary small">Refresh results</a></div>{% endif %}
 
 <div class="kpis">
   <div class="kpi"><span class="ic">{{ icon("file") }}</span><div><b>{{ docs|selectattr("is_current")|list|length }}</b><small>current documents</small></div></div>
@@ -18,6 +24,7 @@
   <div class="kpi"><span class="ic">{{ icon("check") }}</span><div><b>{{ unreviewed }}</b><small>values to review</small></div></div>
   <div class="kpi"><span class="ic">{{ icon("clock") }}</span><div><b>{{ escalations|length }}</b><small>escalations</small></div></div>
 </div>
+<div class="review-progress"><div><b>Required value review</b><span>{{ required_total - unreviewed }} of {{ required_total }} decided</span></div><progress max="{{ required_total or 1 }}" value="{{ required_total - unreviewed }}" aria-label="Required value review"></progress><small>Review progress tracks decisions; flags and scope must also satisfy the readiness checks.</small></div>
 <nav class="tabs" aria-label="Sections">
   <a href="#h-ready">Readiness</a><a href="#h-flags">Flags</a><a href="#h-docs">Documents</a><a href="#h-obs">Values</a><a href="#h-ext">Milestones</a><a href="#h-rep">Reports</a>
 </nav>
@@ -38,7 +45,7 @@
     <input type="hidden" name="rule_pack" value="{{ rule_pack }}">
     <label for="accept-reason">Reason for accepting</label>
     <input id="accept-reason" name="reason" type="text" required>
-    <p><button type="submit" {% if reasons %}aria-describedby="h-ready"{% endif %}>Accept internal readiness</button>
+    <p><button type="submit" {% if reasons %}disabled aria-describedby="h-ready"{% endif %}>Accept internal readiness</button>
     <small class="sub">The server re-checks every condition at the moment you submit, against the versions shown on this page.</small></p>
   </form>
   {% endif %}
@@ -114,13 +121,13 @@
 <section class="panel" aria-labelledby="h-docs">
   <h2 id="h-docs">{{ icon("file") }} Evidence documents</h2>
   <div class="tbl-wrap"><table>
-  <thead><tr><th scope="col">Slot</th><th scope="col">Version</th><th scope="col">File</th><th scope="col">Pages</th><th scope="col">Received (UTC)</th><th scope="col">State</th><th scope="col">Hash</th><th scope="col"></th></tr></thead>
+  <thead><tr><th scope="col">Slot</th><th scope="col">Version</th><th scope="col">File</th><th scope="col">Pages</th><th scope="col">Received (UTC)</th><th scope="col">State</th><th scope="col">Hash</th><th scope="col">Actions</th></tr></thead>
   <tbody>{% for d in docs %}<tr>
-    <td>{{ d.slot }}</td><td>v{{ d.version }} {% if d.is_current %}{{ badge("Current") }}{% else %}{{ badge("Superseded") }}{% endif %}</td>
+    <td><b>{{ d.slot }}</b><br><small>{{ slot_titles[d.slot] }}</small></td><td>v{{ d.version }} {% if d.is_current %}{{ badge("Current") }}{% else %}{{ badge("Superseded") }}{% endif %}</td>
     <td><a href="/ui/projects/{{ p.id }}/documents/{{ d.id }}?page=1">{{ d.filename }}</a></td><td>{{ d.pages }}</td>
     <td class="mono">{{ d.received_utc[:19] }}</td><td>{{ badge(d.state) }}{% if d.job and d.job.state == "Failed" %}<br><small>Extraction failed; values can be entered by hand below.</small>{% endif %}</td>
     <td class="mono">{{ d.sha256[:16] }}…</td>
-    <td>{% if is_coord and d.is_current %}<form class="inline" method="post" action="/ui/projects/{{ p.id }}/documents/{{ d.id }}/rerun"><input type="hidden" name="csrf_token" value="{{ csrf }}"><button class="small secondary" type="submit">Re-run extraction</button></form>{% endif %}
+    <td>{% if is_coord and d.is_current %}<form class="inline" method="post" action="/ui/projects/{{ p.id }}/documents/{{ d.id }}/rerun"><input type="hidden" name="csrf_token" value="{{ csrf }}"><button class="small secondary" type="submit" {% if d.job and d.job.state in ("Queued", "Processing", "Recoverable") %}disabled{% endif %}>Re-run extraction</button></form>{% endif %}
       {% if is_rev and d.is_current and d.fields %}<details><summary>Enter a value by hand</summary>
       <form method="post" action="/ui/projects/{{ p.id }}/documents/{{ d.id }}/manual">
         <input type="hidden" name="csrf_token" value="{{ csrf }}">
@@ -135,7 +142,7 @@
     <input type="hidden" name="csrf_token" value="{{ csrf }}">
     <div class="row">
       <div><label for="up-slot">Slot</label><select id="up-slot" name="slot">{% for s, title in slots %}<option value="{{ s }}">{{ s }} — {{ title }}</option>{% endfor %}</select></div>
-      <div><label for="up-file">PDF file (max 10 MiB, 20 pages)</label><input id="up-file" name="file" type="file" accept="application/pdf" required></div>
+      <div><label for="up-file">PDF file (max {{ (max_bytes / 1048576)|int }} MiB, {{ max_pages }} pages)</label><input id="up-file" name="file" type="file" accept=".pdf,application/pdf" data-max-bytes="{{ max_bytes }}" aria-describedby="upload-feedback" required><small id="upload-feedback" role="status">Choose a PDF. It will be validated before extraction.</small></div>
       <div><label><input type="checkbox" name="revision" value="1"> This replaces the current version of the slot</label></div>
       <div><button type="submit">Upload</button></div>
     </div>
@@ -147,16 +154,18 @@
 <section class="panel" aria-labelledby="h-obs">
   <h2 id="h-obs">{{ icon("list") }} Extracted values</h2>
   <p class="sub">Candidates start Unreviewed. Only values the rules read are required. Every value links to its page.</p>
+  <div class="row value-filters" hidden data-enhanced><div><label for="value-search">Find a value</label><input id="value-search" type="search" placeholder="Search fields or values…"></div><div><label for="value-status">Show values</label><select id="value-status"><option value="all">All values</option><option value="pending">Awaiting a decision</option><option value="required">Required values</option><option value="issues">Values with issues</option></select></div><p id="value-count" role="status" aria-live="polite"></p></div>
+  <div class="empty-state" id="value-empty" hidden>No values match. Try a different search or filter.</div>
   {% for slot, rows in obs_by_slot %}
-  <h3>{{ slot }}</h3>
+  <div class="value-group" data-value-group><h3>{{ slot }} <span class="sub">{{ slot_titles[slot] }}</span></h3>
   <form method="post" action="/ui/projects/{{ p.id }}/accept-values" id="bulk-{{ slot }}">
     <input type="hidden" name="csrf_token" value="{{ csrf }}">
   </form>
   <div class="tbl-wrap"><table>
   <thead><tr>{% if is_rev %}<th scope="col"><span class="sub">Select</span></th>{% endif %}<th scope="col">Field</th><th scope="col">Value</th><th scope="col">Status</th><th scope="col">Review</th><th scope="col">Source</th>{% if is_rev %}<th scope="col">Decide</th>{% endif %}</tr></thead>
-  <tbody>{% for o in rows %}<tr>
+  <tbody>{% for o in rows %}<tr data-value-row data-review="{{ o.review_state }}" data-required="{{ o.required|int }}" data-issue="{{ (o.effective_status != 'Present' or o.unit_status != 'Ok')|int }}">
     {% if is_rev %}<td>{% if o.review_state in ("Unreviewed", "Stale") %}<input type="checkbox" form="bulk-{{ slot }}" name="ids" value="{{ o.id }}" aria-label="Select {{ o.field }}">{% endif %}</td>{% endif %}
-    <td>{{ o.field }}{% if o.required %} <small class="sub">(required)</small>{% endif %}</td>
+    <td><span title="{{ o.field }}">{{ o.field.replace("_", " ")|capitalize }}</span>{% if o.required %} <small class="sub">(required)</small>{% endif %}</td>
     <td>{% if o.review_state == "Corrected" %}<span class="who-human">{{ o.effective_value }}</span><br><small>candidate: {{ o.raw_text or "—" }}</small>
         {% else %}<span class="who-ai">{{ o.raw_text or "—" }}</span>{% endif %}
         {% if o.normalized and o.normalized != o.raw_text %}<br><small>normalized {{ o.normalized }}</small>{% endif %}
@@ -178,8 +187,10 @@
       </form></details></td>{% endif %}
   </tr>{% endfor %}</tbody></table></div>
   {% if is_rev %}<p><label for="bulk-reason-{{ slot }}">Reason for the selected values</label>
-    <input id="bulk-reason-{{ slot }}" form="bulk-{{ slot }}" name="reason" type="text" placeholder="checked each value against its page">
+    <input id="bulk-reason-{{ slot }}" form="bulk-{{ slot }}" name="reason" type="text" placeholder="Explain how you checked the selected values" required>
+    <span class="selection-count" data-selection="bulk-{{ slot }}" role="status"></span>
     <button class="small" type="submit" form="bulk-{{ slot }}">Accept selected values</button></p>{% endif %}
+  </div>
   {% else %}<p>No extracted values yet.</p>{% endfor %}
 </section>
 
@@ -211,6 +222,7 @@
 <form method="post" action="/ui/projects/{{ p.id }}/context">
   <input type="hidden" name="csrf_token" value="{{ csrf }}">
   <div class="grid">{% for name, label, value in context_fields %}<div><label for="cx-{{ name }}">{{ label }}</label><input id="cx-{{ name }}" name="{{ name }}" type="text" value="{{ value or '' }}"></div>{% endfor %}</div>
+  <label for="cx-storage">Battery storage</label><select id="cx-storage" name="storage"><option value="no" {% if p.storage == false %}selected{% endif %}>No storage</option><option value="yes" {% if p.storage == true %}selected{% endif %}>Has storage</option><option value="" {% if p.storage is none %}selected{% endif %}>Not stated</option></select>
   <p><button type="submit">Save context</button> <small class="sub">A change after acceptance makes readiness Stale.</small></p>
 </form></details>
 {% endif %}

@@ -1,5 +1,5 @@
 $ make check
 All checks passed!   (ruff)
-TOTAL                                 1422     50    96%
-Required test coverage of 80% reached. Total coverage: 96.48%
-363 passed, 2 skipped, 1 warning in 192.33s (0:03:12)
+TOTAL                                 1443     49    97%
+Required test coverage of 80% reached. Total coverage: 96.60%
+371 passed, 2 skipped, 1 warning in 197.24s (0:03:17)

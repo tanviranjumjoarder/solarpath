@@ -194,3 +194,16 @@ def test_session_expires():
     assert s.read(token)["uid"] == 1
     _t.sleep(2.1)
     assert s.read(token) is None
+
+
+def test_session_rejects_invalid_payloads_without_server_error():
+    from solarpath.security import SessionSigner
+
+    signer = SessionSigner("test-key")
+    # Even a correctly signed payload must match the expected session structure.
+    for payload in (None, [], {}, {"uid": "1", "csrf": "x"}, {"uid": 1}, {"uid": 1, "csrf": 0}):
+        assert signer.read(signer._s.dumps(payload)) is None
+    malformed = signer._s.make_signer().sign(b"not!base64").decode()
+    assert signer.read(malformed) is None
+    token, csrf = signer.issue(1)
+    assert signer.read(token) == {"uid": 1, "csrf": csrf}

@@ -171,7 +171,7 @@ def mount(app: FastAPI, factory, settings, signer, cookie: str) -> None:
     # ------------------------------------------------------------ queue
     @app.get("/ui", response_class=HTMLResponse)
     def queue_page(request: Request, status: str = "", owner: str = "", flag_type: str = "", due_before: str = "",
-                   processing: str = ""):
+                   processing: str = "", q: str = ""):
         user, csrf = need_user(request)
         if user.role == "admin":
             return go("/ui/admin/settings")
@@ -182,9 +182,9 @@ def mount(app: FastAPI, factory, settings, signer, cookie: str) -> None:
                 review.reevaluate(s, settings.clock(), pid)
             s.commit()
             rows = review.queue(s, user, status=status or None, owner=owner or None, flag_type=flag_type or None,
-                                due_before=due_before or None, processing=processing or None)
+                                due_before=due_before or None, processing=processing or None, q=q or None)
         f = {"status": status, "owner": owner, "flag_type": flag_type, "due_before": due_before,
-             "processing": processing}
+             "processing": processing, "q": q}
         return page(request, "queue.html", user, csrf, rows=rows, f=f, states=sorted(states.PROJECT_STATES),
                     rule_ids=[r["id"] for r in rules.RULEPACK["rules"]])
 
@@ -215,7 +215,13 @@ def mount(app: FastAPI, factory, settings, signer, cookie: str) -> None:
                 p = projects.create_project(s, settings.clock(), user, data, members)
             except projects.UnknownMember as e:
                 s.rollback()
-                return go("/ui/projects/new", err=f"Unknown user: {e}")
+                fields = [(k, v, data.get(k, "")) for k, v in LABELS.items()]
+                response = templates.TemplateResponse(request, "new_project.html", {
+                    "user": user, "csrf": csrf, "fields": fields, "msg": None,
+                    "err": f"Unknown user: {e}. Your entries have been kept.",
+                    "members_value": form.get("members", ""), "storage_value": form.get("storage", ""),
+                }, status_code=422)
+                return response
             review.reevaluate(s, settings.clock(), p.id)
             s.commit()
             return go(f"/ui/projects/{p.id}", msg="Project created. Upload the evidence documents next.")
@@ -258,8 +264,8 @@ def mount(app: FastAPI, factory, settings, signer, cookie: str) -> None:
             obs = []
             for fct in facts.all:
                 o = s.get(Observation, fct.obs_id)
-                obs.append({"id": o.id, "field": o.field, "raw_text": o.raw_text, "normalized": o.normalized,
-                            "unit_status": o.unit_status, "page": o.page, "document_id": o.document_id,
+                obs.append({"id": o.id, "field": o.field, "raw_text": o.raw_text, "normalized": fct.norm,
+                            "unit_status": fct.unit_status, "page": o.page, "document_id": o.document_id,
                             "extractor": o.extractor, "extractor_version": o.extractor_version,
                             "review_state": fct.review, "effective_value": fct.raw, "effective_status": fct.status,
                             "required": fct.required, "slot": fct.slot})
@@ -279,11 +285,14 @@ def mount(app: FastAPI, factory, settings, signer, cookie: str) -> None:
                 p=p, state=p.state, rule_pack=review.active_pack_id(s), docs=docs, flags=flags,
                 open_flags=[f for f in flags if f["state"] == "Open"], obs_by_slot=by_slot,
                 unreviewed=review.unreviewed_count(facts),
+                required_total=sum(f.required for f in facts.all),
+                slot_titles=SLOT_TITLES, max_bytes=settings.max_bytes, max_pages=settings.max_pages,
                 reasons=[plain(r) for r in review.guard_reasons(s, p, versions, review.active_pack_id(s))],
                 versions=versions, escalations=review.escalations(s, settings.clock(), pid), tasks=tasks,
                 milestones=review.milestones(s, pid), reports=snaps, members=members,
                 is_coord=m.role == "coordinator", is_rev=m.role == "reviewer",
-                processing=any(j.state in ("Queued", "Processing", "Recoverable") for j in jobs.values()),
+                processing=any(d["is_current"] and d["job"] and
+                               d["job"].state in ("Queued", "Processing", "Recoverable") for d in docs),
                 accepted_by=acc.actor if acc else None, accepted_utc=acc.utc if acc else None,
                 slots=[(sl, SLOT_TITLES[sl]) for sl in SLOTS],
                 context_fields=[(k, v, getattr(p, k)) for k, v in LABELS.items()])
@@ -293,7 +302,11 @@ def mount(app: FastAPI, factory, settings, signer, cookie: str) -> None:
     @app.get("/ui/projects/{pid}/documents/{did}", response_class=HTMLResponse)
     def viewer(request: Request, pid: int, did: int, page_no: int = 1, obs: int | None = None):
         user, csrf = need_user(request)
-        page_no = int(request.query_params.get("page", page_no))
+        try:
+            page_no = int(request.query_params.get("page", page_no))
+        except ValueError:
+            return page(request, "error.html", user, csrf, 400, title="Invalid page",
+                        detail="Enter a whole page number starting at 1.")
         with factory() as s:
             allow(s, user, pid, "document.read")
             d = s.get(DocumentVersion, did)
@@ -301,7 +314,7 @@ def mount(app: FastAPI, factory, settings, signer, cookie: str) -> None:
                 return page(request, "error.html", user, csrf, 404, title="Not found", detail="No such page.")
             text = pagetext.page_texts(documents.blob_path(settings, pid, d.sha256).read_bytes())[page_no - 1]
             o = s.get(Observation, obs) if obs else None
-            if o is not None and o.document_id != did:
+            if o is not None and (o.document_id != did or o.page != page_no):
                 o = None
             a, b = (o.char_start, o.char_end) if o is not None and o.char_start is not None and o.page == page_no \
                 else (None, None)
@@ -349,10 +362,12 @@ def mount(app: FastAPI, factory, settings, signer, cookie: str) -> None:
             d = s.get(DocumentVersion, did)
             if d is None or d.project_id != pid:
                 return back(pid, err="No such document.")
-            s.add(Job(project_id=pid, document_id=did, state="Queued"))
-            audit.record(s, settings.clock(), user.username, "document.rerun", "ok", project_id=pid,
-                         affected={"document_id": did})
-            s.flush()
+            try:
+                _, created = documents.request_rerun(s, settings.clock(), user, d)
+            except documents.Rejected as e:
+                return back(pid, err=e.reason)
+            if not created:
+                return back(pid, msg="Extraction is already queued or running for this document.")
             review.reevaluate(s, settings.clock(), pid)
             s.commit()
         return back(pid, msg="Extraction queued again. Earlier decisions are kept.")
@@ -363,6 +378,8 @@ def mount(app: FastAPI, factory, settings, signer, cookie: str) -> None:
         with factory() as s:
             allow(s, user, pid, "project.update")
             changes = {k: (form.get(k) or "").strip() for k in LABELS if k in form}
+            if "storage" in form:
+                changes["storage"] = _storage(form.get("storage", ""))
             projects.update_context(s, settings.clock(), user, s.get(Project, pid), changes)
             review.reevaluate(s, settings.clock(), pid)
             s.commit()
@@ -412,9 +429,12 @@ def mount(app: FastAPI, factory, settings, signer, cookie: str) -> None:
     @app.post("/ui/projects/{pid}/accept-values")
     async def accept_values_form(request: Request, pid: int):
         user, form = await _form(request, pid, "decision.write")
-        ids = [int(x) for x in form.getlist("ids")]
         with factory() as s:
             allow(s, user, pid, "decision.write")
+            try:
+                ids = list(dict.fromkeys(int(x) for x in form.getlist("ids")))
+            except ValueError:
+                return back(pid, err="Select valid values from the current page.")
             if not ids:
                 return back(pid, err="Select at least one value.")
             try:
@@ -513,9 +533,12 @@ def mount(app: FastAPI, factory, settings, signer, cookie: str) -> None:
     @app.post("/ui/projects/{pid}/accept")
     async def accept_form(request: Request, pid: int):
         user, form = await _form(request, pid, "readiness.accept")
-        expected = {k[2:]: int(v) for k, v in form.items() if k.startswith("v_")}
         with factory() as s:
             allow(s, user, pid, "readiness.accept")
+            try:
+                expected = {k[2:]: int(v) for k, v in form.items() if k.startswith("v_")}
+            except ValueError:
+                return back(pid, err="Invalid document versions. Reload the project and try again.")
             try:
                 review.accept_readiness(s, settings.clock(), settings, user, s.get(Project, pid), expected,
                                         form.get("rule_pack", ""), form.get("reason", ""))
@@ -536,7 +559,7 @@ def mount(app: FastAPI, factory, settings, signer, cookie: str) -> None:
                 review.record_milestone(s, settings.clock(), user, s.get(Project, pid), form.get("kind", ""),
                                         form.get("value", ""), form.get("date"),
                                         int(form.get("source_document_id") or 0) or None)
-            except review.Invalid as e:
+            except (review.Invalid, ValueError) as e:
                 s.rollback()
                 return back(pid, err=str(e))
             s.commit()

@@ -2,7 +2,7 @@
 
 Evidence readiness review before the final FPL net-metering submission: a requirements baseline, UML models and a synthetic evidence pack for CEN5035 / CEN 4010 Assignment 1 (Tanvir Anjum Joarder, Florida Atlantic University, Fall 2026).
 
-> **Status:** analysis and design baseline plus the final-project application, Increments A-D, with server-rendered screens, a JSON API and a command-line work list. See `docs/retrospective.md` for what is built and what is not. Every number in the report and in this README comes from files in this repository.
+> **Status:** analysis and design baseline plus the final-project application, Increments A-D, with a server-rendered browser workspace, a JSON API and a command-line work list. See `docs/retrospective.md` for what is built and what is not. Every number in the report and in this README comes from files in this repository.
 
 ## Features
 
@@ -17,7 +17,9 @@ Each feature names the function that implements it, so the README, the code and 
 | Tasks with owner and due date; overdue and unowned-flag escalation | `domain/review.assign_task`, `review.escalations` | FR-15, FR-16 |
 | Readiness guard (refuses on blockers, stale versions, running jobs) | `domain/review.guard_reasons`, `review.accept_readiness` | FR-17 |
 | Work list: open tasks soonest due first, owner and project filters, overdue and same-day warnings | `domain/review.worklist`, `python -m solarpath worklist` | FR-16, FR-24 |
-| Project queue with filters | `domain/review.queue` | FR-24 |
+| Project queue with filters, project search, the soonest task and a suggested next step | `domain/review.queue` (also `GET /queue?q=`) | FR-24 |
+| Re-run extraction of the current version only; a repeated request reuses the running job | `domain/documents.request_rerun` | FR-20 |
+| Browser workspace: value search and filters, upload size check, entries kept after an error, keyboard and screen-reader labels | `web/ui.py`, `web/static/app.js` (progressive enhancement; every action is still a server form) | NFR-06, UR-09 |
 | Immutable internal reports; Stale on revision | `domain/reports` | FR-18, FR-19 |
 | Two-person rule-pack activation | `domain/rulepacks` | FR-23 |
 | Backup, restore, admin deletion | `backup.py`, `domain/deletion` | NFR-13 to NFR-15 |
@@ -147,13 +149,12 @@ The tests cover upload safety, authorization on every route, extraction against 
 ```
 $ make check
 All checks passed!   (ruff)
-TOTAL                                 1422     50    96%
-Required test coverage of 80% reached. Total coverage: 96.48%
-363 passed, 2 skipped, 1 warning in 192.33s (0:03:12)
-(full run on 29 Oct 2026, saved in docs/evidence/make_check_2026-10-29.txt)
+TOTAL                                 1443     49    97%
+Required test coverage of 80% reached. Total coverage: 96.60%
+371 passed, 2 skipped, 1 warning in 197.24s (0:03:17)
 ```
 
-Planted-bug check: 10 of 10 planted bugs caught. The first run caught 7 of 8 and exposed an untested R-04 boundary, which is now tested (BUG-20) (`docs/evidence/planted_bugs.md`).
+Planted-bug check: 12 of 12 planted bugs caught. The first run caught 7 of 8 and exposed an untested R-04 boundary, which is now tested (BUG-20) (`docs/evidence/planted_bugs.md`).
 
 **Confidence:** ★★★★☆ (4 / 5). Every behaviour above is tested, and the planted-bug check shows the tests fail when key lines are broken. One star is held back because all data is synthetic from one generator, the GenAI agents were tested against a fake client only, and the Docker and axe-core checks were not run.
 

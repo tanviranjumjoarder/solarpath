@@ -13,7 +13,7 @@ Check SolarPath against what CodePath AI110 Weeks 1-4 teach (debugging AI code, 
 
 - New code: `domain/review.worklist` and the `python -m solarpath worklist` command (sorting, filters, overdue and same-day warnings, unowned blocking flags).
 - New tests: `tests/app/test_worklist.py` (8), `tests/app/test_layers.py` (3), and two regression tests in `tests/app/test_rules.py` (R-04 tolerance boundary, five cases; no value flags while documents are still being read).
-- New tools: `tools/planted_bugs.py` (plants 10 bugs one at a time and checks the tests fail) and `tools/worklist_demo.py` (reproducible sample output).
+- New tools: `tools/planted_bugs.py` (plants bugs one at a time (12 after the merge) and checks the tests fail) and `tools/worklist_demo.py` (reproducible sample output).
 - New documents: `docs/bug_log.md`, `docs/design_reference.md`, `docs/ai_class_model_draft.md`, this file, `docs/codepath_lessons_applied.md`. README: Features, code map, Sample Output, Testing (with confidence), Demo Walkthrough.
 - Updated: README status line (it still said "no HTML screens yet"), `docs/KANBAN.md` (it still showed Increments B-D in the backlog), `docs/change_log.md`, `docs/ai_log.md`, `docs/retrospective.md`.
 - Commands run: `make check`, the new test files on their own first, `tools/planted_bugs.py`, `tools/worklist_demo.py`.

@@ -283,3 +283,53 @@ def test_flag_keys_are_stable_across_reevaluation(app, login):
     review_all(login("rev1"), pid)
     assert sorted(flag_key(f) for f in open_flags(s, pid)) == before
     assert sorted(f["id"] for f in open_flags(s, pid)) == ids  # same flags, same IDs: tasks stay attached
+
+
+def test_queue_uses_latest_job_and_matches_mixed_processing_states(app, login):
+    from solarpath.db import Job
+
+    s, pid = new_project(login)
+    load_pack(app, s, pid, "P01")
+    did = find_doc(s, pid, "APP")
+    with app.state.session_factory() as db:
+        db.add(Job(project_id=pid, document_id=did, state="Failed"))
+        db.flush()
+        db.add(Job(project_id=pid, document_id=did, state="Queued"))
+        db.commit()
+    rows = s.get("/queue?processing=Queued").json()
+    assert len(rows) == 1
+    assert set(rows[0]["processing"]) == {"Queued", "Succeeded"}
+    assert s.get("/queue?processing=Failed").json() == []
+
+
+def test_api_rerun_refuses_old_versions_and_is_idempotent(app, login):
+    """The JSON API follows the same re-run rule as the screens (domain/documents.request_rerun)."""
+    from .conftest import ROOT, upload
+
+    s, pid = new_project(login)
+    load_pack(app, s, pid, "P01")
+    old = find_doc(s, pid, "EQS")
+    r = upload(s, pid, (ROOT / "data/runtime_inputs/P02/P02-EQS-v1.pdf").read_bytes(), slot="EQS",
+               name="eqs-v2.pdf", supersedes=old)
+    assert r.status_code == 201, r.text
+    assert s.post(f"/projects/{pid}/documents/{old}/rerun").status_code == 409
+    app.state.worker.run_pending()
+    new = find_doc(s, pid, "EQS")
+    first = s.post(f"/projects/{pid}/documents/{new}/rerun").json()
+    again = s.post(f"/projects/{pid}/documents/{new}/rerun").json()
+    assert first["queued"] is True and again == {"job_id": first["job_id"], "queued": False}
+
+
+def test_queue_keeps_tasks_and_hints_apart_and_searches(app, login):
+    s, pid = new_project(login, installer_project_id="ECS-FIND-ME")
+    load_pack(app, s, pid, "P05")
+    row = s.get("/queue").json()[0]
+    assert row["next_action"] is None and row["owner"] is None  # no task yet: only a hint
+    assert row["suggested_action"] == "Resolve flags and assign follow-up"
+    flag = open_flags(s, pid)[0]
+    s.post(f"/projects/{pid}/flags/{flag['id']}/tasks", json={"action": "Get permit", "owner": "coord1",
+                                                              "due": "2026-10-20"})
+    row = s.get("/queue").json()[0]
+    assert row["next_action"] == "Get permit" and row["owner"] == "coord1"
+    assert [r["id"] for r in s.get("/queue", params={"q": "find-me"}).json()] == [pid]
+    assert s.get("/queue", params={"q": "nothing-like-this"}).json() == []

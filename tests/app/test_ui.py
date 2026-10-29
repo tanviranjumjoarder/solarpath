@@ -241,3 +241,49 @@ def test_colour_pairs_meet_wcag_aa_contrast():
             assert r >= 4.5, (name, fg, bg, round(r, 2))
     assert _ratio("#ffffff", "#8f1d14") >= 4.5  # banner
     assert _ratio("#ffffff", "#b42318") >= 4.5  # danger button
+
+
+def test_malformed_form_values_show_errors_instead_of_crashing(app, login):
+    s, pid = new_project(login)
+    load_pack(app, s, pid, "P01")
+    b = Browser(app, "rev1")
+    for action, data, message in (
+        ("accept-values", {"ids": "invalid", "reason": "checked"}, "Select valid values"),
+        ("accept", {"v_APP": "invalid", "reason": "checked"}, "Invalid document versions"),
+    ):
+        response = b.form(f"/ui/projects/{pid}", f"/ui/projects/{pid}/{action}", data)
+        assert response.status_code == 200 and message in response.text
+    coord = Browser(app, "coord1")
+    response = coord.form(f"/ui/projects/{pid}", f"/ui/projects/{pid}/milestones",
+                          {"source_document_id": "invalid"})
+    assert response.status_code == 200
+    did = s.get(f"/projects/{pid}/documents").json()[0]["id"]
+    assert b.get(f"/ui/projects/{pid}/documents/{did}?page=invalid").status_code == 400
+
+
+def test_new_project_keeps_entries_after_unknown_member(app):
+    b = Browser(app, "coord1")
+    response = b.form("/ui/projects/new", "/ui/projects",
+                      {"installer_project_id": "KEEP-ME", "storage": "yes", "members": "unknown-user"})
+    assert response.status_code == 422
+    assert 'value="KEEP-ME"' in response.text and 'value="unknown-user"' in response.text
+    assert 'value="yes" selected' in response.text
+
+
+def test_search_and_storage_context_edit(app, login):
+    _, pid = new_project(login)
+    b = Browser(app, "coord1")
+    assert "No projects match" in b.get("/ui?q=does-not-exist").text
+    assert "No projects match" not in b.get(f"/ui?q={pid}").text
+    response = b.form(f"/ui/projects/{pid}", f"/ui/projects/{pid}/context", {"storage": "yes"})
+    assert response.status_code == 200 and 'value="yes" selected' in response.text
+
+
+def test_rerun_is_idempotent_while_job_is_pending(app, login):
+    s, pid = new_project(login)
+    load_pack(app, s, pid, "P01")
+    did = s.get(f"/projects/{pid}/documents").json()[0]["id"]
+    b = Browser(app, "coord1")
+    action = f"/ui/projects/{pid}/documents/{did}/rerun"
+    assert "Extraction queued again" in b.form(f"/ui/projects/{pid}", action).text
+    assert "already queued or running" in b.form(f"/ui/projects/{pid}", action).text

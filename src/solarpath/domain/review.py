@@ -339,13 +339,29 @@ def milestones(s: Session, project_id: int) -> list[dict]:
 
 
 # ------------------------------------------------------------------ queue (FR-24)
+SUGGESTED_ACTION = {
+    "Collecting": "Complete context and upload evidence", "Processing": "Check extraction progress",
+    "Blocked": "Resolve flags and assign follow-up", "OutOfScope": "Review project scope",
+    "UnderReview": "Review values and confirmations", "Stale": "Re-review changed evidence",
+    "Eligible": "Reviewer can accept readiness", "Accepted": "View the accepted report",
+}
+
+
 def queue(s: Session, user: User, *, status=None, owner=None, flag_type=None, due_before=None,
-          processing=None) -> list[dict]:
+          processing=None, q=None) -> list[dict]:
+    """`next_action` is the soonest open task (with owner and due); `suggested_action` is a hint from the state."""
     rows = []
+    needle = (q or "").strip().casefold()
     for p in s.scalars(select(Project).join(Membership).where(Membership.user_id == user.id).order_by(Project.id)):
+        if needle and needle not in f"{p.installer_project_id or ''} {p.id}".casefold():
+            continue
         flags = open_flags(s, p.id)
         tasks = [t for t in s.scalars(select(Task).where(Task.project_id == p.id, Task.state == "Open"))]
-        jobs = [j.state for j in s.scalars(select(Job).where(Job.project_id == p.id))]
+        current_ids = {d.id for d in fx.current_docs(s, p.id).values()}
+        latest_jobs = {}
+        for job in s.scalars(select(Job).where(Job.document_id.in_(current_ids)).order_by(Job.id)):
+            latest_jobs[job.document_id] = job.state
+        jobs = list(latest_jobs.values())
         if status and p.state != status:
             continue
         if flag_type and not any(f.rule_id == flag_type for f in flags):
@@ -354,11 +370,12 @@ def queue(s: Session, user: User, *, status=None, owner=None, flag_type=None, du
             continue
         if due_before and not any(t.due <= due_before for t in tasks):
             continue
-        if processing and (not jobs or any(j != processing for j in jobs)):
+        if processing and processing not in jobs:
             continue
         nxt = min(tasks, key=lambda t: (t.due, t.id)) if tasks else None
         rows.append({"id": p.id, "installer_project_id": p.installer_project_id, "state": p.state,
                      "open_flags": sorted({f.rule_id for f in flags}), "next_action": nxt.action if nxt else None,
+                     "suggested_action": SUGGESTED_ACTION.get(p.state, "Open project"),
                      "owner": nxt.owner.username if nxt else None, "due": nxt.due if nxt else None,
                      "processing": sorted(set(jobs))})
     return rows

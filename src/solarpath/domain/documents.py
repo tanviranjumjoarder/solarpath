@@ -44,6 +44,30 @@ def current_version(s: Session, project_id: int, slot: str) -> DocumentVersion |
                     .order_by(DocumentVersion.version.desc()).limit(1))
 
 
+ACTIVE_JOB_STATES = ("Queued", "Processing", "Recoverable")
+
+
+def request_rerun(s: Session, now, user: User, doc: DocumentVersion) -> tuple[Job, bool]:
+    """Queue a fresh extraction of the current version (FR-20). Returns (job, created).
+
+    A superseded version is refused. If a job is already queued or running, that job is returned and
+    nothing new is queued, so a double click or a repeated API call is harmless.
+    """
+    current = current_version(s, doc.project_id, doc.slot)
+    if current is None or current.id != doc.id:
+        raise Rejected("Only the current document version can be re-extracted.", 409)
+    active = s.scalar(select(Job).where(Job.document_id == doc.id, Job.state.in_(ACTIVE_JOB_STATES))
+                      .order_by(Job.id.desc()).limit(1))
+    if active is not None:
+        return active, False
+    job = Job(project_id=doc.project_id, document_id=doc.id, state="Queued")
+    s.add(job)
+    audit.record(s, now, user.username, "document.rerun", "ok", project_id=doc.project_id,
+                 affected={"document_id": doc.id})
+    s.flush()
+    return job, True
+
+
 def upload(s: Session, settings: Settings, user: User, project_id: int, slot: str, filename: str,
            data: bytes, supersedes_id: int | None) -> Intake:
     now = settings.clock()

@@ -503,15 +503,15 @@ def create_app(settings: Settings) -> FastAPI:
     @app.post("/projects/{project_id}/documents/{document_id}/rerun", status_code=202)
     def rerun(project_id: int, document_id: int, user: User = Depends(csrf), s: Session = Depends(db)):
         guard(s, user, project_id, "document.upload")
-        load_doc(s, project_id, document_id)
-        j = Job(project_id=project_id, document_id=document_id, state="Queued")
-        s.add(j)
-        audit.record(s, settings.clock(), user.username, "document.rerun", "ok", project_id=project_id,
-                     affected={"document_id": document_id})
-        s.flush()
-        review.reevaluate(s, settings.clock(), project_id)
-        s.commit()
-        return {"job_id": j.id}
+        doc = load_doc(s, project_id, document_id)
+        try:
+            j, created = documents.request_rerun(s, settings.clock(), user, doc)
+        except documents.Rejected as e:
+            raise HTTPException(e.status, e.reason) from None
+        if created:
+            review.reevaluate(s, settings.clock(), project_id)
+            s.commit()
+        return {"job_id": j.id, "queued": created}
 
     @app.get("/projects/{project_id}/readiness")
     def get_readiness(project_id: int, user: User = Depends(me), s: Session = Depends(db)):
@@ -565,10 +565,10 @@ def create_app(settings: Settings) -> FastAPI:
 
     @app.get("/queue")
     def get_queue(status: str | None = None, owner: str | None = None, flag_type: str | None = None,
-                  due_before: str | None = None, processing: str | None = None, user: User = Depends(me),
-                  s: Session = Depends(db)):
+                  due_before: str | None = None, processing: str | None = None, q: str | None = None,
+                  user: User = Depends(me), s: Session = Depends(db)):
         return review.queue(s, user, status=status, owner=owner, flag_type=flag_type, due_before=due_before,
-                            processing=processing)
+                            processing=processing, q=q)
 
     # ------------------------------------------------------------ reports (FR-18, FR-19)
     def snapshot_json(s: Session, snap: ReportSnapshot) -> dict:
