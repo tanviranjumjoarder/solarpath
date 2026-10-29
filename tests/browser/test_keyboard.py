@@ -1,6 +1,6 @@
 """NFR-06 in a real browser: the core workflow works with the keyboard only, and focus is visible.
 
-Uses the installed Google Chrome through Playwright; skipped where Chrome is not installed (for example CI).
+Uses the installed Google Chrome through Playwright (also on the GitHub CI runner); skipped where Chrome is not installed.
 axe-core is not bundled, so automated WCAG rule checks are Not run; contrast and labels are tested in test_ui.py.
 """
 import socket
@@ -74,7 +74,8 @@ def test_keyboard_only_sign_in_create_project_and_upload(server):
         page.keyboard.press("Enter")  # submits the form
         page.wait_for_selector("text=Project created")
         page.set_input_files("#up-file", str(pack))
-        page.focus("#up-slot")
+        # Enter on a <select> does not submit a form in Linux Chrome (it did on macOS), so move to the button
+        page.focus("form:has(#up-slot) button[type=submit]")
         page.keyboard.press("Enter")
         page.wait_for_selector("text=APP v1 stored")
         for _ in range(60):  # the background worker finishes extraction; the page refreshes itself

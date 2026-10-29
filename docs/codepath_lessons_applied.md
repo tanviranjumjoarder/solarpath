@@ -4,7 +4,7 @@ The course asked that what we learned in CodePath AI110 (Foundations of AI Engin
 
 | Week | CodePath project | Lesson | Where it is in SolarPath |
 |---|---|---|---|
-| 1 | Playlist Chaos | Read an unfamiliar, AI-written codebase; ask the AI to explain it; make targeted fixes | README "How the code is organized" (*added 29 Oct*). `docs/bug_log.md` (*added 29 Oct*): 21 bugs, each with symptom, cause, fix and the test that guards it |
+| 1 | Playlist Chaos | Read an unfamiliar, AI-written codebase; ask the AI to explain it; make targeted fixes | README "How the code is organized" (*added 29 Oct*). `docs/bug_log.md` (*added 29 Oct*): 23 bugs, each with symptom, cause, fix and the test that guards it |
 | 1 | Playlist Chaos | Do not trust code that "runs": check the behaviour | Oracle comparisons: the reader on 94 documents, the rules on 19 projects (`tests/app/test_reader.py`, `test_rules.py`) |
 | 2 | Game Glitch Investigator | Find bugs in AI-generated code; decide whether the bug is in the test or the code | `docs/bug_log.md` BUG-19 and BUG-21 (test was wrong), BUG-20 (test gap) (*added 29 Oct*) |
 | 2 | Game Glitch Investigator | Move logic out of the UI so it can be tested | All decisions live in `domain/`. `tests/app/test_layers.py` (*added 29 Oct*) fails if `web/` creates decision rows, sets project or flag states, or uses rule logic |

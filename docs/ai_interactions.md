@@ -23,6 +23,7 @@ Check SolarPath against what CodePath AI110 Weeks 1-4 teach (debugging AI code, 
 - A new worklist test guessed the R-02 flag field as `permit_record`; the rule pack uses `slot.PMT`. The test was wrong, not the code (BUG-19).
 - The first regression test for BUG-16 expected no flags at all while documents were queued. That was wrong: R-02 correctly fires for a document that was never uploaded. The test was rewritten around P09's R-11 conflict (BUG-21).
 - The planted-bug check found a real test gap. Widening the R-04 tolerance from 0.01 to 1 kW passed every test, because no pack project sits near the boundary. A boundary test was added (BUG-20).
+- GitHub CI had failed on both of its runs (27 Oct). Two tests relied on macOS behaviour: Enter on a dropdown submitting a form, and byte-identical rasterized scan pixels. Both tests were fixed without weakening them on the recorded platform (BUG-22, BUG-23).
 - The rule-free class-model draft showed that CLS-02 does not draw `ExplanationDraft` or `FlagAck`, though both exist in `db.py`. Recorded as CR-005 (open: PlantUML is not installed on this machine, so the diagrams were not re-rendered).
 
 ---
