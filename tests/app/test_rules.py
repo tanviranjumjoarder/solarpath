@@ -127,3 +127,39 @@ def test_conflict_flag_links_both_sources_and_picks_no_winner(app, login, proj, 
     assert "winner" not in conflicts[0] and len(conflicts[0]["sources"]) >= 2
     values = {x["value"] for x in conflicts[0]["sources"]}
     assert len(values) == 2  # both values are kept, side by side
+
+
+
+def test_no_value_flags_while_documents_are_still_being_read(app, login):
+    """BUG-16 regression: value-based flags used to appear before extraction finished."""
+    from .conftest import MANIFEST, upload
+
+    s, pid = new_project(login)
+    for row in MANIFEST:
+        if row["project"] == "P09" and row["arrival"] == "base" and row["slot"] != "CLR":
+            upload(s, pid, (ROOT / "data" / row["filename"]).read_bytes(), slot=row["slot"],
+                   name=row["filename"].split("/")[-1])
+    assert open_flags(s, pid) == []  # jobs queued, worker not run yet
+    assert s.get(f"/projects/{pid}/readiness").json()["state"] == "Processing"
+    app.state.worker.run_pending()
+    review_all(login("rev1"), pid)
+    assert [f["rule_id"] for f in open_flags(s, pid)] == ["R-11"]
+
+
+@pytest.mark.parametrize("stated,flagged", [("8.000", False), ("8.010", False), ("8.011", True), ("8.500", True),
+                                            ("7.989", True)])
+def test_r04_tolerance_boundary_is_0_01_kw(stated, flagged):
+    """Found by tools/planted_bugs.py (PB-04): no pack project sits near the 0.01 kW boundary."""
+    from types import SimpleNamespace
+
+    from solarpath.domain import rules
+    from solarpath.domain.facts import Fact, Facts
+
+    def fact(slot, field, norm):
+        return Fact(slot, 1, field, 1, "Present", norm, norm, "Ok", "Accepted", 1, True, norm)
+
+    docs = {s: SimpleNamespace(id=1, state="Succeeded") for s in ("APP", "EQS")}
+    facts = Facts(docs, [fact("EQS", "module_count", "20"), fact("EQS", "module_w", "400"),
+                         fact("APP", "dc_kw_stated", stated)], [])
+    hits = [x for x in rules.r04({}, facts) if x.rule_id == "R-04"]
+    assert bool(hits) is flagged

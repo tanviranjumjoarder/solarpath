@@ -1,0 +1,13 @@
+$ python -m solarpath worklist
+Work list for coordinator1 (3 open tasks)
+  2026-10-27  DEMO-P05     #1   coordinator1  Ask the installer for the permit record  OVERDUE
+  2026-11-02  DEMO-P09     #2   coordinator1  Ask which service address is correct
+  2026-11-02  DEMO-P22     #3   coordinator1  Request the main panel rating
+Warnings (2)
+  WARNING: Overdue since 2026-10-27: DEMO-P05 task 1 (coordinator1)
+  WARNING: coordinator1 has 2 tasks due 2026-11-02: DEMO-P09#2, DEMO-P22#3
+
+$ python -m solarpath worklist --project DEMO-P09
+Work list for coordinator1 (1 open tasks)
+  2026-11-02  DEMO-P09     #2   coordinator1  Ask which service address is correct
+Warnings (0)

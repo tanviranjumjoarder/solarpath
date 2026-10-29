@@ -27,3 +27,8 @@
 ## Visual redesign (27 Oct 2026)
 - New design system: sidebar shell, icon KPI cards, section tabs, status pills, inline SVG icons (no emoji, no CDN, no web fonts), light and dark themes, reduced-motion support.
 - Checked against the ui-ux-pro-max checklist as published in that project's README (the skill itself was not installed: third-party code). Contrast is tested for both themes; layout was checked at 375, 1100 and 1440 px with no horizontal scroll at 375 px.
+
+## CodePath lessons pass (29 Oct 2026)
+- Went well: the planted-bug check paid for itself at once. Breaking the R-04 tolerance (0.01 to 1 kW) passed every test, because no pack project sits near the boundary; a boundary test now guards it (BUG-20). The rule-free AI class draft exposed two classes that exist in code but not in CLS-02 (CR-005).
+- Went badly: two of my new tests were wrong at first, one with a guessed field name and one with a wrong expectation (BUG-19, BUG-21). Both times I read the code before changing anything, and the code was right.
+- Limits: the work list reads data only; it is a command-line view, not a screen. The model comparison used two Claude models only.

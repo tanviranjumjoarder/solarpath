@@ -1,4 +1,6 @@
-"""`python -m solarpath seed|run`. Demo passwords are random and written to var/demo_users.txt (git-ignored)."""
+"""`python -m solarpath seed|run|demo|worklist|backup|restore`.
+
+Demo passwords are random and written to var/demo_users.txt (git-ignored)."""
 from __future__ import annotations
 
 import argparse
@@ -50,11 +52,36 @@ def ai_check() -> None:
     print(f"observations returned: {len(obs) if isinstance(obs, list) else 'malformed'}")
 
 
+def worklist(settings: Settings, username: str, owner: str | None, project: str | None) -> None:
+    """Print a user's open tasks, soonest due first, then the warnings. Read-only."""
+    from .domain import review
+
+    settings.run_worker = False
+    app = create_app(settings)
+    with app.state.session_factory() as s:
+        user = s.scalar(select(User).where(User.username == username))
+        if user is None:
+            raise SystemExit(f"no user {username}")
+        out = review.worklist(s, settings.clock(), user, owner=owner, project=project)
+    print(f"Work list for {username} ({len(out['tasks'])} open tasks)")
+    for r in out["tasks"]:
+        late = "  OVERDUE" if r["overdue"] else ""
+        print(f"  {r['due']}  {r['project']:<12} #{r['task_id']:<3} {r['owner']:<13} {r['action'][:50]}{late}")
+    if not out["tasks"]:
+        print("  (no open tasks)")
+    print(f"Warnings ({len(out['warnings'])})")
+    for w in out["warnings"]:
+        print(f"  WARNING: {w}")
+
+
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser(prog="solarpath")
-    ap.add_argument("cmd", choices=["seed", "run", "backup", "restore", "demo", "ai-check"])
+    ap.add_argument("cmd", choices=["seed", "run", "backup", "restore", "demo", "ai-check", "worklist"])
     ap.add_argument("path", nargs="?", help="backup folder for backup and restore")
     ap.add_argument("--host", default=None)
+    ap.add_argument("--user", default="coordinator1", help="worklist: whose projects to read")
+    ap.add_argument("--owner", default=None, help="worklist: only this task owner")
+    ap.add_argument("--project", default=None, help="worklist: only this installer project ID")
     args = ap.parse_args(argv)
     settings = Settings()
     if not settings.secret_key:
@@ -74,6 +101,8 @@ def main(argv=None) -> None:
         seed(settings)
     elif args.cmd == "ai-check":
         ai_check()
+    elif args.cmd == "worklist":
+        worklist(settings, args.user, args.owner, args.project)
     elif args.cmd == "demo":
         from .demo import load
 

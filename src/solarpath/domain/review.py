@@ -215,6 +215,37 @@ def escalations(s: Session, now, project_id: int) -> list[dict]:
     return out
 
 
+def worklist(s: Session, now, user: User, *, owner: str | None = None, project: str | None = None) -> dict:
+    """Open tasks across the user's projects, soonest due first, plus warnings (FR-16, FR-24 data, read-only).
+
+    Warnings never raise: overdue tasks, one owner with several tasks due the same day, and Blocking or
+    Unresolved flags that nobody owns yet (the last only when no owner filter is given).
+    """
+    today = now.date().isoformat()
+    rows, warnings = [], []
+    for p in s.scalars(select(Project).join(Membership).where(Membership.user_id == user.id).order_by(Project.id)):
+        if project and p.installer_project_id != project:
+            continue
+        for t in s.scalars(select(Task).where(Task.project_id == p.id, Task.state == "Open")):
+            if owner and t.owner.username != owner:
+                continue
+            rows.append({"task_id": t.id, "project": p.installer_project_id, "due": t.due,
+                         "owner": t.owner.username, "action": t.action, "overdue": t.due < today})
+        if owner is None:
+            warnings += [f"{p.installer_project_id}: {e['rule_id']} {e['field']} has no open task"
+                         for e in escalations(s, now, p.id) if e["kind"] == "Unassigned"]
+    rows.sort(key=lambda r: (r["due"], r["project"], r["task_id"]))
+    warnings += [f"Overdue since {r['due']}: {r['project']} task {r['task_id']} ({r['owner']})"
+                 for r in rows if r["overdue"]]
+    same_day: dict[tuple, list] = {}
+    for r in rows:
+        same_day.setdefault((r["owner"], r["due"]), []).append(r)
+    warnings += [f"{who} has {len(group)} tasks due {due}: " + ", ".join(f"{g['project']}#{g['task_id']}"
+                                                                         for g in group)
+                 for (who, due), group in sorted(same_day.items()) if len(group) > 1]
+    return {"tasks": rows, "warnings": warnings}
+
+
 # ------------------------------------------------------------------ readiness guard (FR-17)
 def guard_reasons(s: Session, p: Project, expected: dict[str, int] | None, rule_pack: str) -> list[str]:
     facts = fx.build(s, p.id)
