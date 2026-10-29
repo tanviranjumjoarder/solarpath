@@ -1,6 +1,6 @@
 """NFR-06 in a real browser: the core workflow works with the keyboard only, and focus is visible.
 
-Uses the installed Google Chrome through Playwright (also on the GitHub CI runner); skipped where Chrome is not installed.
+Uses the installed Google Chrome through Playwright (also on the GitHub CI runner); skipped without Chrome.
 axe-core is not bundled, so automated WCAG rule checks are Not run; contrast and labels are tested in test_ui.py.
 """
 import socket
