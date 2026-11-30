@@ -40,7 +40,7 @@ E       PermissionError: [Errno 1] Operation not permitted
 tests/browser/test_keyboard.py:18: PermissionError
 =============================== warnings summary ===============================
 tests/app/conftest.py:132
-  /Users/code/Downloads/Courses/CEN4010 - Software Engineering/SolarPath Term Project/software engineering/solarpath 3/tests/app/conftest.py:132: DeprecationWarning: add_js is deprecated and will be removed in pypdf 7.0.0. Use add_open_action instead.
+  ~/Downloads/Courses/CEN4010 - Software Engineering/SolarPath Term Project/software engineering/solarpath 3/tests/app/conftest.py:132: DeprecationWarning: add_js is deprecated and will be removed in pypdf 7.0.0. Use add_open_action instead.
     w.add_js("app.alert('x');")
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html

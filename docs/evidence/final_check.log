@@ -1,13 +1,13 @@
 All checks passed!
-........................................................................ [ 19%]
-........................................................................ [ 38%]
-........................................................................ [ 57%]
-........................................................................ [ 77%]
-........................................................................ [ 96%]
-..ss..........                                                           [100%]
+........................................................................ [ 18%]
+........................................................................ [ 37%]
+........................................................................ [ 56%]
+........................................................................ [ 75%]
+........................................................................ [ 94%]
+.........ss..........                                                    [100%]
 =============================== warnings summary ===============================
 tests/app/conftest.py:132
-  /Users/code/Downloads/Courses/CEN4010 - Software Engineering/SolarPath Term Project/software engineering/solarpath 3/tests/app/conftest.py:132: DeprecationWarning: add_js is deprecated and will be removed in pypdf 7.0.0. Use add_open_action instead.
+  <repo>/tests/app/conftest.py:132: DeprecationWarning: add_js is deprecated and will be removed in pypdf 7.0.0. Use add_open_action instead.
     w.add_js("app.alert('x');")
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
@@ -35,13 +35,12 @@ src/solarpath/domain/review.py         267     10    96%
 src/solarpath/domain/rulepacks.py       48      5    90%
 src/solarpath/domain/rules.py          176      7    96%
 src/solarpath/domain/states.py          15      1    93%
+src/solarpath/domain/trace.py           46      0   100%
 src/solarpath/domain/units.py           22      0   100%
 src/solarpath/domain/users.py           16      1    94%
 src/solarpath/domain/worker.py         140      5    96%
 --------------------------------------------------------
-TOTAL                                 1443     49    97%
-Required test coverage of 80% reached. Total coverage: 96.60%
-=========================== short test summary info ============================
-SKIPPED [1] tests/registers/test_registers.py:137: retrieved sources are not redistributed; run tools/fetch_sources.sh
-SKIPPED [1] tests/registers/test_registers.py:146: retrieved sources not present
-372 passed, 2 skipped, 1 warning in 199.80s (0:03:19)
+TOTAL                                 1489     49    97%
+Required test coverage of 80% reached. Total coverage: 96.71%
+379 passed, 2 skipped, 1 warning in 208.82s (0:03:28)
+exit=0

@@ -1,4 +1,4 @@
-WARNING: The directory '/Users/code/Library/Caches/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
+WARNING: The directory '~/Library/Caches/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
 Collecting attrs==26.1.0 (from -r requirements-lock.txt (line 1))
   Downloading attrs-26.1.0-py3-none-any.whl.metadata (8.8 kB)
 Collecting cffi==2.1.1 (from -r requirements-lock.txt (line 2))

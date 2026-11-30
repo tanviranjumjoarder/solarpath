@@ -1,33 +1,33 @@
-# Final verification - 30 Nov 2026
+# Final validation (30 November 2026)
 
-## Executed for this final package
+Everything below was executed for the final submission on macOS (Apple silicon), Python 3.12.15, Google Chrome. Each
+result links to the file the tool wrote; nothing is retyped.
 
-- Installed requirements-lock.txt and requirements-app.txt in a fresh Python 3.12 virtual environment. Installation succeeded. See final_install.log.
-- Ruff passed for src, tests/app and tests/browser.
-- A single full suite run completed: **372 passed, 2 skipped, 0 errors/failures**, 1 existing pypdf deprecation warning, 199.80 seconds. Domain coverage **96.60%**, exceeding the 80% gate. See final_check.log and final_junit.xml.
-- The full suite included the local Chrome keyboard workflow. The run had the permissions needed to start its local server.
-- The two skips are external source-cache checks. Retrieved public source content is not redistributed.
-- After updating the diagram register, its targeted checks passed again: **20 passed, 2 skipped**. These are repeated checks, not additional unique tests.
-- Downloaded PlantUML 1.2026.8 from the official GitHub release. Used a local Java runtime to regenerate CLS-02 SVG and PNG after adding FlagAck and ExplanationDraft. Visually inspected the result.
-- Ran axe-core 4.10.3 against nine desktop Chrome page states: sign-in, coordinator queue, new project, three coordinator project views, reviewer project, maintainer rule packs and administrator settings. **Zero reported violations** for the selected WCAG 2 A/AA and 2.1 AA rules. See final_accessibility.json for per-page passes/incomplete checks. This is not a full accessibility certification.
-- Rendered and inspected all 12 final report pages and all 10 presentation slides. Verified native PowerPoint speaker notes contain cues and sources.
+## Executed
 
-## Reproduction
+| Check | Command | Result | Evidence |
+|---|---|---|---|
+| Fresh install | `make setup` | Pinned requirements installed into a new `.venv` | — |
+| Lint | `ruff check src tests/app tests/browser` | All checks passed | [final_check.log](final_check.log) |
+| Full test suite with coverage gate | `pytest tests --cov=solarpath.domain --cov-fail-under=80` | **379 passed, 2 skipped, 0 failed**; domain coverage **96.71%** | [final_check.log](final_check.log), [final_junit.xml](final_junit.xml) |
+| Real browser | included above (`tests/browser/test_keyboard.py`, Chrome) | Keyboard-only sign-in, project creation and upload passed | final_junit.xml |
+| Demonstration, end to end | `tools/record_demo.py` | All 15 steps completed in Chrome on a fresh workspace; video, screenshots, report and trace written | [../demo/](../demo/) |
+| Performance, 30 runs each | `tools/measure_performance.py` | Upload-to-candidates p95 0.089 s (target 5 s); report p95 0.005 s (target 10 s) | [performance.md](performance.md) |
+| Readiness trace | `python -m solarpath trace DEMO-P12` | R-04 and R-11 blocking with EQS/SLD sources, as in Assignment 2 §7.6 | [../demo/trace_DEMO-P12.md](../demo/trace_DEMO-P12.md) |
 
-```sh
-make setup
-make check
-```
+The two skipped tests compare against the retrieved public source cache, which is not redistributed
+(`tools/fetch_sources.sh` rebuilds it).
 
-The clean verification used the same requirements files and an isolated environment. The accessibility command is documented in README.md. The audit creates synthetic temporary data; it never reads normal app credentials or customer records.
+## Carried forward (run earlier, not repeated)
 
-## Historical evidence retained, not newly rerun
+| Check | Result | Why not repeated | Evidence |
+|---|---|---|---|
+| Locked acceptance evaluation, Condition A | 366/369 values (99.2%), 0 false-ready of 6, 1 missed + 1 false flag | The acceptance split is evaluated once; re-running to choose a result would defeat the lock | [evaluation.md](evaluation.md), [evaluation_notes.md](evaluation_notes.md) |
+| Planted-bug check | 12 of 12 caught | Domain code it guards is unchanged; the new trace module has its own tests | [planted_bugs.md](planted_bugs.md) |
+| Accessibility, axe-core 4.10.3 | 0 violations on 9 page states | Screens unchanged except a timestamp format | [final_accessibility.json](final_accessibility.json) |
+| First passing CI run | ruff clean, tests passed on ubuntu-latest | Re-runs automatically on the next push | change_log.md (CI-FIX) |
 
-- Locked acceptance evaluation: 366/369 legible values matched, one missed flag, one false flag, zero false-ready outcomes over six synthetic projects.
-- Planted-bug check: 12 of 12 deliberate faults caught.
+## Not run (stated limitations)
 
-## Explicit limitations
-
-No live AI provider call, real-user trial, Docker execution or production security assessment was performed. The final report reconciles the stronger proposed RP-1.1 contract with the implemented RP-1.0 baseline. No regulatory-compliance or real-document-accuracy claim is made.
-
-The repository and archive are ready for the author's final review. GitHub publication and course-site submission are separate actions; this record does not claim either has happened.
+Live AI provider (Condition B), timed manual review (Condition C), Docker build, a real-installer trial and a
+production security assessment. No regulatory-compliance or real-document accuracy claim is made.
