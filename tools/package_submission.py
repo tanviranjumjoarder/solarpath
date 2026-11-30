@@ -11,7 +11,12 @@ EXCLUDE={'.git','.venv','var','sources_cache','__pycache__','.pytest_cache','nod
 def main():
  ap=argparse.ArgumentParser();ap.add_argument('output',type=Path);args=ap.parse_args();dest=args.output.resolve();dest.parent.mkdir(parents=True,exist_ok=True)
  files={}
- for p in ROOT.rglob('*'):
+ import subprocess
+ try:  # package exactly what git tracks, so ignored local files (locks, caches, credentials) never ship
+  tracked=[ROOT/x for x in subprocess.check_output(['git','ls-files','-z'],cwd=ROOT,text=True).split('\0') if x]
+ except Exception:
+  tracked=list(ROOT.rglob('*'))
+ for p in tracked:
   rel=p.relative_to(ROOT)
   if not p.is_file() or p.is_symlink() or EXCLUDE.intersection(rel.parts):continue
   if rel.parts[0] not in DIRECTORIES and str(rel) not in FILES:continue
