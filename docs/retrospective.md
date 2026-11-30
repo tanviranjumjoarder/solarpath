@@ -48,3 +48,9 @@
 - Completed a clean dependency installation and a single full test run, including Chrome. Regenerated the missing-class model and executed an automated accessibility audit over nine page states.
 - The corrected Assignment 2 appendix was broader than the implemented rules. The final report makes the RP-1.0/RP-1.1 difference explicit instead of treating the proposal as completed behavior.
 - Added a final report, presentation with notes, full functional traceability and repository contribution/security/license guidance. See final_validation.md for fresh evidence and limitations.
+
+## Final submission pass (30 Nov 2026)
+- Went well: recording the walkthrough with a script found nothing broken, and it turned the demo into evidence anyone can re-run. Measuring NFR-07 and NFR-08 over 30 runs replaced two assertions with numbers.
+- Went badly: the first final report was a short summary that pointed at other files instead of showing the evidence, and it did not separate planned from implemented per requirement. Rebuilding it from the evidence files fixed that, and removed every hand-typed count.
+- Changed: Assignment 2 promised a P12 walkthrough demo that the demo set did not include; DEMO-P12 and the read-only trace command now cover it.
+- Next time: keep the final report builder running from the first increment so the report grows with the code.

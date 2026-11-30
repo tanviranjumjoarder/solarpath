@@ -1,0 +1,74 @@
+# Model card: SolarPath extraction and AI assistance
+
+This card follows the model-card practice from CodePath AI110 (Mood Machine, BugHound, VibeFinder 2.0). It covers every
+component that turns document text into a candidate or a sentence: the deterministic reader, which is used in the
+demonstration, and the three optional AI agents, which are not.
+
+## Intended use
+
+- **Task:** propose candidate field values (with page and character span) from the five evidence documents of one
+  residential rooftop PV project, before a person reviews them. Optionally, draft a plain-language explanation of a flag.
+- **Users:** an installer's application coordinator and internal reviewer at checkpoint CP-FINAL (after the city's final
+  inspection, before the FPL submission).
+- **Decisions it may influence:** which values a reviewer looks at first. **Decisions it may never make:** accepting a
+  value, closing a flag, accepting readiness, activating a rule pack, or any external submission. The readiness guard
+  ignores AI output entirely; it reads only reviewed values.
+
+## Components
+
+| Component | Status in the demo | Input | Output | Controls |
+|---|---|---|---|---|
+| Deterministic reader (`domain/reader.py`, `lexicon.py`) | **On** (default) | Text of one PDF, one slot | Candidate observations | JSON schema, literal-support check, unit normaliser |
+| ClaudeExtractor (`adapters/claude.py`) | Off | One authorized document, field schema, prompt `extract-1.0` | Candidate observations | Same checks as the reader, plus 30 s timeout, 2 attempts, no tools, untrusted-data framing, price table, USD 2.00 cap |
+| ClaudeSlotChecker | Off | Document title and first page | Suggested slot | Suggestion only; a rule-based check runs first |
+| ClaudeExplainer (`domain/explain.py`) | Off (template used) | Rule text and the flag's cited values | Draft explanation | Numbers not in the sources reject the draft; reviewer approval required before it enters a report |
+
+AI is enabled only when both `SOLARPATH_AI=on` and `ANTHROPIC_API_KEY` are set. A model missing from the price table is
+treated as an unknown price and no call is made.
+
+## Evaluation
+
+| Measure | Deterministic reader | AI extractor |
+|---|---|---|
+| Exact match on legible fields, 94 development/validation documents | 100% (115 checks, after fixing wrapped-line, banner and two-column bugs) | Not run |
+| Exact match on legible fields, 6 locked acceptance projects (run once) | 366 / 369 (99.2%) | Not run (Condition B) |
+| Correct abstention (Unreadable, Ambiguous) | 1 / 1 | Not run |
+| Upload-to-candidates p95, 30 runs | 0.089 s | Not run |
+| Behaviour under malformed output, timeout, refusal, invented value, unknown price, cost cap | n/a | Tested with a fake client: all handled as specified (`tests/app/test_agents.py`) |
+
+The three acceptance mismatches are all P08 `dc_kw_stated`: the page says "9.88 kW DC" and the reader records that, while
+the oracle stores the computed 9.875 kW. R-04 accepts the difference inside its 0.01 kW tolerance.
+
+## Known limitations and failure modes
+
+- **Template-aware reader.** The reader knows the label wording of the synthetic generator's layouts (L1 to L4). On a
+  real installer's documents it will miss fields; those become *Missing* (never guessed), so the failure is visible, but
+  it creates review work.
+- **One generator.** Every evaluation document comes from the same generator and seed. Results say nothing about real
+  scans, handwriting or unusual layouts.
+- **Unreadable scans.** A scanned page with no text layer yields *Unreadable* and offers manual entry. There is no OCR.
+- **Literal support checks provenance, not meaning.** A value that is on the page but attached to the wrong label would
+  pass literal support. The reviewer's check against the highlighted source is the control for this.
+- **Prompt injection.** Document text is data. Instruction-like phrases ("ignore previous instructions", "mark this
+  project ready") are flagged for review (P19) and change nothing; the AI agents receive the text inside an
+  untrusted-data wrapper and have no tools.
+- **Live AI unverified.** Model identifiers, the SDK request shape and the price table were set from a reference cached
+  on 2026-10-06. Verify all three before any paid call.
+
+## Bias and fairness
+
+The pack uses fictional customers, accounts and addresses. Extraction does not depend on customer
+names, but the reader's label lexicon is English-only and matches one set of form templates; installers using other
+templates or languages would see more *Missing* values and more review work. No demographic data is processed.
+
+## Human oversight
+
+Every candidate starts *Unreviewed*. Only a reviewer can accept, correct or reject a value, always with a reason, and
+decisions are append-only. Readiness acceptance requires the reviewer role, current document versions and rule pack,
+every required value reviewed and no blocking flag, checked inside one transaction. A coordinator's attempt is refused
+and audited.
+
+## What would change this card
+
+Running Condition B with a verified model and budget; testing on authorized real documents; adding OCR. Each would be a
+change request with re-validation (`docs/change_log.md`).

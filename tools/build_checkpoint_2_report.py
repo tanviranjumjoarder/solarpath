@@ -5,7 +5,7 @@ from reportlab.platypus import Paragraph
 from reportlab.lib.enums import TA_CENTER
 from pathlib import Path
 import math
-OUT=Path(__file__).resolve().parents[1] / 'docs/report/out/SolarPath_Checkpoint_2_Short_Report.pdf'
+OUT=Path(__file__).resolve().parents[1] / 'docs/history/SolarPath_Checkpoint_2_Short_Report.pdf'
 OUT.parent.mkdir(parents=True, exist_ok=True)
 c=canvas.Canvas(str(OUT),pagesize=(612,792),pageCompression=1)
 c.setTitle('SolarPath - Checkpoint 2 Progress Report')

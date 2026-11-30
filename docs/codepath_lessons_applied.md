@@ -1,8 +1,8 @@
 # CodePath AI110 lessons applied to SolarPath
 
-The course asked that what we learned in CodePath AI110 (Foundations of AI Engineering, Fall 2026) be used in the SolarPath project. This page maps each week's lesson to where it shows up here. Items marked *added 29 Oct* were added in this pass; the rest already existed.
+The course asked that what we learned in CodePath AI110 (Foundations of AI Engineering, Fall 2026) be used in the SolarPath project. This page maps each lesson to where it shows up here. Items marked *added 29 Oct* or *added 30 Nov* were added in those passes; the rest already existed.
 
-| Week | CodePath project | Lesson | Where it is in SolarPath |
+| Week / module | CodePath project | Lesson | Where it is in SolarPath |
 |---|---|---|---|
 | 1 | Playlist Chaos | Read an unfamiliar, AI-written codebase; ask the AI to explain it; make targeted fixes | README "How the code is organized" (*added 29 Oct*). `docs/bug_log.md` (*added 29 Oct*): 27 bugs, each with symptom, cause, fix and the test that guards it |
 | 1 | Playlist Chaos | Do not trust code that "runs": check the behaviour | Oracle comparisons: the reader on 94 documents, the rules on 19 projects (`tests/app/test_reader.py`, `test_rules.py`) |
@@ -22,3 +22,11 @@ The course asked that what we learned in CodePath AI110 (Foundations of AI Engin
 | 4 | PawPal+ | Agent workflow record and a two-model prompt comparison | `docs/ai_interactions.md` (*added 29 Oct*): Opus vs Sonnet drafting R-06 from its source quote |
 | 4 | PawPal+ | Reflection on design choices and AI collaboration | `docs/retrospective.md`, `docs/ai_log.md`, `docs/decisions.md` |
 | All | AI Prompting Guide | Specific prompts, verify output, document what was rejected | `docs/ai_log.md` "Decision" column (Accepted / Revised / Rejected) |
+| M3 | Mood Machine (Module 3 tinker) | Test held-out "breaker" inputs and write down failures honestly | Locked acceptance set run once; misses explained, not tuned away (`docs/evidence/evaluation_notes.md`); prompt-injection document P19 is flagged, never followed. Limits written up in `docs/model_card.md` (*added 30 Nov*) |
+| M3 | Music Recommender (Module 3 show) | Transparent scoring with a reason for every result | Every flag carries its rule, field, sources and next action; `python -m solarpath trace` prints them per rule (*added 30 Nov*) |
+| M4 | DocuBot (Module 4 tinker) | Retrieval-only mode must work without the LLM; compare modes | Deterministic reader is the default and needs no key; the AI extractor is a switchable alternative behind the same interface (ADR-04) |
+| M5 | BugHound (Module 5 tinker) | Guardrails decide when a fix needs a human; reject malformed model output | Model output with unknown keys or invalid schema is quarantined whole; nothing auto-applies, the readiness guard always needs a reviewer (`tests/app/test_agents.py`) |
+| P4 | VibeFinder 2.0 (Project 4) | Decision trace saved as Markdown | `python -m solarpath trace DEMO-P12 --out trace.md` (`src/solarpath/domain/trace.py`, `tests/app/test_trace.py`) (*added 30 Nov*) |
+| P4 | VibeFinder 2.0 (Project 4) | Self-check on model output before it is shown | Literal-support check on every candidate; explanation drafts with numbers not in the sources fall back to the template |
+| P4 | VibeFinder 2.0 (Project 4) | Model card; architecture diagram GitHub can render; sample outputs; demo video | `docs/model_card.md`, Mermaid diagram and sample trace in `README.md`, `docs/demo/SolarPath_demo.mp4` (*added 30 Nov*) |
+| P4 | VibeFinder 2.0 (Project 4) | Evaluation harness that runs offline | `tools/evaluate.py` (locked set), `tools/measure_performance.py` (*added 30 Nov*), `tools/planted_bugs.py` |

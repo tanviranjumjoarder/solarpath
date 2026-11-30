@@ -1,2 +1,0 @@
-Final distributable file inventory is generated as SHA256SUMS.txt by tools/package_submission.py.
-See README.md and docs/FINAL_SUBMISSION.md for current deliverables; historical reports remain labeled by their original assignment/checkpoint.

@@ -6,7 +6,7 @@ from pathlib import Path
 import argparse,hashlib,zipfile
 ROOT=Path(__file__).resolve().parents[1]
 DIRECTORIES={'src','tests','data','models','registers','tools','docs','.github'}
-FILES={'README.md','LICENSE','CONTRIBUTING.md','SECURITY.md','Makefile','Dockerfile','.dockerignore','.gitignore','.env.example','pyproject.toml','requirements-lock.txt','requirements-app.txt','PACKAGE_MANIFEST.txt'}
+FILES={'README.md','LICENSE','CONTRIBUTING.md','SECURITY.md','Makefile','Dockerfile','.dockerignore','.gitignore','.env.example','pyproject.toml','requirements-lock.txt','requirements-app.txt','CHANGELOG.md','CODE_OF_CONDUCT.md'}
 EXCLUDE={'.git','.venv','var','sources_cache','__pycache__','.pytest_cache','node_modules','.DS_Store'}
 def main():
  ap=argparse.ArgumentParser();ap.add_argument('output',type=Path);args=ap.parse_args();dest=args.output.resolve();dest.parent.mkdir(parents=True,exist_ok=True)
@@ -15,10 +15,10 @@ def main():
   rel=p.relative_to(ROOT)
   if not p.is_file() or p.is_symlink() or EXCLUDE.intersection(rel.parts):continue
   if rel.parts[0] not in DIRECTORIES and str(rel) not in FILES:continue
-  if p.suffix in {'.pyc','.zip','.db','.sqlite','.sqlite3'} or p.name in {'.env','demo_users.txt','secret_key'}:continue
+  if p.suffix in {'.pyc','.zip','.db','.sqlite','.sqlite3','.webm'} or p.name in {'.env','demo_users.txt','secret_key'}:continue
   if p.resolve()==dest:continue
   files[rel.as_posix()]=p.read_bytes()
- required=['README.md','LICENSE','src/solarpath/__main__.py','docs/report/out/SolarPath_Final_Solution_Design_Report.pdf','docs/presentation/SolarPath_Final_Presentation.pptx','docs/presentation/SolarPath_Final_Presentation.pdf','docs/evidence/final_validation.md']
+ required=['README.md','LICENSE','src/solarpath/__main__.py','docs/report/out/SolarPath_Final_Solution_Design_Report.pdf','docs/presentation/SolarPath_Final_Presentation.pptx','docs/presentation/SolarPath_Final_Presentation.pdf','docs/evidence/final_validation.md','docs/demo/SolarPath_demo.mp4','docs/model_card.md']
  for name in required:assert name in files,name
  files['START_HERE.txt']=b'''SolarPath final project submission
 Tanvir Anjum Joarder - Z23981706
@@ -27,7 +27,8 @@ Tanvir Anjum Joarder - Z23981706
 2. Read docs/report/out/SolarPath_Final_Solution_Design_Report.pdf.
 3. Open docs/presentation/SolarPath_Final_Presentation.pptx or its PDF.
 4. Follow docs/demo_script.md and inspect docs/evidence/final_validation.md.
-5. Use docs/FINAL_SUBMISSION.md for the course/GitHub handover.
+5. Watch docs/demo/SolarPath_demo.mp4 (1 min 51 s) for the recorded walkthrough.
+6. Use docs/FINAL_SUBMISSION.md for the deliverable-by-deliverable checklist.
 
 The package contains the complete distributable project, including historical
 baselines. Passwords, real runtime databases, caches and installed dependencies

@@ -1,124 +1,213 @@
 # SolarPath
 
-**Evidence review for residential solar project documents.** SolarPath helps a coordinator organize a package, find missing or inconsistent information, assign follow-up work and obtain a human review before an external submission. It never submits to FPL, certifies equipment or grants permission to operate.
+[![CI](https://github.com/tanviranjumjoarder/solarpath/actions/workflows/ci.yml/badge.svg)](https://github.com/tanviranjumjoarder/solarpath/actions/workflows/ci.yml)
+![Python 3.12](https://img.shields.io/badge/python-3.12-blue)
+![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
-Final course prototype by **Tanvir Anjum Joarder**, CEN5035 / CEN4010, Fall 2026.
+**Evidence readiness review before the final FPL net-metering submission.** SolarPath helps a solar installer's
+application coordinator check a project's document package before it goes to the utility. It extracts each value with
+the page it came from, applies a versioned rule pack, shows every missing or conflicting item with its sources, gives
+each gap an owner and a due date, and lets only a human reviewer accept internal readiness. It never submits, signs,
+certifies or approves anything.
 
-## Start here
+Final Project for CEN 4010 Principles of Software Engineering (Fall 2026, Dr Fernando Koch) by Tanvir Anjum Joarder.
 
-- [Final Solution Design Report](docs/report/out/SolarPath_Final_Solution_Design_Report.pdf)
-- [Final presentation](docs/presentation/SolarPath_Final_Presentation.pptx)
-- [Demonstration walkthrough](docs/demo_script.md)
-- [Final validation evidence](docs/evidence/final_validation.md)
-- [Requirement-to-code/test map](docs/traceability.csv)
-- [Submission checklist](docs/FINAL_SUBMISSION.md)
+| Start here | |
+|---|---|
+| Final Solution Design Report | [docs/report/out/SolarPath_Final_Solution_Design_Report.pdf](docs/report/out/SolarPath_Final_Solution_Design_Report.pdf) |
+| Recorded demonstration (1 min 51 s) | [docs/demo/SolarPath_demo.mp4](docs/demo/SolarPath_demo.mp4) |
+| Final presentation | [docs/presentation/SolarPath_Final_Presentation.pptx](docs/presentation/SolarPath_Final_Presentation.pptx) ([PDF](docs/presentation/SolarPath_Final_Presentation.pdf)) |
+| Validation evidence | [docs/evidence/final_validation.md](docs/evidence/final_validation.md) |
+| Requirement → code → test map | [docs/traceability.csv](docs/traceability.csv) |
+| How the AI parts behave and fail | [docs/model_card.md](docs/model_card.md) |
+| Everything else in docs/ | [docs/README.md](docs/README.md) |
 
-![Synthetic project queue](docs/evidence/screenshots/coordinator1-ui.png)
+![Coordinator queue with synthetic projects](docs/demo/screens/02-queue.png)
+
+## The problem
+
+In Florida a rooftop solar system may run in parallel with the grid only after the city inspects it and FPL approves
+the interconnection (Rule 25-6.065, F.A.C.). Before the final submission, the installer's coordinator compares account
+numbers, addresses, permit fields and equipment values across five or more documents by hand. Anything missed comes back
+as an FPL "return for deficiencies" and another correction cycle while the customer waits. A discovery call with a
+utility net-metering reviewer confirmed that missing and mismatched documents are the main cause of returned files, and
+that a pre-check is only useful if it shows where every value came from and never approves anything itself.
 
 ## What the prototype does
 
-1. Create a project with its context and authorized members.
-2. Validate PDF uploads and retain immutable document versions.
-3. Extract candidate values with page references. Missing or unsupported values stay explicit.
-4. Apply the bounded RP-1.0 rules and flag missing evidence or conflicting details.
-5. Assign follow-up work and let a reviewer accept, correct or reject candidates.
-6. Accept internal readiness only through the guard, then export an immutable report. Later changes trigger re-review.
+1. **Collect.** Create a project with its context and members; upload PDFs. Each file is validated (PDF signature,
+   no encryption, at most 10 MiB and 20 pages, no JavaScript or launch actions), hashed and stored as an immutable version.
+2. **Extract.** A deterministic reader proposes candidate values with page and character span. A value that is not
+   literally on its cited page becomes *Unsupported*; unreadable scans and ambiguous dates stay explicit.
+3. **Check.** Rule pack RP-1.0 (14 rules with public sources) finds missing evidence, wrong DC arithmetic and values that
+   disagree between documents. A conflict links every source and never picks a winner.
+4. **Resolve.** The coordinator gives each blocking flag an owner and a due date. Closing a task never closes a flag;
+   only evidence can.
+5. **Accept.** The reviewer accepts, corrects or rejects each required value with a reason, then accepts internal
+   readiness. The guard re-checks versions, rule pack, reviews and flags inside one database transaction.
+6. **Preserve.** An immutable, hashed internal report is exported. Any later change marks readiness *Stale*, opens a
+   re-review task and leaves the old report byte-identical.
 
-The local deterministic reader and manual review form the demonstrated workflow. Optional AI adapters draft candidates, slot suggestions and explanations behind an explicit switch. Their controls are tested with a fake provider; live model accuracy is unverified. AI never approves readiness.
+Optional AI agents (extraction, slot check, flag explanation) are **off by default** and only ever propose candidates.
+Their controls are tested with a fake provider; live model accuracy has not been measured.
 
 ## Architecture
 
-One modular Python application serves the HTML workspace and JSON API. Both call domain services, which use SQLAlchemy with SQLite and immutable local PDF files. A background worker processes extraction jobs using leases and bounded retries. Optional provider adapters stay outside the domain layer.
+One modular Python application (FastAPI, Jinja2, SQLAlchemy, SQLite) combines two course canonical architectures:
+Document Intelligence and Case and Workflow Intelligence. Every decision lives in `src/solarpath/domain/`; the web layer
+only renders and routes, and a test fails if that changes.
 
-```text
-Coordinator / Reviewer / Maintainer / Administrator
-                         |
-             Browser UI or JSON API
-                         |
-        Access checks + domain services + worker
-                /                         \
-       SQLite and PDF files        Reader / optional AI adapter
+```mermaid
+flowchart TD
+    C([Coordinator]) --> UI
+    R([Reviewer]) --> UI
+    A([Maintainer / Admin]) --> UI
+    UI["Human Review Workbench<br/>HTML screens · JSON API · CLI"] --> AC{{"C1 Access Control<br/>membership + role, CSRF"}}
+    AC --> ING["C2 Ingestion<br/>validate, hash, version"]
+    ING --> ORC["C8 Orchestrator<br/>lease-based worker, 2 attempts"]
+    ORC --> RD["Deterministic Reader<br/>(default)"]
+    ORC -. "off by default" .-> AI["GenAI adapter<br/>candidates only, no tools"]
+    AI -. "one document per call" .-> LLM[(LLM provider API)]
+    RD --> VAL["C3 Validation<br/>schema, literal support, units"]
+    AI -.-> VAL
+    VAL --> RULES["C4 Rule Engine<br/>RP-1.0, 14 sourced rules"]
+    RULES --> REV["C5 Review + Tasks<br/>owner, due date, escalation"]
+    REV --> GUARD{{"C6 Readiness Guard<br/>one atomic transaction"}}
+    GUARD --> REP["Report Service<br/>immutable, SHA-256"]
+    PACK["C7 Rule-pack control<br/>two-person activation"] --> RULES
+    ING --- DS[(Document store<br/>write-once)]
+    REV --- DB[(SQLite: cases, facts,<br/>decisions, audit)]
+    REP --- SNAP[(Report snapshots)]
+    REP -.-> OUT([Coordinator submits to FPL<br/>outside SolarPath])
 ```
 
-See [architecture decisions](docs/decisions.md), [models](models/) and the final report for tradeoffs, interfaces and the declared domain-to-database dependency.
+Design records: [architecture decisions](docs/decisions.md) (ADR-01 to ADR-09), the 20 [UML models](models/) with
+rendered [exports](models/exports/), and the [requirements register](registers/requirements.yaml).
 
-## Requirements and setup
+## Setup and run
 
-Use **Python 3.12**, a terminal, and internet access for the first dependency installation. Tests that exercise a real browser require Google Chrome. The local app itself needs no paid API or Docker.
+Prerequisites: **Python 3.12**, `make`, and internet access for the first dependency install. Google Chrome is needed
+only for the browser test and the demo recorder. No paid API, Docker or database server is required.
 
-```sh
+```bash
 git clone https://github.com/tanviranjumjoarder/solarpath.git
 cd solarpath
-make setup
-make demo-setup
-make demo-run
+make setup        # creates .venv and installs pinned dependencies
+make demo-setup   # loads six synthetic demo projects into var/demo/
+make demo-run     # serves http://127.0.0.1:8000/ui
 ```
 
-For an extracted submission ZIP, enter its `SolarPath` folder and start at `make setup`. If Python 3.12 has a different command: `make setup PYTHON=/path/to/python3.12`.
+Sign in with an account from `var/demo/demo_users.txt` (generated locally with random passwords; never commit it):
+`coordinator1`, `coordinator2`, `reviewer1`, `maintainer1`, `admin1`. If port 8000 is busy, run
+`SOLARPATH_PORT=8010 make demo-run`. If your Python 3.12 has another name, use `make setup PYTHON=/path/to/python3.12`.
 
-Open **http://127.0.0.1:8000/ui**. Stop another server on port 8000 before starting. Demo credentials are generated locally in `var/demo/demo_users.txt`. The roles are coordinator1, coordinator2, reviewer1, maintainer1 and admin1. Never upload this password file.
+`make demo-setup` is repeatable and keeps your review progress. `make run` uses the separate normal workspace in `var/`.
 
-`make demo-setup` is repeatable and preserves the five projects and their review progress. `make demo-run` uses `var/demo/`. `make run` uses the normal `var/` workspace. Neither demo command deletes the normal workspace.
+<details><summary>Without make (including Windows)</summary>
 
-### Without make (including Windows)
-
-```sh
+```bash
 python3.12 -m venv .venv
 .venv/bin/python -m pip install -r requirements-lock.txt -r requirements-app.txt
+PYTHONPATH=src SOLARPATH_DATA_DIR=var/demo .venv/bin/python -m solarpath demo
+PYTHONPATH=src SOLARPATH_DATA_DIR=var/demo .venv/bin/python -m solarpath run
 ```
 
-On Windows use `py -3.12 -m venv .venv` and `.venv\Scripts\python.exe` in place of `.venv/bin/python`. Set `PYTHONPATH=src` and `SOLARPATH_DATA_DIR=var/demo` in your shell, then run `.venv/bin/python -m solarpath demo` and `.venv/bin/python -m solarpath run`. In PowerShell set environment values with `$env:PYTHONPATH="src"` and `$env:SOLARPATH_DATA_DIR="var/demo"`. Windows instructions are provided but were not executed in the final verification.
+On Windows use `py -3.12 -m venv .venv`, `.venv\Scripts\python.exe`, and set `$env:PYTHONPATH="src"` and
+`$env:SOLARPATH_DATA_DIR="var/demo"` in PowerShell. The Windows path is documented but was not executed.
+</details>
 
-## Configuration
+### Configuration
 
 | Variable | Purpose | Default |
 |---|---|---|
-| `SOLARPATH_DATA_DIR` | Database, blobs and generated credentials | `var` |
-| `SOLARPATH_SECRET_KEY` | Session-signing secret | Generated and saved privately when absent |
-| `SOLARPATH_AI` | Explicitly enable optional provider calls | `off` |
-| `ANTHROPIC_API_KEY` | Optional provider credential | Unset |
-| `SOLARPATH_AI_MODEL` | Provider model choice | Adapter-defined model |
+| `SOLARPATH_DATA_DIR` | Database, stored PDFs, reports, generated credentials | `var` |
+| `SOLARPATH_PORT` | Port for `run` (or `--port`) | `8000` |
+| `SOLARPATH_SECRET_KEY` | Session-signing secret | generated and saved privately |
+| `SOLARPATH_AI` | Set to `on` to allow the optional AI agents | `off` |
+| `ANTHROPIC_API_KEY` | Provider credential for the optional agents | unset |
+| `SOLARPATH_AI_MODEL` | Provider model | adapter default |
 
-The application reads environment variables; `.env.example` is a reference, not an automatically loaded configuration file. Do not enable live AI until the model identifier, SDK contract and price table have been verified against the provider. The bundled adapter is mock-validated and its historical model/pricing assumptions are not a current provider guarantee.
+Environment variables are read directly; `.env.example` is a reference. Verify the model name, SDK contract and price
+table before enabling live AI.
+
+## Demonstration path
+
+Follow [docs/demo_script.md](docs/demo_script.md), or watch the [recording](docs/demo/SolarPath_demo.mp4). Each demo
+project shows one path:
+
+| Project | Path | What to look for |
+|---|---|---|
+| DEMO-P01 | Normal | Source page links, reviewer decisions, guarded acceptance, exported report |
+| DEMO-P05 | Missing evidence | R-02 blocks; a closed task does not close the flag; the late permit record does |
+| DEMO-P09 | Conflict | Two service addresses, both sources kept, no winner |
+| DEMO-P12 | Conflict + arithmetic | 22 × 400 W = 8.8 kW vs 8.00 kW stated; 20 vs 22 modules (the Assignment 2 walkthrough) |
+| DEMO-P15 | Change after acceptance | EQS v2 makes readiness Stale; the old report keeps its bytes |
+| DEMO-P22 | Interpretation | Missing service rating raises NeedsConfirmation, which the reviewer must acknowledge |
+
+The terminal shows the same reasoning without a browser:
+
+```text
+$ PYTHONPATH=src SOLARPATH_DATA_DIR=var/demo .venv/bin/python -m solarpath trace DEMO-P12
+| R-04 | DC arithmetic and units   | Blocking | dc_kw_stated: R-04: 22 x 400 W = 8.8 kW but SLD states 8.00 kW. ... (SLD p.1: 8.00 kW DC) |
+| R-11 | Cross-document consistency | Blocking | module_count: R-11: module_count differs between EQS, SLD. Both values are kept; ... (EQS p.1: 20; SLD p.1: 22) |
+## Readiness guard
+- unreviewed_observations: 36
+- open_flag: R-04 dc_kw_stated (Blocking)
+- open_flag: R-11 module_count (Blocking)
+```
+
+Full output: [docs/demo/trace_DEMO-P12.md](docs/demo/trace_DEMO-P12.md). `python -m solarpath worklist` prints a user's
+open tasks soonest-due first, with overdue and same-day warnings.
+
+To re-record the walkthrough (screenshots, video, sample report and trace), run
+`PYTHONPATH=src .venv/bin/python tools/record_demo.py`.
 
 ## Test and evaluate
 
-```sh
-make check
-.venv/bin/python -m pytest tests/app/test_demo_setup.py -q
-PYTHONPATH=src .venv/bin/python -m solarpath worklist
+```bash
+make check    # ruff + every test + 80% domain-coverage gate
+PYTHONPATH=src .venv/bin/python tools/measure_performance.py   # NFR-07 / NFR-08 timings
 ```
 
-`make check` runs Ruff, the full test suite and an 80% domain-coverage gate. See [final evidence](docs/evidence/final_validation.md) for the actual fresh results and skips. The acceptance evaluation and planted-bug results are retained separately in `docs/evidence/`. The acceptance split is locked; do not tune the implementation on those examples or repeatedly evaluate to select a favorable result.
+| Evidence | Result | Source |
+|---|---|---|
+| Test suite | 379 passed, 2 skipped (source cache not redistributed), 0 failed | [final_check.log](docs/evidence/final_check.log), [final_junit.xml](docs/evidence/final_junit.xml) |
+| Domain coverage | 96.71% (gate 80%) | final_check.log |
+| Locked acceptance evaluation, 6 projects | 366/369 values (99.2%), 0 false-ready, 1 missed + 1 false flag (explained in the report) | [evaluation.md](docs/evidence/evaluation.md) |
+| Planted-bug check | 12 of 12 deliberate faults caught | [planted_bugs.md](docs/evidence/planted_bugs.md) |
+| Accessibility (axe-core 4.10.3) | 0 violations on 9 page states | [final_accessibility.json](docs/evidence/final_accessibility.json) |
+| Performance, 30 runs each | upload-to-candidates p95 0.089 s (target 5 s); report p95 0.005 s (target 10 s) | [performance.md](docs/evidence/performance.md) |
 
-For the optional automated accessibility check, download axe-core 4.10.3 from its official distribution, then run `PYTHONPATH=src .venv/bin/python tools/audit_accessibility.py /path/to/axe.min.js`. It creates temporary synthetic data, opens local Chrome and writes page-level findings. A zero-violation result covers the audited states only.
-
-## Demonstrate
-
-See [the walkthrough](docs/demo_script.md). Show DEMO-P05 for missing permit evidence, DEMO-P09 for conflicting addresses, DEMO-P01 for reviewed internal readiness, and DEMO-P15 for a revision that makes a previous decision stale. Explain why closing a task does not close a finding.
+The acceptance split is locked: do not tune the rules on those six projects or re-run the evaluation to pick a better
+result.
 
 ## Data, safety and limitations
 
-All bundled project PDFs are synthetic educational inputs. The application must never read the oracle or event fixtures. Only tests/evaluation tools use those folders. Public sources are cited in the source register but the retrieved source cache is not redistributed.
-
-The final prototype implements the RP-1.0 baseline. The corrected Assignment 2 report proposed an RP-1.1 contract with stronger service-rating, inspection, revision and retention rules; those changes are explicitly deferred in the final report and are not claimed as implemented. Do not interpret internal readiness as utility approval or regulatory compliance.
-
-Limits: no live-provider validation, real installer trial, measured user time savings or production deployment. Docker is supplied but not executed in this environment. The local reader is tuned to synthetic document wording. Review [security guidance](SECURITY.md) before considering any external deployment.
+- All 125 project PDFs are **synthetic**, generated from seed 20260924 (`data/generator/`). The application never reads
+  the oracle or event fixtures; only tests and evaluation tools do.
+- Public sources are cited in `registers/source_register.yaml`; the retrieved source cache is not redistributed.
+- Internal readiness is **not** utility approval, permission to operate or regulatory compliance.
+- Not validated: live AI providers, real installer documents, measured time savings, production hosting, Docker execution.
+  The reader is tuned to the synthetic layouts. See [SECURITY.md](SECURITY.md) before any external deployment.
 
 ## Repository map
 
 | Path | Contents |
 |---|---|
-| `src/solarpath/` | App, domain rules, web UI, worker, optional AI adapters |
-| `tests/` | Application, browser, dataset and register checks |
-| `registers/` | Requirements, rule pack and source register |
-| `models/` | PlantUML sources and rendered diagrams |
-| `data/` | Synthetic PDFs, generation tools and evaluation fixtures |
-| `docs/` | Reports, presentation, traceability, evidence and process records |
-| `tools/` | Evaluation, accessibility, diagram/report and packaging utilities |
+| `src/solarpath/domain/` | Rules, review, readiness guard, reports, worker, trace: every decision |
+| `src/solarpath/web/` | HTML screens and JSON API (render and route only) |
+| `src/solarpath/adapters/` | Optional AI provider adapters (off by default) |
+| `tests/` | Application, browser, dataset and register tests |
+| `registers/` | Requirements, rule pack RP-1.0, source register |
+| `models/` | 20 PlantUML models and rendered exports |
+| `data/` | Synthetic PDF pack, generator, schemas, evaluation fixtures |
+| `docs/` | Reports, presentation, demo, evidence, process records ([index](docs/README.md)) |
+| `tools/` | Evaluation, demo recording, performance, accessibility, report and packaging scripts |
 
-## Contributing and license
+## Contributing, conduct and license
 
-See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) and the [MIT license](LICENSE). Third-party dependencies retain their own licenses; see [reuse records](docs/reuse_table.md). Historical reports and source quotations retain their original attribution.
+See [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), [SECURITY.md](SECURITY.md) and the
+[changelog](CHANGELOG.md). Released under the [MIT license](LICENSE); third-party dependencies keep their own licenses
+([reuse record](docs/reuse_table.md)).
 
 Repository: https://github.com/tanviranjumjoarder/solarpath

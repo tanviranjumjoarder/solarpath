@@ -33,7 +33,7 @@
 <section class="panel" aria-labelledby="h-ready">
   <h2 id="h-ready">{{ icon("shield") }} Internal readiness</h2>
   {% if state == "Accepted" %}
-    <p>{{ badge("Accepted") }} by <span class="who-human">{{ accepted_by }}</span> at {{ accepted_utc }}. External statuses stay separate below.</p>
+    <p>{{ badge("Accepted") }} by <span class="who-human">{{ accepted_by }}</span> at {{ accepted_utc[:16].replace("T", " ") }} UTC. External statuses stay separate below.</p>
   {% else %}
     {% if reasons %}<div class="callout bad"><b>Readiness cannot be accepted yet</b><ul class="reasons">{% for r in reasons %}<li>{{ r }}</li>{% endfor %}</ul></div>
     {% else %}<div class="callout ok">{{ badge("Eligible") }} Every guard condition holds.</div>{% endif %}

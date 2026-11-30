@@ -1,6 +1,6 @@
 [project]
 name = "solarpath"
-version = "0.1.0"
+version = "1.0.0"
 requires-python = ">=3.12"
 
 [tool.pytest.ini_options]
@@ -17,3 +17,4 @@ ignore = ["B008"]  # FastAPI Depends()/File() defaults are the framework idiom
 
 [tool.ruff.lint.per-file-ignores]
 "src/solarpath/domain/lexicon.py" = ["E501"]  # mirrors the generator label table
+"tools/build_final_report.py" = ["E501"]  # report prose and inline SVG

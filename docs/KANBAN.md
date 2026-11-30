@@ -20,3 +20,7 @@ Completed: repeatable demo loading, separate demo workspace commands, non-destru
 ## Final submission (30 Nov 2026)
 
 Completed: CR-005 source and rendered class model, repository guidance, final report/presentation and fresh clean-environment validation. Accessibility execution is recorded in final_accessibility.json. Remaining optional evaluation/deployment work is listed in the final report. The earlier table is retained as the historical checkpoint board.
+
+## Final pass (30 Nov 2026, closed)
+
+Done: readiness trace CLI, DEMO-P12, configurable port, recorded demonstration, performance measurement, model card, final report rebuilt from evidence, presentation, README. Still in Backlog (stated as limitations): Condition B (live AI), Condition C (timed manual review), Docker run, RP-1.1 rule release, real-installer trial.
