@@ -57,7 +57,7 @@ One Python application (FastAPI, SQLAlchemy, SQLite) built on two of the course'
 Intelligence and Case and Workflow Intelligence. Every decision lives in `src/solarpath/domain/`. The web layer only
 renders pages and routes requests, and a test fails if that changes.
 
-![SolarPath in four layers](docs/presentation/img/architecture.png)
+![SolarPath layered architecture: presentation, application and information layers](docs/presentation/img/architecture.png)
 
 The six steps a package goes through:
 

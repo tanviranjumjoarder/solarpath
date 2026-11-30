@@ -223,7 +223,7 @@ text(s, 9.35, 1.95, 3.4, 4.9, [
     [("C1–C8 control points ", {"bold": True}), "from Assignment 2, each now a module with tests."],
     [("Rules are plain code. ", {"bold": True}), "Sums and comparisons have to be exact every time."],
     [("AI is optional ", {"bold": True}), "and off by default; it only proposes candidates."],
-    [("Domain holds every decision; ", {"bold": True}), "a layer test fails if the web layer starts deciding."]],
+    [("Business rules live in one layer. ", {"bold": True}), "A test fails if a screen starts deciding."]],
      size=15, spacing=10)
 footer(s, 4)
 notes(s, "Point to the boxes top to bottom: people, workbench, access control, the services with their control "
