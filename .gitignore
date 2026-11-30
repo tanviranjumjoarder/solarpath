@@ -9,3 +9,9 @@ docs/report/out/*.zip
 var/
 .coverage
 junit.xml
+
+# Local build caches and generated submission archives
+node_modules/
+*.egg-info/
+.coverage.*
+submission/*.zip

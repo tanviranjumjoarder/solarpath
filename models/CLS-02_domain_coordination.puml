@@ -50,6 +50,19 @@ package "Rules and coordination" {
     --
     +reevaluate() : FlagState
   }
+  class FlagAck {
+    +actor : String
+    +utc : DateTime
+    +reason : String
+  }
+  class ExplanationDraft {
+    +kind : String
+    +text : String
+    +edited : Boolean
+    +state : DraftState
+    +author : String
+    +approvedBy : String
+  }
   class Task {
     +nextAction : String
     +dueDate : Date
@@ -87,6 +100,9 @@ RulePack "1" *-- "1..*" Rule
 Flag "*" --> "1" Rule : raisedBy >
 Flag "*" --> "1..*" Observation : cites >
 Flag "1" -- "*" Task
+Flag "1" -- "*" FlagAck : acknowledged by >
+Flag "1" -- "*" ExplanationDraft : explained by >
+Project "1" -- "*" ExplanationDraft
 Project "1" -- "*" Flag
 Project "1" -- "*" ReadinessDecision
 ReadinessDecision "1" -- "0..1" ReportSnapshot : produces >

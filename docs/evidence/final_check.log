@@ -1,0 +1,47 @@
+All checks passed!
+........................................................................ [ 19%]
+........................................................................ [ 38%]
+........................................................................ [ 57%]
+........................................................................ [ 77%]
+........................................................................ [ 96%]
+..ss..........                                                           [100%]
+=============================== warnings summary ===============================
+tests/app/conftest.py:132
+  /Users/code/Downloads/Courses/CEN4010 - Software Engineering/SolarPath Term Project/software engineering/solarpath 3/tests/app/conftest.py:132: DeprecationWarning: add_js is deprecated and will be removed in pypdf 7.0.0. Use add_open_action instead.
+    w.add_js("app.alert('x');")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================================ tests coverage ================================
+______________ coverage: platform darwin, python 3.12.15-final-0 _______________
+
+Name                                 Stmts   Miss  Cover
+--------------------------------------------------------
+src/solarpath/domain/__init__.py         0      0   100%
+src/solarpath/domain/access.py          12      0   100%
+src/solarpath/domain/aicalls.py         19      0   100%
+src/solarpath/domain/audit.py            8      0   100%
+src/solarpath/domain/deletion.py        27      0   100%
+src/solarpath/domain/documents.py       76      0   100%
+src/solarpath/domain/explain.py         38      4    89%
+src/solarpath/domain/extraction.py      91      7    92%
+src/solarpath/domain/facts.py           75      1    99%
+src/solarpath/domain/lexicon.py          6      0   100%
+src/solarpath/domain/pagetext.py        29      0   100%
+src/solarpath/domain/pdfcheck.py        52      5    90%
+src/solarpath/domain/projects.py        37      1    97%
+src/solarpath/domain/reader.py         173      2    99%
+src/solarpath/domain/reports.py        116      0   100%
+src/solarpath/domain/review.py         267     10    96%
+src/solarpath/domain/rulepacks.py       48      5    90%
+src/solarpath/domain/rules.py          176      7    96%
+src/solarpath/domain/states.py          15      1    93%
+src/solarpath/domain/units.py           22      0   100%
+src/solarpath/domain/users.py           16      1    94%
+src/solarpath/domain/worker.py         140      5    96%
+--------------------------------------------------------
+TOTAL                                 1443     49    97%
+Required test coverage of 80% reached. Total coverage: 96.60%
+=========================== short test summary info ============================
+SKIPPED [1] tests/registers/test_registers.py:137: retrieved sources are not redistributed; run tools/fetch_sources.sh
+SKIPPED [1] tests/registers/test_registers.py:146: retrieved sources not present
+372 passed, 2 skipped, 1 warning in 199.80s (0:03:19)

@@ -1,6 +1,6 @@
 # Kanban (Lean, WIP: 1 Build + 1 Review)
 
-Updated 29 Oct 2026.
+Updated 18 Nov 2026.
 
 | Backlog | Ready | Build (WIP 1) | Review (WIP 1) | Done |
 |---|---|---|---|---|
@@ -12,3 +12,11 @@ Updated 29 Oct 2026.
 | | | | | Work list CLI, layer test, planted-bug check, bug log (29 Oct) |
 
 Blockers: no API key (condition B and the live AI check), no Docker, no PlantUML on the current machine.
+
+## Checkpoint 2 update
+
+Completed: repeatable demo loading, separate demo workspace commands, non-destructive demonstration instructions, regression coverage and submission guide. Fresh validation is recorded in `docs/evidence/checkpoint_2_validation.md`. Existing backlog items remain open unless explicitly closed above.
+
+## Final submission (30 Nov 2026)
+
+Completed: CR-005 source and rendered class model, repository guidance, final report/presentation and fresh clean-environment validation. Accessibility execution is recorded in final_accessibility.json. Remaining optional evaluation/deployment work is listed in the final report. The earlier table is retained as the historical checkpoint board.

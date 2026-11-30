@@ -4,15 +4,16 @@ Course: CEN5035 001 18075 — Software Engineering | Fall 2026
 
 # SolarPath demo script (about 5 minutes)
 
-Instructor: Dr Fernando Koch. Draft for Tanvir to rehearse and edit; every step below was run on the local build.
+Instructor: Dr Fernando Koch. Walkthrough for the local prototype. Rehearse the review steps before presenting.
 
 **Before the demo**
 ```sh
-rm -rf var
-PYTHONPATH=src .venv/bin/python -m solarpath demo
-make run
+make demo-setup
+make demo-run
 ```
-The demo sign-in passwords are in `var/demo_users.txt`. Open http://127.0.0.1:8000.
+The demo sign-in passwords are in `var/demo/demo_users.txt`. Open http://127.0.0.1:8000/ui. Stop any existing server on port 8000 before starting this demo.
+
+This uses a separate `var/demo/` workspace and preserves the normal app data. Repeating `make demo-setup` reuses existing demo projects without resetting uploads, tasks, or review decisions. For a fresh rehearsal, use a new `SOLARPATH_DATA_DIR` with the CLI instead of deleting existing data.
 
 | Time | Who signs in | What to show | What to say |
 |---|---|---|---|

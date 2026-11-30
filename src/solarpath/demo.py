@@ -11,7 +11,7 @@ from pathlib import Path
 from sqlalchemy import select
 
 from .config import Settings
-from .db import User
+from .db import Membership, Project, User
 from .domain import documents, projects, review
 from .web.app import create_app
 
@@ -38,6 +38,14 @@ def load(settings: Settings) -> list[int]:
         if coord is None:
             raise SystemExit("run `python -m solarpath seed` first")
         for proj, note in DEMO_PROJECTS.items():
+            # Reuse only a demo owned by this coordinator; preserve its review work.
+            existing = s.scalar(select(Project).join(Membership).where(
+                Project.installer_project_id == f"DEMO-{proj}",
+                Membership.user_id == coord.id,
+            ).order_by(Project.id))
+            if existing is not None:
+                made.append(existing.id)
+                continue
             first = next(r for r in rows if r["project"] == proj)
             app_doc = PACK / first["filename"]
             p = projects.create_project(s, settings.clock(), coord, {

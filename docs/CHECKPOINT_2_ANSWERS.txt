@@ -1,0 +1,27 @@
+SolarPath - Checkpoint 2 answers
+Tanvir Anjum Joarder | Z23981706
+CEN5035 001 18075 - Software Engineering | Fall 2026
+
+1. Project title
+SolarPath: Evidence Readiness Review for Residential Solar Interconnection.
+
+2. What will you be building?
+I am building a web application that helps solar installation teams organize and review documents before submitting a package to FPL. It identifies missing evidence and conflicting details, links information to its source pages, and helps users assign follow-up tasks. A local prototype supports document uploads, human review, internal readiness checks, and saved reports. For this checkpoint, I improved repeatable demo setup, protected existing project data, added regression coverage, and updated the submission instructions. Broader document testing and user feedback remain next steps.
+
+3. How do you currently view this project?
+Select: This is a project based on a real business demand.
+SolarPath addresses the practical need to check solar project documents more consistently and reduce repeated manual follow-up. It has potential beyond the course, but testing with real users is still needed before practical adoption.
+
+4. Parts completed so far
+Problem definition; Requirement Analysis; System models; Solution Architecture; Prototype Implementation; Testing and Validation; Github repository.
+Testing has been performed and continues. Detailed models have a documented follow-up update. AI-assisted development is documented, but a fully automated agent pipeline is not claimed.
+
+5. Report
+Upload SolarPath_Checkpoint_2_Short_Report.pdf.
+
+6. GitHub repository
+https://github.com/tanviranjumjoarder/solarpath
+The latest checkpoint changes are in the local submission package; they have not been pushed to GitHub in this session.
+
+7. Prototype access
+The prototype runs locally at http://127.0.0.1:8000/ui after starting the application. It is not publicly hosted. The address works only on the computer running the app. The submission guide explains installation and demo access.

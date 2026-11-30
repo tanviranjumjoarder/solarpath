@@ -1,191 +1,124 @@
 # SolarPath
 
-Evidence readiness review before the final FPL net-metering submission: a requirements baseline, UML models and a synthetic evidence pack for CEN5035 / CEN 4010 Assignment 1 (Tanvir Anjum Joarder, Florida Atlantic University, Fall 2026).
+**Evidence review for residential solar project documents.** SolarPath helps a coordinator organize a package, find missing or inconsistent information, assign follow-up work and obtain a human review before an external submission. It never submits to FPL, certifies equipment or grants permission to operate.
 
-> **Status:** analysis and design baseline plus the final-project application, Increments A-D, with a server-rendered browser workspace, a JSON API and a command-line work list. See `docs/retrospective.md` for what is built and what is not. Every number in the report and in this README comes from files in this repository.
+Final course prototype by **Tanvir Anjum Joarder**, CEN5035 / CEN4010, Fall 2026.
 
-## Features
+## Start here
 
-Each feature names the function that implements it, so the README, the code and the UML describe the same system.
+- [Final Solution Design Report](docs/report/out/SolarPath_Final_Solution_Design_Report.pdf)
+- [Final presentation](docs/presentation/SolarPath_Final_Presentation.pptx)
+- [Demonstration walkthrough](docs/demo_script.md)
+- [Final validation evidence](docs/evidence/final_validation.md)
+- [Requirement-to-code/test map](docs/traceability.csv)
+- [Submission checklist](docs/FINAL_SUBMISSION.md)
 
-| Feature | Where it is implemented | Requirement |
+![Synthetic project queue](docs/evidence/screenshots/coordinator1-ui.png)
+
+## What the prototype does
+
+1. Create a project with its context and authorized members.
+2. Validate PDF uploads and retain immutable document versions.
+3. Extract candidate values with page references. Missing or unsupported values stay explicit.
+4. Apply the bounded RP-1.0 rules and flag missing evidence or conflicting details.
+5. Assign follow-up work and let a reviewer accept, correct or reject candidates.
+6. Accept internal readiness only through the guard, then export an immutable report. Later changes trigger re-review.
+
+The local deterministic reader and manual review form the demonstrated workflow. Optional AI adapters draft candidates, slot suggestions and explanations behind an explicit switch. Their controls are tested with a fake provider; live model accuracy is unverified. AI never approves readiness.
+
+## Architecture
+
+One modular Python application serves the HTML workspace and JSON API. Both call domain services, which use SQLAlchemy with SQLite and immutable local PDF files. A background worker processes extraction jobs using leases and bounded retries. Optional provider adapters stay outside the domain layer.
+
+```text
+Coordinator / Reviewer / Maintainer / Administrator
+                         |
+             Browser UI or JSON API
+                         |
+        Access checks + domain services + worker
+                /                         \
+       SQLite and PDF files        Reader / optional AI adapter
+```
+
+See [architecture decisions](docs/decisions.md), [models](models/) and the final report for tradeoffs, interfaces and the declared domain-to-database dependency.
+
+## Requirements and setup
+
+Use **Python 3.12**, a terminal, and internet access for the first dependency installation. Tests that exercise a real browser require Google Chrome. The local app itself needs no paid API or Docker.
+
+```sh
+git clone https://github.com/tanviranjumjoarder/solarpath.git
+cd solarpath
+make setup
+make demo-setup
+make demo-run
+```
+
+For an extracted submission ZIP, enter its `SolarPath` folder and start at `make setup`. If Python 3.12 has a different command: `make setup PYTHON=/path/to/python3.12`.
+
+Open **http://127.0.0.1:8000/ui**. Stop another server on port 8000 before starting. Demo credentials are generated locally in `var/demo/demo_users.txt`. The roles are coordinator1, coordinator2, reviewer1, maintainer1 and admin1. Never upload this password file.
+
+`make demo-setup` is repeatable and preserves the five projects and their review progress. `make demo-run` uses `var/demo/`. `make run` uses the normal `var/` workspace. Neither demo command deletes the normal workspace.
+
+### Without make (including Windows)
+
+```sh
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements-lock.txt -r requirements-app.txt
+```
+
+On Windows use `py -3.12 -m venv .venv` and `.venv\Scripts\python.exe` in place of `.venv/bin/python`. Set `PYTHONPATH=src` and `SOLARPATH_DATA_DIR=var/demo` in your shell, then run `.venv/bin/python -m solarpath demo` and `.venv/bin/python -m solarpath run`. In PowerShell set environment values with `$env:PYTHONPATH="src"` and `$env:SOLARPATH_DATA_DIR="var/demo"`. Windows instructions are provided but were not executed in the final verification.
+
+## Configuration
+
+| Variable | Purpose | Default |
 |---|---|---|
-| Upload checks, SHA-256 dedupe, write-once versions | `domain/documents.upload`, `domain/pdfcheck.check` | FR-03 to FR-06 |
-| Value extraction with page-cited sources (deterministic reader; GenAI optional) | `domain/reader.DeterministicReader`, `domain/worker.Worker` | FR-07 to FR-10 |
-| Rule pack RP-1.0 (14 active rules) producing flags | `domain/rules.evaluate` | FR-11 to FR-13 |
-| Append-only reviewer decisions; corrections need a reason and a source | `domain/review` | FR-14 |
-| Tasks with owner and due date; overdue and unowned-flag escalation | `domain/review.assign_task`, `review.escalations` | FR-15, FR-16 |
-| Readiness guard (refuses on blockers, stale versions, running jobs) | `domain/review.guard_reasons`, `review.accept_readiness` | FR-17 |
-| Work list: open tasks soonest due first, owner and project filters, overdue and same-day warnings | `domain/review.worklist`, `python -m solarpath worklist` | FR-16, FR-24 |
-| Project queue with filters, project search, the soonest task and a suggested next step | `domain/review.queue` (also `GET /queue?q=`) | FR-24 |
-| Re-run extraction of the current version only; a repeated request reuses the running job | `domain/documents.request_rerun` | FR-20 |
-| Browser workspace: value search and filters, upload size check, entries kept after an error, keyboard and screen-reader labels | `web/ui.py`, `web/static/app.js` (progressive enhancement; every action is still a server form) | NFR-06, UR-09 |
-| Immutable internal reports; Stale on revision | `domain/reports` | FR-18, FR-19 |
-| Two-person rule-pack activation | `domain/rulepacks` | FR-23 |
-| Backup, restore, admin deletion | `backup.py`, `domain/deletion` | NFR-13 to NFR-15 |
+| `SOLARPATH_DATA_DIR` | Database, blobs and generated credentials | `var` |
+| `SOLARPATH_SECRET_KEY` | Session-signing secret | Generated and saved privately when absent |
+| `SOLARPATH_AI` | Explicitly enable optional provider calls | `off` |
+| `ANTHROPIC_API_KEY` | Optional provider credential | Unset |
+| `SOLARPATH_AI_MODEL` | Provider model choice | Adapter-defined model |
 
-## What is here
+The application reads environment variables; `.env.example` is a reference, not an automatically loaded configuration file. Do not enable live AI until the model identifier, SDK contract and price table have been verified against the provider. The bundled adapter is mock-validated and its historical model/pricing assumptions are not a current provider guarantee.
+
+## Test and evaluate
+
+```sh
+make check
+.venv/bin/python -m pytest tests/app/test_demo_setup.py -q
+PYTHONPATH=src .venv/bin/python -m solarpath worklist
+```
+
+`make check` runs Ruff, the full test suite and an 80% domain-coverage gate. See [final evidence](docs/evidence/final_validation.md) for the actual fresh results and skips. The acceptance evaluation and planted-bug results are retained separately in `docs/evidence/`. The acceptance split is locked; do not tune the implementation on those examples or repeatedly evaluate to select a favorable result.
+
+For the optional automated accessibility check, download axe-core 4.10.3 from its official distribution, then run `PYTHONPATH=src .venv/bin/python tools/audit_accessibility.py /path/to/axe.min.js`. It creates temporary synthetic data, opens local Chrome and writes page-level findings. A zero-violation result covers the audited states only.
+
+## Demonstrate
+
+See [the walkthrough](docs/demo_script.md). Show DEMO-P05 for missing permit evidence, DEMO-P09 for conflicting addresses, DEMO-P01 for reviewed internal readiness, and DEMO-P15 for a revision that makes a previous decision stale. Explain why closing a task does not close a finding.
+
+## Data, safety and limitations
+
+All bundled project PDFs are synthetic educational inputs. The application must never read the oracle or event fixtures. Only tests/evaluation tools use those folders. Public sources are cited in the source register but the retrieved source cache is not redistributed.
+
+The final prototype implements the RP-1.0 baseline. The corrected Assignment 2 report proposed an RP-1.1 contract with stronger service-rating, inspection, revision and retention rules; those changes are explicitly deferred in the final report and are not claimed as implemented. Do not interpret internal readiness as utility approval or regulatory compliance.
+
+Limits: no live-provider validation, real installer trial, measured user time savings or production deployment. Docker is supplied but not executed in this environment. The local reader is tuned to synthetic document wording. Review [security guidance](SECURITY.md) before considering any external deployment.
+
+## Repository map
 
 | Path | Contents |
 |---|---|
-| `docs/report/out/` | The Solution Design Report: `SolarPath_Solution_Design_Report.pdf` (submission, with this package embedded as an attachment) and `.html` (interactive) |
-| `registers/requirements.yaml` | Single source of truth: goals, stakeholders, UR, FR (25), NFR (18), AIR (9), constraints, assumptions, questions, risks, scenarios, increments |
-| `registers/rule_pack/RP-1.0.yaml` | 14 active documentary rules (2 interpretation rules limited to NeedsConfirmation) + 1 inactive (source conflict), each with source locator and verbatim quote |
-| `registers/source_register.yaml` | Public sources retrieved 2026-09-25 with SHA-256 hashes |
-| `models/` | 20 PlantUML sources, shared theme, `diagrams.yaml` (cards, lifeline map), `exports/` SVG + PNG |
-| `data/` | Synthetic pack: `generator/` (spec + generator), `runtime_inputs/` (125 PDFs), `oracle/` (ground truth), `events/`, `schemas/`, `manifest.csv`, `dataset_card.md` |
-| `src/solarpath/` | The application (see "How the code is organized") |
-| `tests/` | `app/` (application), `browser/` (keyboard), `dataset/` (EV-01, EV-02) and `registers/` (EV-03 to EV-05) |
-| `tools/` | Evidence scripts, `evaluate.py`, `planted_bugs.py`, `worklist_demo.py` |
-| `docs/evidence/` | JUnit results, environment record, evaluation, planted-bug results, work-list sample |
-| `docs/` | AI log, AI interactions, AI class-model draft, bug log, design reference, CodePath lessons applied, change log, Kanban board, decisions, retrospective, demo script, outreach kit |
+| `src/solarpath/` | App, domain rules, web UI, worker, optional AI adapters |
+| `tests/` | Application, browser, dataset and register checks |
+| `registers/` | Requirements, rule pack and source register |
+| `models/` | PlantUML sources and rendered diagrams |
+| `data/` | Synthetic PDFs, generation tools and evaluation fixtures |
+| `docs/` | Reports, presentation, traceability, evidence and process records |
+| `tools/` | Evaluation, accessibility, diagram/report and packaging utilities |
 
-## How the code is organized
+## Contributing and license
 
-| Module | What it does |
-|---|---|
-| `__main__.py` | Command line: `seed`, `run`, `demo`, `worklist`, `backup`, `restore`, `ai-check` |
-| `config.py`, `db.py`, `security.py` | Settings from the environment, SQLAlchemy tables, signed sessions |
-| `domain/` | Every decision: `documents` and `pdfcheck` (intake); `reader`, `extraction`, `worker`, `units`, `facts` (values); `rules` (RP-1.0); `review` (decisions, tasks, guard, queue, work list); `reports`, `rulepacks`, `access` (authorization), `audit`, `deletion` |
-| `web/` | `app.py` (JSON API) and `ui.py` (screens). Both only call `domain/`; `tests/app/test_layers.py` checks this |
-| `adapters/` | Optional GenAI clients (`claude.py`) and the fake client used in tests (`mock.py`) |
-| `rulepack/`, `schemas/` | The packaged rule pack and the JSON schema for extracted values |
+See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) and the [MIT license](LICENSE). Third-party dependencies retain their own licenses; see [reuse records](docs/reuse_table.md). Historical reports and source quotations retain their original attribution.
 
-## Reproduce everything
-
-```sh
-python3 -m venv .venv && . .venv/bin/activate
-pip install -r requirements-lock.txt
-./tools/fetch_sources.sh          # optional: re-download public sources for the quote/hash checks
-./tools/run_evidence.sh           # regenerate the pack, models, and run all checks
-python docs/report/build_report.py  # HTML + PDF (needs Google Chrome for the PDF)
-```
-
-PlantUML 1.2026.8 and a Java runtime are needed to re-render diagrams (`plantuml -tsvg -o exports models/*.puml`).
-
-## Data policy
-
-All project documents are synthetic and every page is stamped *SYNTHETIC EDUCATIONAL DATA - NOT VALID FOR SUBMISSION*. Public sources are cited, hashed and not redistributed (`sources_cache/` is git-ignored). The application must never read `data/oracle/` or `data/events/`.
-
-## Run the application
-
-```sh
-make setup                              # Python 3.12 venv and pinned packages
-PYTHONPATH=src .venv/bin/python -m solarpath demo   # optional: 5 synthetic demo projects
-make run                                # http://127.0.0.1:8000  (bound to this machine only)
-```
-
-Demo sign-ins are created on first start; their random passwords are in `var/demo_users.txt` (git-ignored):
-`coordinator1`, `coordinator2` (coordinators), `reviewer1` (reviewer), `maintainer1` (rule maintainer), `admin1` (administrator).
-
-| Screen | Who | What it does |
-|---|---|---|
-| Queue (`/ui`) | coordinator, reviewer | Projects you belong to, filtered by status, flag rule, owner, due date, extraction state |
-| Project page | coordinator, reviewer | Documents and upload, flags with tasks and escalation, extracted values with review decisions, readiness guard, external milestones, reports, audit |
-| Source viewer | coordinator, reviewer | The page text with the cited value highlighted |
-| Rule packs | maintainer, administrator | Propose a version; a different person activates it |
-| Settings | administrator | Backup instructions, AI status, project deletion |
-
-The JSON API behind the screens is under `/projects`, `/queue` and `/rulepacks` (same authorization).
-
-### AI agents (off by default)
-
-Three GenAI capabilities are built (`src/solarpath/adapters/claude.py`): the candidate extractor, the slot checker and the
-flag-explanation drafter. They run only when both `ANTHROPIC_API_KEY` and `SOLARPATH_AI=on` are set (see `.env.example`).
-Model `claude-opus-5-5` by default, no tools, one document per call, server-side refusal fallback, a USD 2.00 cost cap
-per project per day, and a provenance row per call (`ai_call` table, no text). Without a key the deterministic reader,
-the rule-based slot check and template explanations are used. **The agents were tested against a fake client only;
-they have not been run against the real API.**
-
-### Command-line work list (CLI first)
-
-Domain behaviour is checked from the terminal before it is wired to a screen. `worklist` prints a user's open tasks across their projects, soonest due first, then the warnings. It never changes data.
-
-```sh
-PYTHONPATH=src .venv/bin/python -m solarpath worklist                          # coordinator1 by default
-PYTHONPATH=src .venv/bin/python -m solarpath worklist --owner reviewer1        # one task owner
-PYTHONPATH=src .venv/bin/python -m solarpath worklist --project DEMO-P09       # one project
-```
-
-## Sample Output
-
-From `tools/worklist_demo.py`: the five demo projects, three tasks with fixed due dates, and the clock fixed at 29 Oct 2026 (also saved in `docs/evidence/worklist_sample.txt`):
-
-```
-$ python -m solarpath worklist
-Work list for coordinator1 (3 open tasks)
-  2026-10-27  DEMO-P05     #1   coordinator1  Ask the installer for the permit record  OVERDUE
-  2026-11-02  DEMO-P09     #2   coordinator1  Ask which service address is correct
-  2026-11-02  DEMO-P22     #3   coordinator1  Request the main panel rating
-Warnings (2)
-  WARNING: Overdue since 2026-10-27: DEMO-P05 task 1 (coordinator1)
-  WARNING: coordinator1 has 2 tasks due 2026-11-02: DEMO-P09#2, DEMO-P22#3
-
-$ python -m solarpath worklist --project DEMO-P09
-Work list for coordinator1 (1 open tasks)
-  2026-11-02  DEMO-P09     #2   coordinator1  Ask which service address is correct
-Warnings (0)
-```
-
-### Other commands
-
-```sh
-make check                                                  # lint + tests + 80% domain coverage gate
-PYTHONPATH=src .venv/bin/python -m solarpath backup FOLDER  # then: restore FOLDER
-.venv/bin/python tools/evaluate.py                          # one-time evaluation on the locked acceptance set
-.venv/bin/python tools/planted_bugs.py                      # do the tests catch planted bugs? (docs/evidence/planted_bugs.md)
-PYTHONPATH=src .venv/bin/python tools/worklist_demo.py      # reproduce the sample output above
-```
-
-## Testing SolarPath
-
-```sh
-make check            # ruff, every test, 80% coverage gate on domain/
-python -m pytest      # tests only (pyproject.toml sets the paths)
-```
-
-The tests cover upload safety, authorization on every route, extraction against the oracle on the 94 development and validation documents, every rule against the oracle's expected flags, the R-04 tolerance boundary, reviewer decisions, the readiness guard (including a two-reviewer race), tasks, escalation and the work list, reports and staleness, rule-pack control, backup and restore, model conformance (SM-01, SM-02, PKG-01), layer separation, accessibility structure and contrast, and the requirements, dataset and model registers.
-
-```
-$ make check
-All checks passed!   (ruff)
-TOTAL                                 1443     49    97%
-Required test coverage of 80% reached. Total coverage: 96.60%
-371 passed, 2 skipped, 1 warning in 197.24s (0:03:17)
-```
-
-Planted-bug check: 12 of 12 planted bugs caught. The first run caught 7 of 8 and exposed an untested R-04 boundary, which is now tested (BUG-20) (`docs/evidence/planted_bugs.md`).
-
-**Confidence:** ★★★★☆ (4 / 5). Every behaviour above is tested, and the planted-bug check shows the tests fail when key lines are broken. One star is held back because all data is synthetic from one generator, the GenAI agents were tested against a fake client only, and the Docker and axe-core checks were not run.
-
-## Demo Walkthrough
-
-1. `make setup`, then `PYTHONPATH=src .venv/bin/python -m solarpath demo` loads five synthetic projects, and `make run` opens http://127.0.0.1:8000. Passwords are in `var/demo_users.txt`.
-2. Sign in as `coordinator1`. The queue shows the five projects, with states set by the rules, and filters for status, rule, owner, due date and extraction state.
-3. Open DEMO-P05. R-02 (missing permit record) blocks readiness. Assign a task with an owner and a due date. Closing the task does not close the flag; only the late permit document does.
-4. Open DEMO-P09. R-11 shows both service addresses side by side and picks no winner. A reviewer decides, citing a source.
-5. Sign in as `reviewer1` and open DEMO-P01. Follow a value's page link to see the highlighted source text, accept the values, then accept readiness. The guard re-checks versions at that moment. Download the internal report.
-6. As `coordinator1`, upload the revised equipment sheet for DEMO-P15. Readiness becomes Stale, the old report keeps its exact bytes, and a re-review task appears.
-7. In the terminal, `python -m solarpath worklist` lists open tasks soonest due first and warns about overdue tasks, one owner with several tasks due the same day, and blocking flags nobody owns yet:
-
-```
-$ python -m solarpath worklist
-Work list for coordinator1 (3 open tasks)
-  2026-10-27  DEMO-P05     #1   coordinator1  Ask the installer for the permit record  OVERDUE
-  2026-11-02  DEMO-P09     #2   coordinator1  Ask which service address is correct
-  2026-11-02  DEMO-P22     #3   coordinator1  Request the main panel rating
-Warnings (2)
-  WARNING: Overdue since 2026-10-27: DEMO-P05 task 1 (coordinator1)
-  WARNING: coordinator1 has 2 tasks due 2026-11-02: DEMO-P09#2, DEMO-P22#3
-
-$ python -m solarpath worklist --project DEMO-P09
-Work list for coordinator1 (1 open tasks)
-  2026-11-02  DEMO-P09     #2   coordinator1  Ask which service address is correct
-Warnings (0)
-```
-
-The timed version for a live demo is `docs/demo_script.md`.
-
-## Using AI on this project
-
-AI coding assistants were used for design, code, tests and documents, under the rules in `docs/design_reference.md`. Every AI contribution and its review is in `docs/ai_log.md` and `docs/ai_interactions.md`, and every real bug is in `docs/bug_log.md`. How the CodePath AI110 lessons (Weeks 1-4) were applied: `docs/codepath_lessons_applied.md`.
+Repository: https://github.com/tanviranjumjoarder/solarpath

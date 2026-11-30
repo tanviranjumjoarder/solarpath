@@ -1,6 +1,7 @@
 # Two documented commands (NFR-18): make setup && make run
+PYTHON ?= python3.12
 setup:
-	python3.12 -m venv .venv
+	$(PYTHON) -m venv .venv
 	. .venv/bin/activate && pip install -r requirements-lock.txt -r requirements-app.txt
 
 run:
@@ -10,6 +11,13 @@ test:
 	. .venv/bin/activate && python -m pytest tests -q
 
 check:
-	. .venv/bin/activate && ruff check src tests/app tests/browser && python -m pytest tests -q --cov=solarpath.domain --cov-fail-under=80
+	. .venv/bin/activate && ruff check src tests/app tests/browser && python -m pytest tests -q --timeout=300 --cov=solarpath.domain --cov-fail-under=80
 
-.PHONY: setup run test check
+# Keep demonstrations separate from the normal app's var/ directory.
+demo-setup:
+	. .venv/bin/activate && SOLARPATH_DATA_DIR=var/demo PYTHONPATH=src python -m solarpath demo
+
+demo-run:
+	. .venv/bin/activate && SOLARPATH_DATA_DIR=var/demo PYTHONPATH=src python -m solarpath run
+
+.PHONY: setup run test check demo-setup demo-run

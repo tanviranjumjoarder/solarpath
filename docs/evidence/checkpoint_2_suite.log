@@ -1,0 +1,80 @@
+make: error: couldn't create cache file '/var/folders/zz/zyxvpxvq6csfxvn_n00001yr0000gp/T/xcrun_db-B8cVONbC' (errno=Operation not permitted)
+make: error: couldn't create cache file '/var/folders/zz/zyxvpxvq6csfxvn_n00001yr0000gp/T/xcrun_db-9IcwnEYA' (errno=Operation not permitted)
+. .venv/bin/activate && ruff check src tests/app tests/browser && python -m pytest tests -q --cov=solarpath.domain --cov-fail-under=80
+All checks passed!
+........................................................................ [ 19%]
+........................................................................ [ 38%]
+........................................................................ [ 57%]
+........................................................................ [ 77%]
+..................................E..................................... [ 96%]
+.ss..........                                                            [100%]
+==================================== ERRORS ====================================
+____ ERROR at setup of test_keyboard_only_sign_in_create_project_and_upload ____
+
+tmp_path = PosixPath('/private/var/folders/27/kz8g_2nj2t3bnp0lsx4blvgr0000gp/T/pytest-of-code/pytest-0/test_keyboard_only_sign_in_cre0')
+
+    @pytest.fixture
+    def server(tmp_path):
+        import uvicorn
+    
+        from solarpath.config import Settings
+        from solarpath.domain.users import create_user
+        from solarpath.web.app import create_app
+    
+        app = create_app(Settings(data_dir=tmp_path, secret_key="k", run_worker=True, poll_seconds=0.1))
+        with app.state.session_factory() as s:
+            create_user(s, "coord1", "test-only-password", "coordinator")
+            create_user(s, "rev1", "test-only-password", "reviewer")
+            s.commit()
+>       port = _free_port()
+               ^^^^^^^^^^^^
+
+tests/browser/test_keyboard.py:37: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _free_port():
+        s = socket.socket()
+>       s.bind(("127.0.0.1", 0))
+E       PermissionError: [Errno 1] Operation not permitted
+
+tests/browser/test_keyboard.py:18: PermissionError
+=============================== warnings summary ===============================
+tests/app/conftest.py:132
+  /Users/code/Downloads/Courses/CEN4010 - Software Engineering/SolarPath Term Project/software engineering/solarpath 3/tests/app/conftest.py:132: DeprecationWarning: add_js is deprecated and will be removed in pypdf 7.0.0. Use add_open_action instead.
+    w.add_js("app.alert('x');")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================================ tests coverage ================================
+______________ coverage: platform darwin, python 3.12.15-final-0 _______________
+
+Name                                 Stmts   Miss  Cover
+--------------------------------------------------------
+src/solarpath/domain/__init__.py         0      0   100%
+src/solarpath/domain/access.py          12      0   100%
+src/solarpath/domain/aicalls.py         19      0   100%
+src/solarpath/domain/audit.py            8      0   100%
+src/solarpath/domain/deletion.py        27      0   100%
+src/solarpath/domain/documents.py       76      0   100%
+src/solarpath/domain/explain.py         38      4    89%
+src/solarpath/domain/extraction.py      91      7    92%
+src/solarpath/domain/facts.py           75      1    99%
+src/solarpath/domain/lexicon.py          6      0   100%
+src/solarpath/domain/pagetext.py        29      0   100%
+src/solarpath/domain/pdfcheck.py        52      5    90%
+src/solarpath/domain/projects.py        37      1    97%
+src/solarpath/domain/reader.py         173      2    99%
+src/solarpath/domain/reports.py        116      0   100%
+src/solarpath/domain/review.py         267     10    96%
+src/solarpath/domain/rulepacks.py       48      5    90%
+src/solarpath/domain/rules.py          176      7    96%
+src/solarpath/domain/states.py          15      1    93%
+src/solarpath/domain/units.py           22      0   100%
+src/solarpath/domain/users.py           16      1    94%
+src/solarpath/domain/worker.py         140      5    96%
+--------------------------------------------------------
+TOTAL                                 1443     49    97%
+Required test coverage of 80% reached. Total coverage: 96.60%
+=========================== short test summary info ============================
+ERROR tests/browser/test_keyboard.py::test_keyboard_only_sign_in_create_project_and_upload
+370 passed, 2 skipped, 1 warning, 1 error in 200.21s (0:03:20)
+make: *** [check] Error 1

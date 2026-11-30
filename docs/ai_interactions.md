@@ -43,3 +43,9 @@ Same prompt to two models, with no file access. The prompt gave the severity and
 
 **Which approach did I use in the final implementation and why?**
 Neither draft replaced R-06. The existing rule already combines the better half of each: the 240 V single-phase interpretation (like Opus, stated as a project interpretation) and NeedsConfirmation for a missing rating (like Sonnet). Both models independently chose `interpretation` and `NeedsConfirmation`, which supports the baseline decision that R-06 must never block. The useful new point was Opus's 46 A threshold. It explains why R-06 rarely fires on real Tier 1 homes, and it belongs with open question OQ-05 (how FPL determines the service rating). Only Claude models were available in this environment, so this is a two-model comparison within one vendor.
+
+## Checkpoint 2 preparation (18 Nov 2026, Codex)
+User request: make proper project updates and prepare it for submission. Reviewed the local source, demo instructions, backlog and recorded evidence. Implemented repeatable demo loading and separate demo commands, added a regression test, and prepared checkpoint documentation. Validation results are recorded in docs/evidence/checkpoint_2_validation.md. No live AI evaluation or stakeholder communication was performed.
+
+## Final submission preparation (30 Nov 2026, Codex)
+The author asked to complete the project and assemble a final ZIP. Codex reviewed the final assignment brief, existing implementation, requirements, tests and previous evidence. Work includes diagram synchronization, setup and repository documentation, an updated implementation report, presentation and archive validation. Generated material remains subject to author review. The final validation record distinguishes fresh execution from historical results and mock-provider checks from live calls. No stakeholder statements, live-provider results or external approvals were invented.

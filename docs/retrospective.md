@@ -38,3 +38,13 @@
 - Went badly: that work was never committed, and the CodePath pass on 29 Oct was first built from GitHub without it. The two were merged, with a full backup made first. Rule since then: commit at the end of every working session, and always ask which local copy is current before changing anything.
 - The merge review found two rules that lived only in the screen code (re-run guard, project search). Both now live in `domain/` and are used by the API too.
 
+
+## Checkpoint 2 preparation (18 Nov 2026)
+- Found: the demonstration instructions deleted the normal data folder, and repeated demo loading created duplicate projects.
+- Changed: demo setup now reuses coordinator-owned demo projects; separate Make targets keep rehearsal data under var/demo. Existing documents and edited project information are preserved by a regression test.
+- Submission: added a short current report and a single setup/validation guide. Previously recorded synthetic acceptance results and remaining evaluation gaps are stated explicitly.
+
+## Final preparation (30 Nov 2026)
+- Completed a clean dependency installation and a single full test run, including Chrome. Regenerated the missing-class model and executed an automated accessibility audit over nine page states.
+- The corrected Assignment 2 appendix was broader than the implemented rules. The final report makes the RP-1.0/RP-1.1 difference explicit instead of treating the proposal as completed behavior.
+- Added a final report, presentation with notes, full functional traceability and repository contribution/security/license guidance. See final_validation.md for fresh evidence and limitations.

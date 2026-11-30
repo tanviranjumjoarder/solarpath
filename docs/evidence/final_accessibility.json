@@ -1,0 +1,69 @@
+{
+  "engine": "axe-core 4.10.3",
+  "scope": "9 rendered pages, desktop Chrome, WCAG 2 A/AA and 2.1 AA rules; automated audit only",
+  "results": [
+    {
+      "role": "anonymous",
+      "path": "/ui/login",
+      "violations": [],
+      "passes": 26,
+      "incomplete": 1
+    },
+    {
+      "role": "coordinator1",
+      "path": "/ui",
+      "violations": [],
+      "passes": 26,
+      "incomplete": 1
+    },
+    {
+      "role": "coordinator1",
+      "path": "/ui/projects/new",
+      "violations": [],
+      "passes": 23,
+      "incomplete": 1
+    },
+    {
+      "role": "coordinator1",
+      "path": "/ui/projects/1",
+      "violations": [],
+      "passes": 30,
+      "incomplete": 1
+    },
+    {
+      "role": "coordinator1",
+      "path": "/ui/projects/2",
+      "violations": [],
+      "passes": 30,
+      "incomplete": 1
+    },
+    {
+      "role": "coordinator1",
+      "path": "/ui/projects/3",
+      "violations": [],
+      "passes": 30,
+      "incomplete": 1
+    },
+    {
+      "role": "reviewer1",
+      "path": "/ui/projects/1",
+      "violations": [],
+      "passes": 30,
+      "incomplete": 1
+    },
+    {
+      "role": "maintainer1",
+      "path": "/ui/admin/rulepacks",
+      "violations": [],
+      "passes": 25,
+      "incomplete": 1
+    },
+    {
+      "role": "admin1",
+      "path": "/ui/admin/settings",
+      "violations": [],
+      "passes": 24,
+      "incomplete": 1
+    }
+  ]
+}

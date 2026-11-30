@@ -72,7 +72,7 @@ diagrams:
     audience: "Developers, architects, reviewer"
     why: "Shows that flags cite observations and rules, and that only a ReadinessDecision produces an immutable report."
     sdlc: Design
-    requirements: [FR-01, FR-11, FR-12, FR-13, FR-16, FR-17, FR-18, FR-21, FR-22, FR-23]
+    requirements: [FR-01, FR-11, FR-12, FR-13, FR-15, FR-16, FR-17, FR-18, FR-21, FR-22, FR-23, FR-25]
     status: Design
   - id: OBJ-01
     file: OBJ-01_p12_snapshot.puml
