@@ -7,7 +7,7 @@ All checks passed!
 .........ss..........                                                    [100%]
 =============================== warnings summary ===============================
 tests/app/conftest.py:132
-  <repo>/tests/app/conftest.py:132: DeprecationWarning: add_js is deprecated and will be removed in pypdf 7.0.0. Use add_open_action instead.
+  [repo]/tests/app/conftest.py:132: DeprecationWarning: add_js is deprecated and will be removed in pypdf 7.0.0. Use add_open_action instead.
     w.add_js("app.alert('x');")
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html

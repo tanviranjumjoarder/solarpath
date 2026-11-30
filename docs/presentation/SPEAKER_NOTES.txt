@@ -1,59 +1,64 @@
-SLIDE 1
-Notes
-Introduce the coordinator’s task: decide whether a document package has the evidence needed for an internal review. The demonstration uses synthetic documents and keeps utility approval outside the application.
-Sources
-docs/report/out/SolarPath_Final_Solution_Design_Report.pdf, pages 1–2
+SLIDE 1: SolarPath (title)
+Introduce the coordinator's task: decide, before the final FPL submission, whether a solar project's document package is complete and consistent. SolarPath is a working local application; all data shown is synthetic, and utility approval stays outside the application.
 
-SLIDE 2
-Notes
-Use a missing permit and two different addresses as examples. Explain that faster review is a goal, not a measured time-saving claim.
-Sources
-Final report, page 2; registers/requirements.yaml, UR-01 to UR-09
+Sources: Final report Section 1; README.md
 
-SLIDE 3
-Notes
-Follow the numbered sequence. When evidence is missing, return to the documents. Closing a task alone does not clear a finding.
-Sources
-Final report, page 6; docs/demo_script.md
+SLIDE 2: Missed details come back as deficiency returns
+Walk through the real workflow: the city posts the final inspection, the coordinator gathers five or more documents and compares values by eye. Each miss becomes an FPL return for deficiencies. Quote the discovery call: its three conditions became FR-08 source check, FR-17 reviewer-only readiness and NFR-01 privacy. Faster review is a goal, not a measured result.
 
-SLIDE 4
-Notes
-Explain the choice of a modular monolith for one-machine use. SQLite write serialization simplifies consistency but limits concurrent throughput. Domain imports of mapped database classes are a documented deviation.
-Sources
-Final report, page 5; docs/decisions.md, ADR-03, ADR-06, ADR-08
+Sources: Report Section 2 and 2.1; Rule 25-6.065(7)(b); FPL net-metering steps 5-7
 
-SLIDE 5
-Notes
-Point to the missing-permit and conflicting-address projects. The status and next action help the coordinator choose the next task.
-Sources
-docs/evidence/screenshots/coordinator1-ui.png; final accessibility audit
+SLIDE 3: A pre-check that cites, never decides
+Stakeholder value: the coordinator sees gaps and owners before submission; the reviewer sees the source next to every value; the customer waits through fewer correction cycles. Originality: the alternatives table in the report compares a spreadsheet, the FPL portal, SolarAPP+, a generic chatbot and an installer CRM.
 
-SLIDE 6
-Notes
-The final run included the real Chrome keyboard test. Two source-cache checks skipped because the retrieved sources are not redistributed. Explain that coverage measures exercised code, not real-world accuracy.
-Sources
-docs/evidence/final_check.log; final_junit.xml; final_accessibility.json
+Sources: Report Section 2.2 (alternatives); registers/rule_pack/RP-1.0.yaml
 
-SLIDE 7
-Notes
-Do not hide the missed flag. Explain how a reviewer and source links help, but do not claim they eliminate the risk. The final work did not tune the implementation on this locked set.
-Sources
-docs/evidence/evaluation.md; final report, page 9
+SLIDE 4: Two canonical architectures, one guarded process
+Point to the boxes top to bottom: people, workbench, access control, the services with their control points, the reader and the optional AI adapter, then the stores. Microservices and a serverless pipeline were considered and rejected because the readiness guard needs one transaction over documents, decisions and flags. The one documented deviation is DV-01: the domain imports the database classes.
 
-SLIDE 8
-Notes
-Separate AI inside the product from AI used to help develop it. Explain the fake-provider tests for malformed outputs, unsupported values, timeouts and budget controls. Review the model, price and API contract before any live call.
-Sources
-tests/app/test_agents.py; docs/ai_interactions.md; final report, page 8
+Sources: Report Section 6, Figure 3, Tables 6-9; docs/decisions.md ADR-01 to ADR-09
 
-SLIDE 9
-Notes
-Describe the corrected Assignment 2 appendix as a proposal. Stronger service-rating, inspection and revision contracts require a reviewed rule release and new development evidence. They are not claimed as complete.
-Sources
-Final report, page 10; docs/background/SolarPath_Assignment2_Corrected.pdf, Appendix A
+SLIDE 5: Six steps from upload to an accountable report
+This is the ACT-02 workflow, implemented. Step 5 is amber because it is the human decision point. Explain the queue: states are text, not colour alone, and come from the rules rather than being typed.
 
-SLIDE 10
-Notes
-Run the setup before class. Use the generated credentials privately. Demonstrate P05 missing evidence, P09 conflict, P01 acceptance and P15 revision. Confirm the repository is accessible after publishing.
-Sources
-README.md; docs/demo_script.md; docs/FINAL_SUBMISSION.md
+Sources: Report Section 3 (ACT-02) and 9.1; docs/demo/screens/02-queue.png
+
+SLIDE 6: Normal path: decide with the source in view
+Live demo or video at 2:45. Click a value's page link: the highlight proves the value is literally on that page. Accept values per document with a reason. The accept button is enabled only when the guard's conditions hold, and the server re-checks them inside the transaction anyway.
+
+Sources: docs/demo_script.md; docs/demo/SolarPath_demo.mp4; report Section 9.1
+
+SLIDE 7: Exception paths are handled, not hidden
+Four exception paths: missing evidence, conflicting values plus wrong arithmetic (the Assignment 2 P12 walkthrough), unsafe input, and a change after acceptance. Not visible in screens but tested in the API: a coordinator's acceptance attempt is refused and audited; two reviewers accepting at once create exactly one decision. The trace command prints the P12 reasoning in the terminal.
+
+Sources: Report Section 9.2 and 7.3; docs/demo/trace_DEMO-P12.md
+
+SLIDE 8: Validation evidence, read from the test output
+Every number here is generated: JUnit XML for the tests, the coverage log, evaluation.md for the locked set (run once, never tuned), planted_bugs.md, performance.md. axe-core found 0 violations on 9 page states. Coverage shows code was exercised, not that it is correct.
+
+Sources: docs/evidence/final_validation.md, final_junit.xml, evaluation.md, planted_bugs.md, performance.md
+
+SLIDE 9: What did not work, and what remains partial
+Do not hide the misses. Explain why the evaluation was not re-run after looking at the results. The full 18-row NFR table with evidence is Section 5 of the report.
+
+Sources: docs/evidence/evaluation_notes.md; docs/bug_log.md; report Sections 5 and 10
+
+SLIDE 10: AI assists; people stay accountable
+Separate AI inside the product from AI used to build it. The 33-class rule-free draft was rejected but exposed two classes missing from CLS-02. Verify the model name, SDK contract and prices before any paid call.
+
+Sources: docs/ai_log.md; docs/model_card.md; docs/codepath_lessons_applied.md; tests/app/test_agents.py
+
+SLIDE 11: Planned versus implemented
+Each change either simplified the prototype without weakening a requirement, or needed something the course setting does not provide. RP-1.1 cannot be applied silently because the acceptance set was evaluated against RP-1.0.
+
+Sources: Report Section 11, Table 15; docs/change_log.md
+
+SLIDE 12: Limitations and next steps
+Next steps are ordered by risk: real users and documents first, then the stricter rules, then live AI.
+
+Sources: Report Section 13
+
+SLIDE 13: Run it and inspect the evidence
+Run the setup before class and keep the recording ready as a backup. Confirm the repository is visible to the instructor.
+
+Sources: README.md; docs/demo_script.md; docs/FINAL_SUBMISSION.md

@@ -19,3 +19,5 @@ submission/*.zip
 # Local tool settings
 .claude/
 docs/demo/*.webm
+~$*
+docs/presentation/img/crop-*
