@@ -22,7 +22,7 @@ Final Project for CEN 4010 Principles of Software Engineering (Fall 2026, Dr Fer
 | How the AI parts behave and fail | [docs/model_card.md](docs/model_card.md) |
 | Everything else in docs/ | [docs/README.md](docs/README.md) |
 
-![Coordinator queue with synthetic projects](docs/demo/screens/02-queue.png)
+![Coordinator queue with the six synthetic demo projects](docs/demo/screens/detail-queue-table.png)
 
 ## The problem
 
@@ -53,33 +53,15 @@ Their controls are tested with a fake provider; live model accuracy has not been
 
 ## Architecture
 
-One modular Python application (FastAPI, Jinja2, SQLAlchemy, SQLite) combines two course canonical architectures:
-Document Intelligence and Case and Workflow Intelligence. Every decision lives in `src/solarpath/domain/`; the web layer
-only renders and routes, and a test fails if that changes.
+One Python application (FastAPI, SQLAlchemy, SQLite) built on two of the course's canonical architectures: Document
+Intelligence and Case and Workflow Intelligence. Every decision lives in `src/solarpath/domain/`. The web layer only
+renders pages and routes requests, and a test fails if that changes.
 
-```mermaid
-flowchart TD
-    C([Coordinator]) --> UI
-    R([Reviewer]) --> UI
-    A([Maintainer / Admin]) --> UI
-    UI["Human Review Workbench<br/>HTML screens · JSON API · CLI"] --> AC{{"C1 Access Control<br/>membership + role, CSRF"}}
-    AC --> ING["C2 Ingestion<br/>validate, hash, version"]
-    ING --> ORC["C8 Orchestrator<br/>lease-based worker, 2 attempts"]
-    ORC --> RD["Deterministic Reader<br/>(default)"]
-    ORC -. "off by default" .-> AI["GenAI adapter<br/>candidates only, no tools"]
-    AI -. "one document per call" .-> LLM[(LLM provider API)]
-    RD --> VAL["C3 Validation<br/>schema, literal support, units"]
-    AI -.-> VAL
-    VAL --> RULES["C4 Rule Engine<br/>RP-1.0, 14 sourced rules"]
-    RULES --> REV["C5 Review + Tasks<br/>owner, due date, escalation"]
-    REV --> GUARD{{"C6 Readiness Guard<br/>one atomic transaction"}}
-    GUARD --> REP["Report Service<br/>immutable, SHA-256"]
-    PACK["C7 Rule-pack control<br/>two-person activation"] --> RULES
-    ING --- DS[(Document store<br/>write-once)]
-    REV --- DB[(SQLite: cases, facts,<br/>decisions, audit)]
-    REP --- SNAP[(Report snapshots)]
-    REP -.-> OUT([Coordinator submits to FPL<br/>outside SolarPath])
-```
+![SolarPath in four layers](docs/presentation/img/architecture.png)
+
+The six steps a package goes through:
+
+![Six steps from upload to internal report](docs/presentation/img/workflow.png)
 
 Design records: [architecture decisions](docs/decisions.md) (ADR-01 to ADR-09), the 20 [UML models](models/) with
 rendered [exports](models/exports/), and the [requirements register](registers/requirements.yaml).

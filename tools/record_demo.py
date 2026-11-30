@@ -92,6 +92,14 @@ class Demo:
         target.screenshot(path=str(self.shots / f"{self.n:02d}-{name}.png"))
         self.page.evaluate("() => { const e = document.getElementById('demo-caption'); if (e) e.hidden = false; }")
 
+    def detail(self, name: str, selector: str) -> None:
+        """Tight screenshot of one element, for report figures that must stay legible at page width."""
+        self.page.evaluate("() => { const e = document.getElementById('demo-caption'); if (e) e.hidden = true; }")
+        el = self.page.locator(selector).first
+        el.scroll_into_view_if_needed()
+        el.screenshot(path=str(self.shots / f"detail-{name}.png"))
+        self.page.evaluate("() => { const e = document.getElementById('demo-caption'); if (e) e.hidden = false; }")
+
     def go(self, path: str) -> None:
         self.page.goto(self.base + path)
         self.page.wait_for_load_state("networkidle")
@@ -204,6 +212,7 @@ def run(out: Path, video: bool, pause: float) -> None:
         d.login("coordinator1", passwords["coordinator1"])
         d.caption("Coordinator queue: every project's state comes from the RP-1.0 rules, shown as text.")
         d.shot("queue")
+        d.detail("queue-table", "main table")
 
         # -- 2. P05: missing permit record (exception: missing evidence) ---------------------------
         d.go(f"/ui/projects/{pid['P05']}")
@@ -247,6 +256,7 @@ def run(out: Path, video: bool, pause: float) -> None:
         d.caption("Exception path: a file that is not a real PDF is rejected with a reason. Nothing is stored.")
         d.submit("form[action$='/upload']")
         d.shot("upload-rejected")
+        d.detail("upload-refused", ".msg")
         d.logout()
 
         # -- 5. Reviewer: source page, review, guarded acceptance (normal path) -------------------
@@ -254,6 +264,7 @@ def run(out: Path, video: bool, pause: float) -> None:
         d.go(f"/ui/projects/{pid['P01']}")
         d.caption("Reviewer, DEMO-P01: the guard lists exactly what still prevents acceptance.")
         d.shot("p01-before-review")
+        d.detail("p01-guard-reasons", "section[aria-labelledby=h-ready]")
         page.locator("a[href*='&obs=']").first.click()
         page.wait_for_load_state("networkidle")
         d.caption("Every value links to its page. The highlighted span proves the value is literally there.")
@@ -271,6 +282,7 @@ def run(out: Path, video: bool, pause: float) -> None:
         d.submit("form[action$='/accept']")
         d.caption("Accepted by a person. An immutable, hashed internal report is exported. FPL status stays Unknown.")
         d.shot("p01-accepted")
+        d.detail("p01-accepted-readiness", "section[aria-labelledby=h-ready]")
         d.scroll_to("#h-rep")
         with page.expect_download() as dl:
             page.locator("a[href*='/reports/']").first.click()
@@ -299,6 +311,7 @@ def run(out: Path, video: bool, pause: float) -> None:
         d.go(f"/ui/projects/{pid['P15']}")
         d.caption("Readiness becomes Stale, a re-review task opens, and the earlier report keeps its exact bytes.")
         d.shot("p15-stale-after-revision")
+        d.detail("p15-stale-readiness", "section[aria-labelledby=h-ready]")
         d.go(f"/ui/projects/{pid['P15']}/audit")
         d.caption("The audit trail records who did what and when, without any document text.")
         d.shot("audit-trail")

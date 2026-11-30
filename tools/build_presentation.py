@@ -219,9 +219,9 @@ s = new()
 title(s, "Two canonical architectures, one guarded process", "Document Intelligence + Case and Workflow Intelligence, as built")
 picture(s, IMG / "architecture.png", 0.6, 1.85, w=8.4)
 text(s, 9.35, 1.95, 3.4, 4.9, [
-    [("Layered modular monolith. ", {"bold": True}), "One local process; the guard needs one atomic transaction."],
+    [("One application. ", {"bold": True}), "The readiness check must run in one database transaction."],
     [("C1–C8 control points ", {"bold": True}), "from Assignment 2, each now a module with tests."],
-    [("Deterministic rules, ", {"bold": True}), "not AI judgment: arithmetic and comparisons must be exact."],
+    [("Rules are plain code. ", {"bold": True}), "Sums and comparisons have to be exact every time."],
     [("AI is optional ", {"bold": True}), "and off by default; it only proposes candidates."],
     [("Domain holds every decision; ", {"bold": True}), "a layer test fails if the web layer starts deciding."]],
      size=15, spacing=10)
@@ -235,20 +235,15 @@ notes(s, "Point to the boxes top to bottom: people, workbench, access control, t
 # ----------------------------------------------------------------------------------------------- 5 workflow
 s = new()
 title(s, "Six steps from upload to an accountable report", "Each step keeps the evidence the next decision needs")
-steps = [("Collect", "Validate, hash and version each PDF"), ("Extract", "Candidates with page and span"),
-         ("Check", "RP-1.0: missing, arithmetic, conflicts"), ("Resolve", "Owner and due date per gap"),
-         ("Accept", "Reviewer only, guarded"), ("Preserve", "Hashed report; Stale on change")]
-for i, (h, d) in enumerate(steps):
-    x = 0.6 + i * 2.05
-    badge(s, x, 2.0, str(i + 1), fill=AMBER if i == 4 else GREEN)
-    text(s, x, 2.65, 1.9, 0.4, h, size=18, font=HEAD, bold=True, color=DARK)
-    text(s, x, 3.05, 1.9, 0.8, d, size=13, color=MUTED)
-picture(s, crop("02-queue.png"), 0.6, 4.05, h=2.75)
-text(s, 6.35, 4.15, 6.3, 2.6, [
-    [("The queue shows what needs attention. ", {"bold": True}),
-     "State, open flags, next action, owner and due date for each project, all derived from the rules."],
-    [("Closing a task never closes a flag. ", {"bold": True}), "Only new evidence or a reviewer decision does."]],
+picture(s, IMG / "workflow.png", 0.6, 1.9, w=6.3)
+picture(s, ROOT / "docs/demo/screens/detail-queue-table.png", 7.15, 1.9, w=5.55)
+text(s, 0.6, 5.0, 6.2, 1.8, [
+    [("Closing a task never closes a flag. ", {"bold": True}), "Only new evidence or a reviewer decision does."],
+    [("A later change makes readiness Stale ", {"bold": True}), "and sends the project back to the reviewer."]],
      size=15, spacing=10)
+text(s, 7.15, 4.85, 5.55, 1.5, [[("The queue shows what needs attention. ", {"bold": True}),
+                                 "State, open flags and next action come from the rules, not from someone typing them."]],
+     size=15)
 footer(s, 5)
 notes(s, "This is the ACT-02 workflow, implemented. Step 5 is amber because it is the human decision point. Explain "
          "the queue: states are text, not colour alone, and come from the rules rather than being typed.",
