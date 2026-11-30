@@ -15,3 +15,6 @@ node_modules/
 *.egg-info/
 .coverage.*
 submission/*.zip
+
+# Local tool settings
+.claude/

@@ -3,7 +3,7 @@ from sqlalchemy import func, select
 
 from solarpath.config import Settings
 from solarpath.db import DocumentVersion, Project
-from solarpath.demo import load
+from solarpath.demo import DEMO_PROJECTS, load
 from solarpath.domain.users import create_user
 from solarpath.web.app import create_app
 
@@ -22,7 +22,7 @@ def test_demo_setup_reuses_projects_and_preserves_changes(tmp_path):
         session.commit()
     assert load(settings) == first
     with app.state.session_factory() as session:
-        assert session.scalar(select(func.count()).select_from(Project)) == 5
+        assert session.scalar(select(func.count()).select_from(Project)) == len(DEMO_PROJECTS)
         assert session.scalar(select(func.count()).select_from(DocumentVersion)) == count
         assert count > 0
         assert session.get(Project, first[0]).property_alias == "Keep my rehearsal progress"

@@ -1,4 +1,4 @@
-"""`python -m solarpath seed|run|demo|worklist|backup|restore`.
+"""`python -m solarpath seed|run|demo|worklist|trace|backup|restore`.
 
 Demo passwords are random and written to var/demo_users.txt (git-ignored)."""
 from __future__ import annotations
@@ -74,12 +74,43 @@ def worklist(settings: Settings, username: str, owner: str | None, project: str 
         print(f"  WARNING: {w}")
 
 
+def trace(settings: Settings, username: str, project: str | None, out: str | None) -> None:
+    """Print why a project is or is not ready, rule by rule, with page citations. Read-only."""
+    from .db import Membership, Project
+    from .domain import access
+    from .domain.trace import readiness_trace, to_markdown
+
+    if not project:
+        raise SystemExit("trace needs a project, e.g. python -m solarpath trace DEMO-P05")
+    settings.run_worker = False
+    app = create_app(settings)
+    with app.state.session_factory() as s:
+        user = s.scalar(select(User).where(User.username == username))
+        if user is None:
+            raise SystemExit(f"no user {username}")
+        p = s.scalar(select(Project).join(Membership).where(
+            Project.installer_project_id == project, Membership.user_id == user.id).order_by(Project.id))
+        if p is None:
+            raise SystemExit(f"{username} has no project {project}")
+        try:
+            text = to_markdown(readiness_trace(s, user, p))
+        except access.Denied:
+            raise SystemExit(f"{username} may not read readiness for {project}") from None
+    if out:
+        Path(out).write_text(text)
+        print(f"Trace written to {out}")
+    else:
+        print(text)
+
+
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser(prog="solarpath")
-    ap.add_argument("cmd", choices=["seed", "run", "backup", "restore", "demo", "ai-check", "worklist"])
-    ap.add_argument("path", nargs="?", help="backup folder for backup and restore")
+    ap.add_argument("cmd", choices=["seed", "run", "backup", "restore", "demo", "ai-check", "worklist", "trace"])
+    ap.add_argument("path", nargs="?", help="backup folder for backup and restore; project ID for trace")
     ap.add_argument("--host", default=None)
-    ap.add_argument("--user", default="coordinator1", help="worklist: whose projects to read")
+    ap.add_argument("--port", type=int, default=None, help="run: port (default 8000 or SOLARPATH_PORT)")
+    ap.add_argument("--out", default=None, help="trace: also save the Markdown trace to this file")
+    ap.add_argument("--user", default="coordinator1", help="worklist/trace: whose projects to read")
     ap.add_argument("--owner", default=None, help="worklist: only this task owner")
     ap.add_argument("--project", default=None, help="worklist: only this installer project ID")
     args = ap.parse_args(argv)
@@ -103,6 +134,8 @@ def main(argv=None) -> None:
         ai_check()
     elif args.cmd == "worklist":
         worklist(settings, args.user, args.owner, args.project)
+    elif args.cmd == "trace":
+        trace(settings, args.user, args.path or args.project, args.out)
     elif args.cmd == "demo":
         from .demo import load
 
@@ -110,7 +143,9 @@ def main(argv=None) -> None:
         print(f"Demo projects loaded: {load(settings)}")
     else:
         seed(settings)
-        uvicorn.run(create_app(settings), host=args.host or settings.host, port=settings.port)
+        port = args.port or settings.port
+        print(f"SolarPath is running at http://{args.host or settings.host}:{port}/ui (Ctrl+C to stop)")
+        uvicorn.run(create_app(settings), host=args.host or settings.host, port=port)
 
 
 if __name__ == "__main__":

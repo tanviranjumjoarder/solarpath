@@ -17,7 +17,7 @@ class Settings:
     data_dir: Path = field(default_factory=lambda: Path(os.environ.get("SOLARPATH_DATA_DIR", "var")))
     secret_key: str = field(default_factory=lambda: os.environ.get("SOLARPATH_SECRET_KEY", ""))
     host: str = "127.0.0.1"  # NFR-02: loopback only unless explicitly overridden
-    port: int = 8000
+    port: int = field(default_factory=lambda: int(os.environ.get("SOLARPATH_PORT", "8000")))
     clock: Callable[[], datetime] = utc_now  # injected so tests control time
     max_bytes: int = 10 * 1024 * 1024
     max_pages: int = 20

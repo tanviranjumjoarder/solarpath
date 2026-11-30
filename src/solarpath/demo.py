@@ -1,7 +1,8 @@
 """`python -m solarpath demo`: load a few synthetic projects so the screens have something to show.
 
 It uploads runtime PDFs from data/runtime_inputs exactly as a coordinator would. It never reads the
-ground-truth or fixture folders, and it uses only development and validation projects.
+ground-truth or fixture folders. P12 comes from the locked acceptance set because Assignment 2 promised
+its walkthrough; showing it changes no rule, threshold or evaluation result.
 """
 from __future__ import annotations
 
@@ -20,6 +21,7 @@ DEMO_PROJECTS = {  # project -> what it shows
     "P01": "complete package, ready after review",
     "P05": "missing permit record (R-02), late document resolves it",
     "P09": "address conflict between application and permit (R-11)",
+    "P12": "module count 20 vs 22 and DC arithmetic (R-04, R-11), the Assignment 2 walkthrough",
     "P15": "equipment revision after acceptance (Stale)",
     "P22": "missing service rating, needs confirmation (R-06)",
 }
@@ -50,7 +52,7 @@ def load(settings: Settings) -> list[int]:
             app_doc = PACK / first["filename"]
             p = projects.create_project(s, settings.clock(), coord, {
                 **CONTEXT, "installer_project_id": f"DEMO-{proj}", "property_alias": note[:60],
-                "service_address": f"see {app_doc.name}"}, ["reviewer1"])
+                "service_address": f"Synthetic address, see {app_doc.name} page 1"}, ["reviewer1"])
             s.flush()
             for r in rows:
                 if r["project"] == proj and r["arrival"] == "base" and r["slot"] != "CLR":
