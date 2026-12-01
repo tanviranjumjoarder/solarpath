@@ -21,3 +21,8 @@ submission/*.zip
 docs/demo/*.webm
 ~$*
 docs/presentation/img/crop-*
+
+# Public real-format test documents (tools/fetch_realformat.sh); never committed
+realformat_cache/
+# markitdown working copies of the generated reports
+docs/report/out/*.md

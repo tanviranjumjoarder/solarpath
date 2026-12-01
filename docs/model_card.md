@@ -22,8 +22,10 @@ demonstration, and the three optional AI agents, which are not.
 | ClaudeExtractor (`adapters/claude.py`) | Off | One authorized document, field schema, prompt `extract-1.0` | Candidate observations | Same checks as the reader, plus 30 s timeout, 2 attempts, no tools, untrusted-data framing, price table, USD 2.00 recorded-cost threshold |
 | ClaudeSlotChecker | Off | Document title and first page | Suggested slot | Suggestion only; a rule-based check runs first |
 | ClaudeExplainer (`domain/explain.py`) | Off (template used) | Rule text and the flag's cited values | Draft explanation | Numbers not in the sources reject the draft; reviewer approval required before it enters a report |
+| Gemini and OpenAI-compatible agents (`adapters/gemini.py`, `adapters/openai_compat.py`) | Off | Same as the three Claude agents | Same | Same prompts and checks; Gemini model pinned with a price; OpenAI-compatible needs a named model and an owner-stated price (0 for a local server), HTTPS or local HTTP only |
 
-AI is enabled only when both `SOLARPATH_AI=on` and `ANTHROPIC_API_KEY` are set. A model missing from the price table is
+AI is enabled only when `SOLARPATH_AI=on` and the selected provider's key are both set (`SOLARPATH_AI_PROVIDER` =
+`anthropic`, `gemini` or `openai`). SolarPath never switches provider or model after a failure. A model missing from the price table is
 treated as an unknown price and no call is made. The threshold checks recorded spending before a call; an in-flight call can exceed it. It is not a guaranteed billing ceiling. Runtime AI remains disabled for the submission by author choice; no live evaluation was authorized. See [submission risks and pilot plan](evidence/submission_risks.md).
 
 ## Evaluation
@@ -35,6 +37,7 @@ treated as an unknown price and no call is made. The threshold checks recorded s
 | Correct abstention (Unreadable, Ambiguous) | 1 / 1 | Not run |
 | Upload-to-candidates p95, 30 runs | 0.089 s | Not run |
 | Behaviour under malformed output, timeout, refusal, invented value, unknown price, cost cap | n/a | Tested with a fake client: all handled as specified (`tests/app/test_agents.py`) |
+| Public real-format documents (3; [realformat.md](evidence/realformat.md)) | 0 of 10 labelled values found, 0 invented; unfamiliar layouts come back Missing. "7.84 kWp" and "320W" fail the unit parser as printed | Not run (`tools/evaluate_realformat.py --live`) |
 | Invented values on the 6 locked projects (no-network run, one invented value per document) | n/a | 32 of 32 marked Unsupported; 0 of 6 projects wrongly ready ([evaluation_B_mock.md](evidence/evaluation_B_mock.md)). Tests the controls, not model accuracy |
 
 The three acceptance mismatches are all P08 `dc_kw_stated`: the page says "9.88 kW DC" and the reader records that, while

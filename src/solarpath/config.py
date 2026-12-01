@@ -25,6 +25,7 @@ class Settings:
     lease_seconds: int = 60
     max_attempts: int = 2  # NFR-09
     poll_seconds: float = 0.5
+    ai_provider: str = field(default_factory=lambda: os.environ.get("SOLARPATH_AI_PROVIDER", "anthropic"))
     ai_model: str = field(default_factory=lambda: os.environ.get("SOLARPATH_AI_MODEL", ""))
     ai_batch_cap_usd: str = "2.00"  # NFR-12
     slot_checker_factory: Callable[[], object] | None = None
@@ -36,7 +37,12 @@ class Settings:
 
     @property
     def ai_enabled(self) -> bool:
-        return bool(os.environ.get("ANTHROPIC_API_KEY")) and os.environ.get("SOLARPATH_AI", "off") == "on"
+        if os.environ.get("SOLARPATH_AI", "off") != "on":
+            return False
+        from .adapters.providers import selected
+
+        _, key, _, _ = selected(self.ai_provider)
+        return bool(os.environ.get(key))
 
     @property
     def db_path(self) -> Path:

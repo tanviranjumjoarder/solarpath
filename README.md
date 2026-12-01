@@ -110,11 +110,16 @@ On Windows use `py -3.12 -m venv .venv`, `.venv\Scripts\python.exe`, and set `$e
 | `SOLARPATH_PORT` | Port for `run` (or `--port`) | `8000` |
 | `SOLARPATH_SECRET_KEY` | Session-signing secret | generated and saved privately |
 | `SOLARPATH_AI` | Set to `on` to allow the optional AI agents | `off` |
-| `ANTHROPIC_API_KEY` | Provider credential for the optional agents | unset |
-| `SOLARPATH_AI_MODEL` | Provider model | adapter default |
+| `SOLARPATH_AI_PROVIDER` | `anthropic`, `gemini`, or `openai` (any OpenAI-compatible endpoint, including a local server) | `anthropic` |
+| `ANTHROPIC_API_KEY` / `GEMINI_API_KEY` / `OPENAI_API_KEY` | Credential for the selected provider only; the others are ignored | unset |
+| `SOLARPATH_AI_MODEL` | Model name | `claude-opus-5-5` (anthropic), `gemini-3.5-flash-lite` (gemini), none (openai: required) |
+| `SOLARPATH_AI_BASE_URL` | `openai` only: endpoint, HTTPS or a local `http://127.0.0.1:...` server | `https://api.openai.com/v1` |
+| `SOLARPATH_AI_PRICE_IN_PER_M`, `SOLARPATH_AI_PRICE_OUT_PER_M` | `openai` only: USD per million tokens, stated by you (0 for a local model); without them no call is made | unset |
 
-Environment variables are read directly; `.env.example` is a reference. Verify the model name, SDK contract and price
-table before enabling live AI.
+Environment variables are read directly; `.env.example` is a reference. AI runs only when `SOLARPATH_AI=on` **and** the
+selected provider's key is set. Every provider uses the same prompts, schema check, literal-support check and human
+review, and SolarPath never switches provider or model after a failure. Verify the model name and current price before
+enabling live AI.
 
 ## Demonstration path
 
@@ -156,13 +161,14 @@ The concise submission report preserves all 13 figures. [Supporting details](doc
 make check    # ruff + every test + 80% domain-coverage gate
 PYTHONPATH=src .venv/bin/python tools/measure_performance.py   # NFR-07 / NFR-08 timings
 PYTHONPATH=src .venv/bin/python tools/evaluate_ai.py --mock    # AI path, no network (condition B controls)
-ANTHROPIC_API_KEY=... PYTHONPATH=src .venv/bin/python tools/evaluate_ai.py --live --budget-usd 5   # paid, run once
+GEMINI_API_KEY=... PYTHONPATH=src .venv/bin/python tools/evaluate_ai.py --live --provider gemini --budget-usd 5   # run once
+sh tools/fetch_realformat.sh && PYTHONPATH=src .venv/bin/python tools/evaluate_realformat.py   # public real-format documents
 ```
 
 | Evidence | Result | Source |
 |---|---|---|
-| Saved local test suite (macOS) | 384 passed, 2 skipped (source cache not redistributed), 0 failed | [final_check.log](docs/evidence/final_check.log), [final_junit.xml](docs/evidence/final_junit.xml) |
-| Domain coverage | 96.71% (gate 80%) | final_check.log |
+| Saved local test suite (macOS) | 420 passed, 2 skipped (source cache not redistributed), 0 failed | [final_check.log](docs/evidence/final_check.log), [final_junit.xml](docs/evidence/final_junit.xml) |
+| Domain coverage | 96.84% (gate 80%) | final_check.log |
 | Locked acceptance evaluation, 6 synthetic projects | 366/369 values (99.2% field agreement), 0 false-ready, 1 missed + 1 false flag (explained in the report) | [evaluation.md](docs/evidence/evaluation.md) |
 | Planted-bug check | 12 of 12 deliberate faults caught | [planted_bugs.md](docs/evidence/planted_bugs.md) |
 | AI path with invented values (no network) | 32 of 32 marked Unsupported, 0 of 6 projects wrongly ready; live accuracy not measured | [evaluation_B_mock.md](docs/evidence/evaluation_B_mock.md) |

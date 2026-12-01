@@ -19,6 +19,8 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT_DIR = ROOT / "docs" / "report" / "out"
 HTML_OUT = OUT_DIR / "SolarPath_Final_Solution_Design_Report.html"
 PDF_OUT = OUT_DIR / "SolarPath_Final_Solution_Design_Report.pdf"
+SUPPORT_HTML = OUT_DIR / "SolarPath_Supporting_Details.html"
+SUPPORT_PDF = OUT_DIR / "SolarPath_Supporting_Details.pdf"
 EV = ROOT / "docs" / "evidence"
 REPO = "https://github.com/tanviranjumjoarder/solarpath"
 VIDEO = f"{REPO}/blob/main/docs/demo/SolarPath_demo.mp4"
@@ -71,6 +73,29 @@ def git_commits() -> int:
 
 def loc(path: str) -> int:
     return sum(len(f.read_text().splitlines()) for f in (ROOT / path).rglob("*.py"))
+
+
+WORDS = {0: "none", 1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight", 9: "nine"}
+
+
+def say(n: int) -> str:
+    """Small counts as words in prose."""
+    return WORDS.get(n, str(n))
+
+
+def realformat() -> dict | None:
+    """Public real-format documents (tools/evaluate_realformat.py): reader scores and the reviewer-entry flags."""
+    f = EV / "realformat.json"
+    if not f.exists():
+        return None
+    res = [r for r in json.loads(f.read_text())["results"] if "skipped" not in r]
+    r04 = [fl["message"].split(". Next action")[0] for r in res for fl in r.get("reviewer_entry", {}).get("open_flags", [])
+           if fl["rule"] == "R-04"]
+    return {"docs": len(res), "labelled": sum(len(r["score"]["fields"]) for r in res),
+            "correct": sum(r["score"]["correct"] for r in res),
+            "invented": sum(len(r["score"]["unlabelled_values"]) for r in res),
+            "unparseable": sum(1 for r in res for u in r["unit_check"] if u["parsed"] == "Unparseable"),
+            "r04": r04[0] if r04 else None}
 
 
 def cond_b() -> dict:
@@ -434,8 +459,8 @@ def build_detailed_html() -> str:
                    f"calls and cost USD {L['cost_usd']}. Every failure is listed in docs/evidence/evaluation_B.md.</p>")
     else:
         M = b["mock"]
-        ai_eval = ("<p><b>AI evaluation.</b> The AI reader has not run against a live model, because that needs a paid "
-                   f"API key. {code('tools/evaluate_ai.py --live')} is ready to run it once on the six locked test "
+        ai_eval = ("<p><b>AI evaluation.</b> The AI reader has not run against a live model, because that needs a provider "
+                   f"key (Anthropic, Gemini or an OpenAI-compatible endpoint). {code('tools/evaluate_ai.py --live')} is ready to run it once on the six locked test "
                    "projects, through the same checks and scoring as the rule-based reader, with a spending cap. "
                    + (f"Its no-network run feeds the AI path a reader that adds one invented value to each document: "
                       f"all {M['not_on_cited_page']} invented values were marked Unsupported and "
@@ -582,7 +607,7 @@ def build_detailed_html() -> str:
                                                     "Unknown until a person records sourced evidence. Internal acceptance never changes those fields; no code submits to FPL or grants external approval."],
     ], "The product boundary"))
     add(svg_fig(CONTEXT_SVG, "Context model. SolarPath sits between the people and the outside systems. It is not "
-                             "connected to FPL or the city. The AI model is optional and off."))
+                             "connected to FPL or the city. The AI model (Anthropic, Gemini or OpenAI-compatible) is optional and off."))
 
     # ---------------------------------------------------------------- 4 requirements
     add(h2(4, "Requirements"))
@@ -669,7 +694,7 @@ def build_detailed_html() -> str:
                                 "machine."],
     ], "Architectural patterns compared"))
     add(svg_fig(ARCH_SVG, "Solution architecture: the layered pattern. Every request passes the access check before it "
-                          "reaches the rules. The AI model is outside the core and switched off."))
+                          "reaches the rules. The AI model (Anthropic, Gemini or OpenAI-compatible) is outside the core and off."))
     add("""
 <p><b>Canonical architecture.</b> Document Intelligence supplies extraction, human review and reporting; Case and Workflow Intelligence supplies cases, owned tasks, deadlines and audit history. Fixed rules keep arithmetic exact, and reports use reviewed values to avoid unverified generated claims.</p>
 <p><b>Rule changes (ADR-07).</b> Rule packs store applicability, sources and reasons; executable checks remain Python code. Logic changes need a reviewed, validated code release plus maintainer/admin activation. Editing rule text alone cannot change behaviour.</p>
@@ -816,13 +841,21 @@ def build_detailed_html() -> str:
     add(table(["Quality requirement", "What I observed", "Not yet evaluated", "Status"], nfr,
               "Non-functional requirements. \"Met\" means met within the tested prototype scope.", "nfr"))
     add("""
-<p><b>What did not work.</b> P20’s R-08 had the correct severity but cited one source before clarification, versus two in the oracle: one missed and one extra flag. RP-1.0 and its original score remain unchanged. P08’s three mismatches record the printed 9.88 kW rather than the oracle’s calculated 9.875 kW. During the build I found and fixed """ + str(E["bugs"]) + """ bugs with regression tests. The concurrent-review “database is locked” failure was fixed by acquiring the database write lock before saving.</p>
+<p><b>What did not work.</b> P20’s R-08 had the correct severity but cited one source before clarification, versus two in the oracle: one missed and one extra flag. RP-1.0 and its original score remain unchanged. P08’s three mismatches record the printed 9.88 kW rather than the oracle’s calculated 9.875 kW. During the build I found and fixed """ + str(E["bugs"]) + """ bugs with regression tests. The concurrent-review “database is locked” failure was fixed by acquiring the database write lock before saving.</p>""")
+    R = realformat()
+    if R:
+        add(f"""<p><b>Real-format test.</b> Three public documents with real layouts were read as the evidence slot they
+would be uploaded as (tools/evaluate_realformat.py; labels in data/realformat/labels.json, each checked against its page).
+The rule-based reader found {R['correct']} of {R['labelled']} labelled values and invented {R['invented']}. With three
+plan-set values entered by a reviewer, the unchanged RP-1.0 rules reported “{R['r04']}”. {say(R['unparseable']).capitalize()} printed values
+(“7.84 kWp”, “320W”) fail the unit parser as written; the parser was not changed after the locked test.</p>""")
+    add("""
 """)
 
     # ---------------------------------------------------------------- 10 AI
     add(h2(10, "How I Used AI"))
     add(f"""
-<p><b>Inside SolarPath.</b> Optional helpers propose values, suggest document types and draft explanations. AIR-08 requires both a key and an enable switch. Values must pass source checks; explanations with unsupported numbers fall back to a template. AI cannot accept readiness. The recorded demo uses the deterministic reader.</p>
+<p><b>Inside SolarPath.</b> Optional helpers propose values, suggest document types and draft explanations, using Anthropic, Google Gemini or any OpenAI-compatible model, including a local one. AIR-08 requires both the selected provider’s key and an enable switch. Values must pass source checks; explanations with unsupported numbers fall back to a template. AI cannot accept readiness. The recorded demo uses the deterministic reader.</p>
 {ai_eval}
 <p><b>Development assistance.</b> I reviewed Claude Code and ChatGPT drafts of code, tests, diagrams and text; requirements, rules and decisions remained mine. docs/ai_log.md records {ai['Accepted']} accepted, {ai['Revised']} revised and {ai['Rejected']} rejected outputs. I rejected a 12 kW limit (the source specifies 10 kW AC) and a 33-class model that revealed two missing classes. CodePath AI110 informed mutation testing, the trace command, offline evaluation and model card.</p>
 """)
@@ -904,6 +937,19 @@ def build_html() -> str:
         return f'<a href="{REPO}/{kind}/main/{path}">{label}</a>'
 
     companion = link('docs/report/out/SolarPath_Supporting_Details.pdf', 'Supporting details')
+    R = realformat()
+    if R:
+        rf_text = (f"<p><b>Real-format test.</b> On {say(R['docs'])} public documents with real layouts (a 14-sheet installer "
+                   "plan set, a utility one-line diagram and FPL’s blank Tier 1 agreement), the rule-based reader found "
+                   f"{R['correct']} of {R['labelled']} labelled values and invented {R['invented']}: unfamiliar layouts "
+                   "come back Missing, which blocks acceptance and opens manual entry. With three plan-set values entered "
+                   f"by a reviewer, the unchanged rules reported “{R['r04']}”; the published plan set does contain that "
+                   f"mismatch. {say(R['unparseable']).capitalize()} printed values (“7.84 kWp”, “320W”) fail the unit parser as written. "
+                   f"See {link('docs/evidence/realformat.md', 'real-format results')}.</p>")
+        rf_limit = (f"On {say(R['docs'])} public real-format documents the reader found {R['correct']} of {R['labelled']} "
+                    f"labelled values and invented {R['invented']}.")
+    else:
+        rf_text, rf_limit = "", ""
     page('SolarPath · Final Solution Design Report', f'''
 <div class="brief-title">Checking solar documents before the final FPL submission</div>
 <p><b>Tanvir Anjum Joarder</b> · Z23981706 · tjoarder2026@fau.edu<br>
@@ -924,7 +970,8 @@ coordinator behaviour remains an assumption pending a local interview. FPL’s y
 supports extraction and human review [10]; Scoop Solar manages project workflows [11]. SolarPath combines page-linked
 values, cross-document arithmetic checks, versioned rules, guarded reviewer acceptance and re-review after changes.
 The detailed discovery and comparison remain in {companion}.</p>
-<p><b>Delivered.</b> A local prototype, recorded demo and reproducible tests. The demonstrated reader is deterministic; optional AI is mock-tested. Pages 8–10 report results and limits.</p>''')
+<p><b>Delivered.</b> A local prototype, recorded demo and reproducible tests. The reader is deterministic; optional AI
+(Anthropic, Gemini or OpenAI-compatible) is mock-tested. Pages 8–10 give results, a real-format test and limits.</p>''')
 
     page('2. Requirements and product boundary', f'''
 <p>Assignment 1 requirement IDs remain unchanged. The goals are to find missing evidence, preserve conflicting sources,
@@ -996,6 +1043,7 @@ simultaneous reviewers create exactly one acceptance decision.</p>''')
 and accessibility audit were carried forward, not all repeated with the latest local suite. Six synthetic projects do not
 establish real-world accuracy or a failure rate. See {link('docs/evidence/final_validation.md','validation index')},
 {link('docs/evidence/final_check.log','test log')} and {link('docs/evidence/performance.md','timing method and machine')}.</p>
+{rf_text}
 {tables[8]}
 <p><b>Observed outcomes.</b> P01 accepts after review; P05 remains blocked until evidence arrives; P09/P12 retain both
 conflicting sources; P22 requires confirmation; P15 becomes Stale after revision; unsafe uploads leave no stored file.
@@ -1013,8 +1061,10 @@ than the oracle’s calculated 9.875 kW. RP-1.0 and its original score remain un
 failure was fixed by acquiring the write lock before saving; the two-reviewer test verifies one decision.</p>''')
 
     page('8. AI, limitations and end-to-end traceability', f'''
-<p><b>Runtime AI.</b> Optional helpers propose values, suggest document types and draft explanations, enabled only by a
-key plus switch. Source validation rejects unsupported values; explanations with unsupported numbers fall back to a
+<p><b>Runtime AI.</b> Optional helpers propose values, suggest document types and draft explanations. They work with
+Anthropic, Google Gemini or any OpenAI-compatible model, including one running locally; a switch plus the selected
+provider's own key enables them, and SolarPath never changes provider or model after a failure. All three use the same
+prompts and checks. Source validation rejects unsupported values; explanations with unsupported numbers fall back to a
 template. AI cannot accept readiness. The mock evaluation caught all 32 planted unsupported values with zero false-ready
 outcomes across six projects. This tests controls, not model accuracy. Live AI stays off by author choice; no live-model evaluation was run.
 The spend threshold checks recorded cost, not a guaranteed billing ceiling.</p>
@@ -1023,9 +1073,10 @@ included a 12 kW threshold where the source specifies 10 kW AC and a 33-class mo
 {link('docs/ai_log.md','The AI log')} records material assistance and revisions; {link('docs/model_card.md','the model card')}
 describes controls and limitations.</p>
 {tables[18]}
-<p><b>Limits and next steps.</b> All 125 PDFs share one generator and known layouts. Real-document accuracy, live-AI
-performance and time savings are unproven; no US installer trial has occurred. The prototype lacks production login
-protection and Docker validation. Next: interview two US installers and time authorized reviews; validate RP-1.1 through
+<p><b>Limits and next steps.</b> All 125 PDFs share one generator and known layouts. {rf_limit} Real-installer
+accuracy, live-AI performance and time savings are unproven; no US installer trial has occurred. The prototype lacks production login
+protection and Docker validation. Next: run the AI reader on the real-format documents; accept units such as
+“kWp” and “320W” with new held-out validation; interview two US installers and time authorized reviews; validate RP-1.1 through
 two-person release; evaluate a verified AI model within budget; add hosting/security if a pilot needs them.
 See {link("docs/evidence/submission_risks.md", "risk controls and planned pilot")} for measures and stop conditions.</p>''')
 
@@ -1039,7 +1090,7 @@ process/increment history, API table and full functional-requirement appendix. T
 without repeating the previously assessed baseline.</p>
 <ul>
 <li>{link('registers/requirements.yaml','Requirements baseline')} and {link('docs/traceability.csv','all 25 requirement-to-test mappings')}.</li>
-<li>{link('docs/evidence/final_validation.md','Validation index')}, {link('docs/evidence/evaluation_notes.md','locked-test notes')} and {link('docs/evidence/evaluation_B_mock.md','mock AI evaluation')}.</li>
+<li>{link('docs/evidence/final_validation.md','Validation index')}, {link('docs/evidence/evaluation_notes.md','locked-test notes')} and {link('docs/evidence/evaluation_B_mock.md','mock AI evaluation')} and {link('docs/evidence/realformat.md','real-format test')}.</li>
 <li>{link('docs/decisions.md','Architecture decisions')}, {link('docs/change_log.md','controlled changes')} and {link('docs/bug_log.md','defects and regression evidence')}.</li>
 <li>{link('README.md','Setup, run and test instructions')}, {link('docs/demo_script.md','demo walkthrough')} and {link('docs/presentation/SolarPath_Final_Presentation.pptx','presentation')}.</li>
 </ul>
@@ -1150,19 +1201,19 @@ ol.refs li { break-inside: avoid; margin: 0 0 3px; padding-left: 4px; }
 </style></head><body>{{BODY}}</body></html>"""
 
 
-def print_pdf() -> None:
+def print_pdf(html: Path = HTML_OUT, pdf: Path = PDF_OUT, label: str = "Solution Design Report") -> None:
     from playwright.sync_api import sync_playwright
 
     footer = ('<div style="font-size:7.5px;color:#5b6b67;width:100%;padding:0 0.6in;display:flex;'
               'justify-content:space-between;font-family:Helvetica"><span>SolarPath · Final Project · '
-              'Solution Design Report</span><span>Page <span class="pageNumber"></span> of '
+              f'{label}</span><span>Page <span class="pageNumber"></span> of '
               '<span class="totalPages"></span></span></div>')
     with sync_playwright() as p:
         b = p.chromium.launch(channel="chrome")
         page = b.new_page()
-        page.goto(HTML_OUT.resolve().as_uri())
+        page.goto(html.resolve().as_uri())
         page.wait_for_load_state("networkidle")
-        page.pdf(path=str(PDF_OUT), format="Letter", print_background=True, display_header_footer=True,
+        page.pdf(path=str(pdf), format="Letter", print_background=True, display_header_footer=True,
                  header_template="<div></div>", footer_template=footer,
                  margin={"top": "0.55in", "bottom": "0.65in", "left": "0.6in", "right": "0.6in"})
         b.close()
@@ -1192,4 +1243,7 @@ if __name__ == "__main__":
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     HTML_OUT.write_text(build_html())
     print_pdf()
+    FIG["n"] = TAB["n"] = 0
+    SUPPORT_HTML.write_text(build_detailed_html())
+    print_pdf(SUPPORT_HTML, SUPPORT_PDF, "Supporting Details")
     print(f"Wrote {PDF_OUT.relative_to(ROOT)} ({PDF_OUT.stat().st_size // 1024} KB) and the HTML source")

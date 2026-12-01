@@ -1,16 +1,13 @@
-Validated 1 December 2026; macOS, Python 3.12
-ruff check src tests/app tests/browser
 All checks passed!
-python -m pytest tests -q --timeout=300 --cov=solarpath.domain --cov-fail-under=80 --junitxml=/tmp/solarpath-risk-junit.xml
-........................................................................ [ 18%]
-........................................................................ [ 37%]
-........................................................................ [ 55%]
-........................................................................ [ 74%]
-........................................................................ [ 93%]
-..............ss..........                                               [100%]
+........................................................................ [ 17%]
+........................................................................ [ 34%]
+........................................................................ [ 51%]
+........................................................................ [ 68%]
+........................................................................ [ 85%]
+..................................................ss..........           [100%]
 =============================== warnings summary ===============================
 tests/app/conftest.py:132
-  /Users/code/Downloads/SolarPath 2/SolarPath/tests/app/conftest.py:132: DeprecationWarning: add_js is deprecated and will be removed in pypdf 7.0.0. Use add_open_action instead.
+  [repo]/tests/app/conftest.py:132: DeprecationWarning: add_js is deprecated and will be removed in pypdf 7.0.0. Use add_open_action instead.
     w.add_js("app.alert('x');")
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
@@ -26,7 +23,7 @@ src/solarpath/domain/audit.py            8      0   100%
 src/solarpath/domain/deletion.py        27      0   100%
 src/solarpath/domain/documents.py       76      0   100%
 src/solarpath/domain/explain.py         38      4    89%
-src/solarpath/domain/extraction.py      91      7    92%
+src/solarpath/domain/extraction.py      91      5    95%
 src/solarpath/domain/facts.py           75      1    99%
 src/solarpath/domain/lexicon.py          6      0   100%
 src/solarpath/domain/pagetext.py        29      0   100%
@@ -43,8 +40,7 @@ src/solarpath/domain/units.py           22      0   100%
 src/solarpath/domain/users.py           16      1    94%
 src/solarpath/domain/worker.py         140      5    96%
 --------------------------------------------------------
-TOTAL                                 1489     49    97%
-Required test coverage of 80% reached. Total coverage: 96.71%
-384 passed, 2 skipped, 1 warning in 210.31s (0:03:30)
-
+TOTAL                                 1489     47    97%
+Required test coverage of 80% reached. Total coverage: 96.84%
+420 passed, 2 skipped, 1 warning in 232.26s (0:03:52)
 exit=0

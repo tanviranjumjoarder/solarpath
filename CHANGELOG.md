@@ -4,6 +4,9 @@ Notable changes by release. The detailed change-control record, with re-validati
 [docs/change_log.md](docs/change_log.md).
 
 ## 1.0.0 (2026-11-30) Final Project submission
+- Optional AI providers: Anthropic, Google Gemini or any OpenAI-compatible endpoint (including a local server), selected
+  explicitly; same prompts and checks for all.
+- Real-format test on public documents (`tools/evaluate_realformat.py`), with labels checked against each page.
 - Read-only readiness trace: `python -m solarpath trace <project>` prints every RP-1.0 rule result with page citations
   and the readiness guard's reasons.
 - DEMO-P12 added to the demo set (the Assignment 2 module-count and DC-arithmetic walkthrough).

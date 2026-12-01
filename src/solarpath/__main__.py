@@ -38,12 +38,16 @@ def seed(settings: Settings) -> None:
 
 def ai_check() -> None:
     """One real call to the extractor on one synthetic page, to prove the live API path works.
-    Spends real money (about one cent); only run with the owner's approval."""
-    from .adapters import claude
+    May incur provider charges; run only with the owner's approval."""
+    from .adapters.providers import selected
     from .domain.reader import ExtractRequest
 
     pdf = (Path(__file__).resolve().parents[2] / "data/runtime_inputs/P01/P01-HND-v1.pdf").read_bytes()
-    ext = claude.ClaudeExtractor()
+    settings = Settings()
+    if not settings.ai_enabled:
+        raise SystemExit("Enable SOLARPATH_AI=on and configure the selected provider key first")
+    _, _, _, (extractor, _, _) = selected(settings.ai_provider)
+    ext = extractor(model=settings.ai_model or None)
     out = ext.extract(ExtractRequest(pdf, "HND", "check", "check", "check"))
     call = ext.last_call
     print(f"model={call.model} served_by={call.served_by} outcome={call.outcome} tokens={call.input_tokens}/"

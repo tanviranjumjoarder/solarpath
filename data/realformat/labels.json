@@ -1,0 +1,54 @@
+{
+  "about": "Hand-labelled values for public real-format documents (tools/fetch_realformat.sh). Labelled by the author from the page text on 2026-12-01. raw is the text exactly as it appears on the cited page; tools/evaluate_realformat.py refuses a label whose raw text is not on that page. These documents are not Boca Raton or FPL packages; they test reading real layouts, not the FPL rules.",
+  "documents": [
+    {
+      "id": "RF1",
+      "file": "RF1/unbound_plan_set.pdf",
+      "title": "Unbound Solar residential permit plan set example (2021-05-17), 14 sheets",
+      "url": "https://resources.unboundsolar.com/hubfs/Permit%20Plan/unbound-solar-permit-plan-example,%202021-05-17.pdf",
+      "sha256": "90090a79b37ee349f7a971b0f4d287921bc8abf869e95f30f896344cecd04d90",
+      "slot": "EQS",
+      "labels": [
+        {"field": "module_make", "raw": "Heliene", "page": 7},
+        {"field": "module_model", "raw": "60M-320", "page": 7},
+        {"field": "module_w", "raw": "320W", "page": 7},
+        {"field": "module_count", "raw": "28", "page": 7, "note": "bill of materials: 28 PIECES"},
+        {"field": "dc_kw_stated", "raw": "7.84 kWp", "page": 1, "note": "stated on every sheet; equals 28 x 280 W, not 28 x 320 W"},
+        {"field": "inverter_make", "raw": "ENPHASE", "page": 7},
+        {"field": "inverter_model", "raw": "M250-60-2LL-S22-IG", "page": 7},
+        {"field": "inverter_count", "raw": "28", "page": 7}
+      ],
+      "reviewer_entry": [
+        {"field": "module_count", "typed": "28", "page": 7, "reason": "Bill of materials: Heliene 60M-320, 28 PIECES"},
+        {"field": "module_w", "typed": "320 W", "page": 7, "reason": "Bill of materials: 320W per module"},
+        {"field": "dc_kw_stated", "typed": "7.84 kW", "page": 1, "reason": "Cover sheet states NEW PV SYSTEM: 7.84 kWp (kWp is DC kW)"}
+      ]
+    },
+    {
+      "id": "RF2",
+      "file": "RF2/seattle_one_line.pdf",
+      "title": "Seattle City Light solar one-line diagram example (scanned, 1 sheet)",
+      "url": "https://www.seattle.gov/documents/departments/citylight/solar_one_line_example.pdf",
+      "sha256": "8cedb026e147248cd15b41895dd04cbd29c51efe07a83e36c077406884516a45",
+      "slot": "SLD",
+      "labels": [
+        {"field": "module_model", "raw": "HiA-S365HI", "page": 1},
+        {"field": "inverter_model", "raw": "SE6000H-US", "page": 1}
+      ],
+      "not_in_text_layer": [
+        {"field": "module_count", "note": "two strings of 10 and 9 modules; the total 19 is not printed"},
+        {"field": "dc_kw_stated", "note": "6.94 kW is printed, but the scan's text layer garbles it"}
+      ]
+    },
+    {
+      "id": "RF3",
+      "file": "RF3/fpl_tier1_agreement.pdf",
+      "title": "FPL Interconnection Agreement for Customer-Owned Renewable Generation, Tier 1 (blank form, 6 pages)",
+      "url": "https://www.fpl.com/content/dam/fplgp/us/en/clean-energy/net-metering/pdfs/net-metering-tier1.pdf",
+      "sha256": "17a3403b1d173a9edb1defde99774bbab5692498b62175f85ee872fd49ae53c5",
+      "slot": "APP",
+      "labels": [],
+      "note": "Blank form: every customer value should come back Missing; any value found is counted as taken from a blank form."
+    }
+  ]
+}

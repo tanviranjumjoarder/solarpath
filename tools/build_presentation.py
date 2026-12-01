@@ -293,8 +293,8 @@ notes(s, "Four exception paths: missing evidence, conflicting values plus wrong 
 # ----------------------------------------------------------------------------------------------- 8 validation
 s = new()
 title(s, "Validation evidence, read from the test output", "Final run, 30 Nov 2026, macOS + Chrome; CI on Linux")
-stats = [("384", "tests passed", "2 skipped (source cache), 0 failed"),
-         ("96.7%", "domain coverage", "80% gate"),
+stats = [("420", "tests passed", "2 skipped (source cache), 0 failed"),
+         ("96.8%", "domain coverage", "80% gate"),
          ("99.2%", "field agreement", "366 of 369 values, synthetic test data"),
          ("0", "false-ready outcomes", "across 6 synthetic test projects"),
          ("12/12", "planted bugs caught", "guard, access, rules, states"),
@@ -343,7 +343,7 @@ rect(s, 0.6, 1.95, 5.95, 4.75, TINT)
 text(s, 0.95, 2.15, 5.3, 0.5, "In the product", size=20, font=HEAD, bold=True, color=DARK)
 text(s, 0.95, 2.75, 5.3, 3.9, [
     "Three optional agents: extraction, slot check, explanation drafts",
-    "Off by default; need a switch and a key",
+    "Anthropic, Gemini or OpenAI-compatible (incl. local); off until switch + key",
     "One document per call, no tools, untrusted-data framing",
     "Output must pass schema and literal-support checks",
     "Unknown price stops the call; USD 2.00 cap",
@@ -399,21 +399,22 @@ notes(s, "Each change either simplified the prototype without weakening a requir
 s = new()
 title(s, "Limitations and next steps", "Honest scope of a bounded course prototype")
 text(s, 0.6, 1.95, 6.0, 4.8, [
-    [("Synthetic data only. ", {"bold": True}), "One generator; real-document accuracy unknown."],
-    [("No live AI evaluation. ", {"bold": True}), "Fake-client tests only."],
+    [("Synthetic benchmark. ", {"bold": True}), "On 3 public real-format documents the reader found 0 of 10 values, "
+     "invented none; with reviewer entry, R-04 caught a real 7.84 vs 8.96 kW mismatch."],
+    [("No live AI evaluation. ", {"bold": True}), "Fake-client and no-network tests only."],
     [("One discovery call. ", {"bold": True}), "No US installer has used it; time savings are a hypothesis."],
     [("Local deployment. ", {"bold": True}), "No production auth, hosting or Docker run."],
     [("RP-1.0 scope. ", {"bold": True}), "Boca Raton, FPL Tier 1 only."]], size=16, spacing=12)
 for i, step in enumerate(["Trial with two US installers on authorized documents; measure review time",
                           "Release RP-1.1 through FR-23 with new acceptance evidence",
-                          "Run Condition B with a verified model and budget",
+                          "Run the AI reader live (e.g. Gemini) on the locked and real-format sets",
                           "Production authentication and hosting only if a pilot needs them"]):
     y = 1.95 + i * 1.18
     badge(s, 7.0, y + 0.08, str(i + 1), fill=AMBER)
     text(s, 7.75, y + 0.1, 5.0, 1.0, step, size=16, color=INK)
 footer(s, 12)
 notes(s, "Next steps are ordered by risk: real users and documents first, then the stricter rules, then live AI.",
-      "Report Section 11")
+      "Report Section 8; docs/evidence/realformat.md")
 
 # ----------------------------------------------------------------------------------------------- 13 run it
 s = new(dark=True)

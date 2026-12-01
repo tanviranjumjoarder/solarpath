@@ -1,0 +1,214 @@
+{
+ "results": [
+  {
+   "id": "RF1",
+   "title": "Unbound Solar residential permit plan set example (2021-05-17), 14 sheets",
+   "url": "https://resources.unboundsolar.com/hubfs/Permit%20Plan/unbound-solar-permit-plan-example,%202021-05-17.pdf",
+   "slot": "EQS",
+   "pages": 14,
+   "pages_without_text": 4,
+   "upload_check": "accepted",
+   "reader": "deterministic",
+   "error": "",
+   "score": {
+    "fields": [
+     {
+      "field": "module_make",
+      "expected": "Heliene",
+      "page": 7,
+      "found": null,
+      "verdict": "missing"
+     },
+     {
+      "field": "module_model",
+      "expected": "60M-320",
+      "page": 7,
+      "found": null,
+      "verdict": "missing"
+     },
+     {
+      "field": "module_w",
+      "expected": "320W",
+      "page": 7,
+      "found": null,
+      "verdict": "missing"
+     },
+     {
+      "field": "module_count",
+      "expected": "28",
+      "page": 7,
+      "found": null,
+      "verdict": "missing"
+     },
+     {
+      "field": "dc_kw_stated",
+      "expected": "7.84 kWp",
+      "page": 1,
+      "found": null,
+      "verdict": "missing"
+     },
+     {
+      "field": "inverter_make",
+      "expected": "ENPHASE",
+      "page": 7,
+      "found": null,
+      "verdict": "missing"
+     },
+     {
+      "field": "inverter_model",
+      "expected": "M250-60-2LL-S22-IG",
+      "page": 7,
+      "found": null,
+      "verdict": "missing"
+     },
+     {
+      "field": "inverter_count",
+      "expected": "28",
+      "page": 7,
+      "found": null,
+      "verdict": "missing"
+     }
+    ],
+    "correct": 0,
+    "missing": 8,
+    "wrong": 0,
+    "unlabelled_values": []
+   },
+   "not_on_cited_page": [],
+   "cost_usd": "0",
+   "unit_check": [
+    {
+     "field": "module_w",
+     "raw": "320W",
+     "parsed": "Unparseable"
+    },
+    {
+     "field": "dc_kw_stated",
+     "raw": "7.84 kWp",
+     "parsed": "Unparseable"
+    }
+   ],
+   "not_in_text_layer": [],
+   "reviewer_entry": {
+    "entered": [
+     "module_count = 28 (p.7; Bill of materials: Heliene 60M-320, 28 PIECES)",
+     "module_w = 320 W (p.7; Bill of materials: 320W per module)",
+     "dc_kw_stated = 7.84 kW (p.1; Cover sheet states NEW PV SYSTEM: 7.84 kWp (kWp is DC kW))"
+    ],
+    "open_flags": [
+     {
+      "rule": "R-02",
+      "severity": "Blocking",
+      "field": "slot.APP",
+      "message": "R-02: no current APP document. Next action: obtain it from the installer."
+     },
+     {
+      "rule": "R-02",
+      "severity": "Blocking",
+      "field": "slot.HND",
+      "message": "R-02: no current HND document. Next action: obtain it from the installer."
+     },
+     {
+      "rule": "R-02",
+      "severity": "Blocking",
+      "field": "slot.PMT",
+      "message": "R-02: no current PMT document. Next action: obtain it from the installer."
+     },
+     {
+      "rule": "R-02",
+      "severity": "Blocking",
+      "field": "slot.SLD",
+      "message": "R-02: no current SLD document. Next action: obtain it from the installer."
+     },
+     {
+      "rule": "R-04",
+      "severity": "Blocking",
+      "field": "dc_kw_stated",
+      "message": "R-04: 28 x 320 W = 8.96 kW but EQS states 7.84 kW. Next action: reconcile the count, rating and stated size."
+     },
+     {
+      "rule": "R-09",
+      "severity": "Blocking",
+      "field": "inverter_ul1741",
+      "message": "R-09: the equipment summary does not state a UL 1741 listing. Next action: obtain it."
+     },
+     {
+      "rule": "R-09",
+      "severity": "Blocking",
+      "field": "inverter_utility_interactive",
+      "message": "R-09: the equipment summary does not state a utility-interactive statement. Next action: obtain it."
+     }
+    ]
+   }
+  },
+  {
+   "id": "RF2",
+   "title": "Seattle City Light solar one-line diagram example (scanned, 1 sheet)",
+   "url": "https://www.seattle.gov/documents/departments/citylight/solar_one_line_example.pdf",
+   "slot": "SLD",
+   "pages": 1,
+   "pages_without_text": 0,
+   "upload_check": "accepted",
+   "reader": "deterministic",
+   "error": "",
+   "score": {
+    "fields": [
+     {
+      "field": "module_model",
+      "expected": "HiA-S365HI",
+      "page": 1,
+      "found": null,
+      "verdict": "missing"
+     },
+     {
+      "field": "inverter_model",
+      "expected": "SE6000H-US",
+      "page": 1,
+      "found": null,
+      "verdict": "missing"
+     }
+    ],
+    "correct": 0,
+    "missing": 2,
+    "wrong": 0,
+    "unlabelled_values": []
+   },
+   "not_on_cited_page": [],
+   "cost_usd": "0",
+   "unit_check": [],
+   "not_in_text_layer": [
+    {
+     "field": "module_count",
+     "note": "two strings of 10 and 9 modules; the total 19 is not printed"
+    },
+    {
+     "field": "dc_kw_stated",
+     "note": "6.94 kW is printed, but the scan's text layer garbles it"
+    }
+   ]
+  },
+  {
+   "id": "RF3",
+   "title": "FPL Interconnection Agreement for Customer-Owned Renewable Generation, Tier 1 (blank form, 6 pages)",
+   "url": "https://www.fpl.com/content/dam/fplgp/us/en/clean-energy/net-metering/pdfs/net-metering-tier1.pdf",
+   "slot": "APP",
+   "pages": 6,
+   "pages_without_text": 0,
+   "upload_check": "accepted",
+   "reader": "deterministic",
+   "error": "",
+   "score": {
+    "fields": [],
+    "correct": 0,
+    "missing": 0,
+    "wrong": 0,
+    "unlabelled_values": []
+   },
+   "not_on_cited_page": [],
+   "cost_usd": "0",
+   "unit_check": [],
+   "not_in_text_layer": []
+  }
+ ],
+ "spent_usd": "0"
+}

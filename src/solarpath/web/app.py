@@ -164,11 +164,13 @@ def create_app(settings: Settings) -> FastAPI:
         raise RuntimeError("SOLARPATH_SECRET_KEY is not set (see .env.example)")
     settings.data_dir.mkdir(parents=True, exist_ok=True)
     if settings.ai_enabled:  # GenAI agents only with a key AND SOLARPATH_AI=on (AIR-08)
-        from ..adapters import claude
+        from ..adapters.providers import selected
 
-        settings.extractor_factory = settings.extractor_factory or claude.ClaudeExtractor
-        settings.explainer_factory = settings.explainer_factory or claude.ClaudeExplainer
-        settings.slot_checker_factory = settings.slot_checker_factory or claude.ClaudeSlotChecker
+        _, _, _, (extractor, slot_checker, explainer) = selected(settings.ai_provider)
+        model = settings.ai_model or None
+        settings.extractor_factory = settings.extractor_factory or (lambda: extractor(model=model))
+        settings.explainer_factory = settings.explainer_factory or (lambda: explainer(model=model))
+        settings.slot_checker_factory = settings.slot_checker_factory or (lambda: slot_checker(model=model))
     factory = make_session_factory(settings.db_path)
     signer = SessionSigner(settings.secret_key)
     app = FastAPI(title="SolarPath", docs_url=None, redoc_url=None, openapi_url=None)

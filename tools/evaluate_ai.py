@@ -24,7 +24,7 @@ import shutil
 import sys
 import tempfile
 from collections import Counter
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -34,7 +34,8 @@ sys.path.insert(0, str(ROOT / "tools"))
 import evaluate as cond_a  # noqa: E402
 from sqlalchemy import func, select  # noqa: E402
 
-from solarpath.adapters.claude import DEFAULT_MODEL, PROMPT_VERSION, CallRecord, ClaudeExtractor, price_known  # noqa: E402
+from solarpath.adapters.claude import PROMPT_VERSION, CallRecord  # noqa: E402
+from solarpath.adapters.providers import selected  # noqa: E402
 from solarpath.config import Settings  # noqa: E402
 from solarpath.db import AiCall, Job, Observation  # noqa: E402
 from solarpath.domain.reader import DeterministicReader  # noqa: E402
@@ -70,11 +71,13 @@ def _max_id(s, col) -> int:
     return s.scalar(select(func.max(col))) or 0
 
 
-def run(model: str, projects: list[str], budget: Decimal, mock: bool, out_dir: Path) -> dict:
+def run(model: str, projects: list[str], budget: Decimal, mock: bool, out_dir: Path,
+        provider: str = "anthropic") -> dict:
     n_fp = cond_a.verify_fingerprint()
     rows = list(csv.DictReader((cond_a.DATA / "manifest.csv").open()))
     tmp = Path(tempfile.mkdtemp(prefix="solarpath-evalB-"))
-    factory = ReplayAI if mock else (lambda: ClaudeExtractor(model=model))
+    extractor = selected(provider)[3][0]
+    factory = ReplayAI if mock else (lambda: extractor(model=model))
     settings = Settings(data_dir=tmp, secret_key="evaluation-only", run_worker=False, extractor_factory=factory,
                         ai_batch_cap_usd=str(budget))
     app = create_app(settings)
@@ -219,26 +222,37 @@ def main(argv: list[str] | None = None) -> int:
     mode = ap.add_mutually_exclusive_group()
     mode.add_argument("--live", action="store_true", help="make paid model calls")
     mode.add_argument("--mock", action="store_true", help="run the pipeline with no network")
-    ap.add_argument("--model", default=os.environ.get("SOLARPATH_AI_MODEL") or DEFAULT_MODEL)
+    ap.add_argument("--provider", choices=["anthropic", "gemini", "openai"],
+                    default=os.environ.get("SOLARPATH_AI_PROVIDER", "anthropic"))
+    ap.add_argument("--model", default=os.environ.get("SOLARPATH_AI_MODEL"))
     ap.add_argument("--budget-usd", default="5.00")
     ap.add_argument("--projects", default=",".join(cond_a.ACCEPTANCE))
     ap.add_argument("--out", type=Path, default=cond_a.OUT)
     args = ap.parse_args(argv)
+    default_model, key_name, known_price, _ = selected(args.provider)
+    args.model = args.model or default_model
     projects = [p.strip() for p in args.projects.split(",") if p.strip()]
     unknown = sorted(set(projects) - set(cond_a.ACCEPTANCE))
     if unknown:
         ap.error(f"only the locked acceptance projects can be used: {unknown}")
-    budget = Decimal(args.budget_usd)
+    try:
+        budget = Decimal(args.budget_usd)
+        if not budget.is_finite() or budget <= 0:
+            raise ValueError
+    except (InvalidOperation, ValueError):
+        ap.error("budget must be a positive finite number")
     if not (args.live or args.mock):
         print(f"Plan: condition B on {', '.join(projects)} with {args.model}, budget USD {budget}.\n"
               "No call made. Add --mock for a no-network run, or --live to make paid calls.")
         return 0
     if args.live:
-        if not price_known(args.model):
+        if not args.model:
+            ap.error("name the model with --model or SOLARPATH_AI_MODEL; no call made")
+        if not known_price(args.model):
             ap.error(f"price unknown for {args.model}; no call made (NFR-12)")
-        if not os.environ.get("ANTHROPIC_API_KEY"):
-            ap.error("ANTHROPIC_API_KEY is not set; no call made")
-    summary = run(args.model, projects, budget, args.mock, args.out)
+        if not os.environ.get(key_name):
+            ap.error(f"{key_name} is not set; no call made")
+    summary = run(args.model, projects, budget, args.mock, args.out, args.provider)
     print(json.dumps(summary, indent=1))
     return 0
 
