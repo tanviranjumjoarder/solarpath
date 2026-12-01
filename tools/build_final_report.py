@@ -26,7 +26,8 @@ REPO = "https://github.com/tanviranjumjoarder/solarpath"
 VIDEO = f"{REPO}/blob/main/docs/demo/SolarPath_demo.mp4"
 DECK = f"{REPO}/blob/main/docs/presentation/SolarPath_Final_Presentation"
 # The GitHub Actions run that tested the code in this report (set after the push; see docs/evidence/final_validation.md).
-CI_RUN, CI_SHA = "46564599288", "7625e6f"
+CI_RUN, CI_SHA = "46699012662", "a6377d0"
+CI_RESULT = "419 passed, 3 skipped, domain coverage 96.71%"
 
 
 # ------------------------------------------------------------------------------------------- evidence
@@ -791,8 +792,9 @@ def build_detailed_html() -> str:
         ["Current saved local test run (macOS)",
          f"{T['passed']} passed, {T['skipped']} skipped, {T['failed']} failed. The two skipped tests need public source "
          f"files that I do not redistribute. Source: final_junit.xml and final_check.log."],
-        ["Earlier Linux CI baseline", f"<a href=\"{REPO}/actions/runs/{CI_RUN}\">Run {CI_RUN}</a>, commit {CI_SHA}, passed. "
-         "This is a separate historical run, not evidence that later local changes passed on Linux."],
+        ["Linux CI (GitHub Actions)", f"<a href=\"{REPO}/actions/runs/{CI_RUN}\">Run {CI_RUN}</a>, commit {CI_SHA} (the "
+         f"last code change), passed: {CI_RESULT}. The extra skip is the real-format test, whose public documents are "
+         "not redistributed."],
         ["Code covered by tests (business logic)", f"{E['cov']}%. The build fails below 80%."],
         ["Locked test: 6 synthetic projects held out from tuning", "366 of 369 fields agree with the oracle (99.2%). 0 of 6 projects wrongly "
                                                                "marked ready. 1 flag missed, 1 extra flag."],
@@ -832,7 +834,7 @@ def build_detailed_html() -> str:
          "log", "Partly"],
         ["NFR-15 Recovery", "Backup and restore checked by hashes", "Restore on another machine", "Met"],
         ["NFR-16 Reproducible data", "All 125 test PDFs rebuild exactly", "None", "Met"],
-        ["NFR-17 Maintainability", f"{E['cov']}% coverage; lint clean; historical CI passed", "CI for subsequent local changes", "Met"],
+        ["NFR-17 Maintainability", f"{E['cov']}% coverage; lint clean; Linux CI passed on this code", "None", "Met"],
         ["NFR-18 Portability", "macOS and Linux work", "Docker; Windows", "Partly"],
     ]
     for r in nfr:
@@ -1039,7 +1041,7 @@ simultaneous reviewers create exactly one acceptance decision.</p>''')
 
     page('6. Validation results and acceptance evidence', f'''
 {tables[16]}
-<p><b>Provenance.</b> The local suite and historical Linux CI are separate runs. The locked evaluation, mutation check
+<p><b>Provenance.</b> The local suite and Linux CI ran on the same code. The locked evaluation, mutation check
 and accessibility audit were carried forward, not all repeated with the latest local suite. Six synthetic projects do not
 establish real-world accuracy or a failure rate. See {link('docs/evidence/final_validation.md','validation index')},
 {link('docs/evidence/final_check.log','test log')} and {link('docs/evidence/performance.md','timing method and machine')}.</p>

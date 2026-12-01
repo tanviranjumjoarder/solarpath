@@ -292,7 +292,7 @@ notes(s, "Four exception paths: missing evidence, conflicting values plus wrong 
 
 # ----------------------------------------------------------------------------------------------- 8 validation
 s = new()
-title(s, "Validation evidence, read from the test output", "Final run, 30 Nov 2026, macOS + Chrome; CI on Linux")
+title(s, "Validation evidence, read from the test output", "Final run, 1 Dec 2026, macOS + Chrome; Linux CI run 46699012662 passed")
 stats = [("420", "tests passed", "2 skipped (source cache), 0 failed"),
          ("96.8%", "domain coverage", "80% gate"),
          ("99.2%", "field agreement", "366 of 369 values, synthetic test data"),
