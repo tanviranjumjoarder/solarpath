@@ -427,7 +427,7 @@ text(s, 0.95, 2.25, 5.8, 2.2, ["git clone https://" + REPO, "cd solarpath && mak
      size=12, font="Courier New", color=WHITE, spacing=6)
 text(s, 7.3, 2.0, 5.4, 4.7, [
     [("Report  ", {"bold": True, "color": AMBER_SOFT}), "docs/report/out/SolarPath_Final_Solution_Design_Report.pdf"],
-    [("Video  ", {"bold": True, "color": AMBER_SOFT}), "docs/demo/SolarPath_demo.mp4 (1 min 51 s)"],
+    [("Video  ", {"bold": True, "color": AMBER_SOFT}), "docs/demo/SolarPath_demo.mp4 (8 min 46 s)"],
     [("Evidence  ", {"bold": True, "color": AMBER_SOFT}), "docs/evidence/final_validation.md"],
     [("Traceability  ", {"bold": True, "color": AMBER_SOFT}), "docs/traceability.csv"],
     [("Model card  ", {"bold": True, "color": AMBER_SOFT}), "docs/model_card.md"],

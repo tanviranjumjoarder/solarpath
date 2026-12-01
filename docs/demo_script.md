@@ -2,8 +2,8 @@
 
 Tanvir Anjum Joarder · CEN 4010 Principles of Software Engineering · Fall 2026 · Instructor: Dr Fernando Koch
 
-The same walkthrough is recorded in [demo/SolarPath_demo.mp4](demo/SolarPath_demo.mp4). Use the recording as a backup
-if the live demo fails.
+The same walkthrough is recorded in [demo/SolarPath_demo.mp4](demo/SolarPath_demo.mp4) (8 min 46 s, with chapter cards
+and a live Gemini chapter). Use the recording as a backup if the live demo fails.
 
 **Before the demo**
 
@@ -28,7 +28,8 @@ setup keeps your progress; for a clean rehearsal point `SOLARPATH_DATA_DIR` at a
 | 3:40 | reviewer1 | Reports: download the report | Internal-only label, exclusions, document hashes; FPL status stays Unknown. |
 | 4:00 | coordinator1 | DEMO-P15 (after a reviewer accepted it): upload `P15-EQS-v2.pdf` as a revision | Readiness becomes Stale, a re-review task appears, and the old report keeps its exact bytes. |
 | 4:30 | admin1 | Settings: AI off | The optional agents run only with a key and a cost cap. The deterministic reader and manual entry always work. |
-| 4:45 | terminal | `PYTHONPATH=src SOLARPATH_DATA_DIR=var/demo .venv/bin/python -m solarpath trace DEMO-P12` | The same reasoning, rule by rule, without the browser. |
+| 4:40 | admin1, then coordinator1 | Optional, needs a Gemini key: start with `SOLARPATH_AI=on SOLARPATH_AI_PROVIDER=gemini GEMINI_API_KEY=...`; upload an EQS to a new project | Gemini proposes values; each must be printed on the page it cites, and all start Unreviewed. In the one measured run it matched 284 of 369 values, none off its page, none wrongly ready. |
+| 5:00 | terminal | `PYTHONPATH=src SOLARPATH_DATA_DIR=var/demo .venv/bin/python -m solarpath trace DEMO-P12` | The same reasoning, rule by rule, without the browser. |
 
-**Do not claim:** accuracy on real installer documents, any live AI result (the agents were tested with a fake client
-only), measured time savings, or any interview beyond the BREB discovery call.
+**Do not claim:** accuracy on real installer documents, AI results beyond the one recorded Gemini run
+(docs/evidence/evaluation_B.md), measured time savings, or any interview beyond the BREB discovery call.

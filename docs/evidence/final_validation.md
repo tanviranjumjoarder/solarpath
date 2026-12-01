@@ -27,7 +27,7 @@ The two skipped tests compare against the retrieved public source cache, which i
 | Locked acceptance evaluation, Condition A | 366/369 values (99.2%), 0 false-ready of 6, 1 missed + 1 false flag | The acceptance split is evaluated once; re-running to choose a result would defeat the lock | [evaluation.md](evaluation.md), [evaluation_notes.md](evaluation_notes.md) |
 | Planted-bug check | 12 of 12 caught | Domain code it guards is unchanged; the new trace module has its own tests | [planted_bugs.md](planted_bugs.md) |
 | Accessibility, axe-core 4.10.3 | 0 violations on 9 page states | Screens unchanged except a timestamp format | [final_accessibility.json](final_accessibility.json) |
-| Linux CI on the submitted code | Passed on ubuntu-latest at commit `79f2f38` (the last code change: live Gemini run, call spacing): 420 passed, 3 skipped (the real-format test skips without its downloaded documents), domain coverage 96.71% | Later commits change only documents | [Run 46727804900](https://github.com/tanviranjumjoarder/solarpath/actions/runs/46727804900) |
+| Linux CI on the submitted code | Passed on ubuntu-latest at commit `79f2f38` (the last code change: live Gemini run, call spacing): 420 passed, 3 skipped (the real-format test skips without its downloaded documents), domain coverage 96.71% | Later commits change only documents and the demo recorder (tools/record_demo.py), not application code | [Run 46727804900](https://github.com/tanviranjumjoarder/solarpath/actions/runs/46727804900) |
 
 ## Not run (stated limitations)
 

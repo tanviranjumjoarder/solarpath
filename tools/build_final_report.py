@@ -544,7 +544,7 @@ def build_detailed_html() -> str:
   </div>
   <table class="links">
     <tr><th>Repository</th><td><a href="{REPO}">{REPO.replace('https://', '')}</a></td></tr>
-    <tr><th>Demo video</th><td><a href="{VIDEO}">docs/demo/SolarPath_demo.mp4</a> (1 min 51 s)</td></tr>
+    <tr><th>Demo video</th><td><a href="{VIDEO}">docs/demo/SolarPath_demo.mp4</a> (8 min 46 s, with a live Gemini chapter)</td></tr>
     <tr><th>Presentation</th><td><a href="{DECK}.pptx">SolarPath_Final_Presentation.pptx</a> ·
       <a href="{DECK}.pdf">PDF</a></td></tr>
     <tr><th>Run it</th><td>{code('make setup')} → {code('make demo-setup')} → {code('make demo-run')}, then open
@@ -846,7 +846,7 @@ def build_detailed_html() -> str:
          f"{T['passed']} passed, {T['skipped']} skipped, {T['failed']} failed. The two skipped tests need public source "
          f"files that I do not redistribute. Source: final_junit.xml and final_check.log."],
         ["Linux CI (GitHub Actions)", f"<a href=\"{REPO}/actions/runs/{CI_RUN}\">Run {CI_RUN}</a>, commit {CI_SHA} (the "
-         f"last code change), passed: {CI_RESULT}. The extra skip is the real-format test, whose public documents are "
+         f"last application code change), passed: {CI_RESULT}. The extra skip is the real-format test, whose public documents are "
          "not redistributed."],
         ["Code covered by tests (business logic)", f"{E['cov']}%. The build fails below 80%."],
         ["Locked test: 6 synthetic projects held out from tuning", "366 of 369 fields agree with the oracle (99.2%). 0 of 6 projects wrongly "
