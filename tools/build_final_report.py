@@ -28,8 +28,8 @@ REPO = "https://github.com/tanviranjumjoarder/solarpath"
 VIDEO = f"{REPO}/blob/main/docs/demo/SolarPath_demo.mp4"
 DECK = f"{REPO}/blob/main/docs/presentation/SolarPath_Final_Presentation"
 # The GitHub Actions run that tested the code in this report (set after the push; see docs/evidence/final_validation.md).
-CI_RUN, CI_SHA = "46699012662", "a6377d0"
-CI_RESULT = "419 passed, 3 skipped, domain coverage 96.71%"
+CI_RUN, CI_SHA = "46727804900", "79f2f38"
+CI_RESULT = "420 passed, 3 skipped, domain coverage 96.71%"
 
 
 # ------------------------------------------------------------------------------------------- evidence

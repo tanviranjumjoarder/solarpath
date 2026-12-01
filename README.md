@@ -15,11 +15,14 @@ Final Project for CEN 4010 Principles of Software Engineering (Fall 2026, Dr Fer
 | Start here | |
 |---|---|
 | Final Solution Design Report | [docs/report/out/SolarPath_Final_Solution_Design_Report.pdf](docs/report/out/SolarPath_Final_Solution_Design_Report.pdf) |
+| Supporting details (worksheets, full tables) | [docs/report/out/SolarPath_Supporting_Details.pdf](docs/report/out/SolarPath_Supporting_Details.pdf) |
+| Submission checklist (brief and grading criteria → evidence) | [docs/FINAL_SUBMISSION.md](docs/FINAL_SUBMISSION.md) |
 | Recorded demonstration (1 min 51 s) | [docs/demo/SolarPath_demo.mp4](docs/demo/SolarPath_demo.mp4) |
 | Final presentation | [docs/presentation/SolarPath_Final_Presentation.pptx](docs/presentation/SolarPath_Final_Presentation.pptx) ([PDF](docs/presentation/SolarPath_Final_Presentation.pdf)) |
 | Validation evidence | [docs/evidence/final_validation.md](docs/evidence/final_validation.md) |
 | Requirement → code → test map | [docs/traceability.csv](docs/traceability.csv) |
 | How the AI parts behave and fail | [docs/model_card.md](docs/model_card.md) |
+| Live AI evaluation (Gemini, run once) | [docs/evidence/evaluation_B.md](docs/evidence/evaluation_B.md), [real-format documents](docs/evidence/realformat_live.md) |
 | Everything else in docs/ | [docs/README.md](docs/README.md) |
 
 ![Coordinator queue with the six synthetic demo projects](docs/demo/screens/detail-queue-table.png)
@@ -179,7 +182,7 @@ sh tools/fetch_realformat.sh && PYTHONPATH=src .venv/bin/python tools/evaluate_r
 | Accessibility (axe-core 4.10.3) | 0 violations on 9 page states | [final_accessibility.json](docs/evidence/final_accessibility.json) |
 | Performance, 30 runs each | upload-to-candidates p95 0.089 s (target 5 s); report p95 0.005 s (target 10 s) | [performance.md](docs/evidence/performance.md) |
 
-The verified Linux CI baseline is [run 46564599288](https://github.com/tanviranjumjoarder/solarpath/actions/runs/46564599288) at commit `7625e6f`. It predates the current local additions; confirm a new green run after publishing them.
+Linux CI passed on the last code change: [run 46727804900](https://github.com/tanviranjumjoarder/solarpath/actions/runs/46727804900) at commit `79f2f38` (420 passed, 3 skipped, domain coverage 96.71%). The extra skip is the real-format test, whose public documents are not redistributed; later commits change only documents.
 
 The acceptance split is locked: do not tune the rules on those six projects or re-run the evaluation to pick a better
 result.
