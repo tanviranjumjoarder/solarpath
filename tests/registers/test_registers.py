@@ -66,8 +66,9 @@ def test_nfr_covers_assignment_quality_list():
 
 def test_every_must_fr_is_built_in_an_increment_and_tested():
     done = " ".join(i["done"] for i in REQ["increments"])
-    for rid, r in FR.items():
-        assert f"TC-{rid.split('-')[1]}" in done or f"TC-{int(rid.split('-')[1]) - 1:02d} to" in done or _in_range(rid, done), rid
+    for rid in FR:
+        n = rid.split("-")[1]
+        assert f"TC-{n}" in done or f"TC-{int(n) - 1:02d} to" in done or _in_range(rid, done), rid
 
 
 def _in_range(rid: str, done: str) -> bool:
@@ -175,7 +176,8 @@ def test_twelve_uml_types_plus_context():
 
 
 def _participants(text: str) -> list[str]:
-    return re.findall(r'^\s*(?:actor|participant|database|control|boundary|entity)\s+"?([^"<]+?)"?\s+(?:as\s+\w+\s*)?(?:<<\w+>>)?\s*$',
+    kinds = r"(?:actor|participant|database|control|boundary|entity)"
+    return re.findall(rf'^\s*{kinds}\s+"?([^"<]+?)"?\s+(?:as\s+\w+\s*)?(?:<<\w+>>)?\s*$',
                       text, re.M)
 
 

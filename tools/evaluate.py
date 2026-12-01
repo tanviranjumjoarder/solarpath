@@ -30,7 +30,8 @@ from sqlalchemy import select  # noqa: E402
 
 from solarpath.config import Settings  # noqa: E402
 from solarpath.db import Flag, Job, Observation  # noqa: E402
-from solarpath.domain import documents, facts as fx, projects, review  # noqa: E402
+from solarpath.domain import documents, projects, review  # noqa: E402
+from solarpath.domain import facts as fx  # noqa: E402
 from solarpath.domain.users import create_user  # noqa: E402
 from solarpath.web.app import create_app  # noqa: E402
 
@@ -124,8 +125,8 @@ def run_project(app, settings, proj, oracle, rows, coord, rev):
             facts = fx.build(s, pid)
             for fct in facts.all:
                 if fct.required and fct.review in ("Unreviewed", "Stale"):
-                    review.decide(s, settings.clock(), rev, s.get(projects.Project, pid), s.get(Observation, fct.obs_id),
-                                  "accept", "evaluation: accepted as shown")
+                    review.decide(s, settings.clock(), rev, s.get(projects.Project, pid),
+                                  s.get(Observation, fct.obs_id), "accept", "evaluation: accepted as shown")
             review.reevaluate(s, settings.clock(), pid)
             s.commit()
             return sorted((fl.rule_id, fl.severity, fl.field, tuple(sorted(fl.docs)))
@@ -146,7 +147,8 @@ def run_project(app, settings, proj, oracle, rows, coord, rev):
     ids = upload("base")
     score_fields(ids)
     flags = review_all_and_flags()
-    expected = sorted((x["rule"], x["severity"], x["field"], tuple(sorted(x["docs"]))) for x in oracle["expected_flags"])
+    expected = sorted((x["rule"], x["severity"], x["field"], tuple(sorted(x["docs"])))
+                      for x in oracle["expected_flags"])
     outcome, reasons = try_accept()
     out["flags"] = {"raised": flags, "expected": expected,
                     "missed": [x for x in expected if x not in flags],
@@ -217,7 +219,8 @@ def main():
               f"| Expected flags missed | {summary['missed_flags']} / {summary['expected_flags']} | |",
               f"| False flags | {summary['false_flags']} | |",
               f"| False-ready outcomes (target 0) | {summary['false_ready']} / {len(ACCEPTANCE)} | |",
-              f"| Upload-to-candidates time, p95 ({summary['latency_runs']} documents) | {summary['latency_p95_s']} s | |",
+              f"| Upload-to-candidates time, p95 ({summary['latency_runs']} documents) "
+              f"| {summary['latency_p95_s']} s | |",
               "", f"Condition B: {summary['condition_B']}. Condition C: {summary['condition_C']}.", "",
               "| Project | Expected readiness | Outcome | Missed flags | False flags | Field mismatches |",
               "|---|---|---|---|---|---|"]

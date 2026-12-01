@@ -11,6 +11,8 @@ Notable changes by release. The detailed change-control record, with re-validati
 - Recorded, captioned demonstration and per-step screenshots (`tools/record_demo.py`).
 - Measured NFR-07 and NFR-08 over 30 runs (`tools/measure_performance.py`).
 - Final Solution Design Report rebuilt from the evidence files; model card; presentation.
+- Problem scale from the Florida PSC net-metering reports; report references section; report, slides and
+  checklist cross-references aligned.
 
 ## 0.9.0 (2026-11-18) Checkpoint 2
 - Repeatable, non-destructive demo setup in `var/demo/`; CLS-02 completed with FlagAck and ExplanationDraft.

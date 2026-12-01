@@ -431,18 +431,17 @@ def build_html() -> str:
     add(h2(1, "Summary", "SWE-1 the software development life cycle"))
     add("""
 <p>Solar installers in Florida must send a complete set of documents to FPL before a home solar system can connect to the
-grid. Today a coordinator checks these documents by hand. If something is missing or does not match, FPL sends the
-application back, and the customer waits longer.</p>
+grid. FPL connected 11,367 new customer solar systems in 2025 alone. Today a coordinator checks each package by hand. If
+something is missing or does not match, FPL sends the application back, and the customer waits longer.</p>
 <p>SolarPath checks the documents before they go to FPL. It reads each value from the PDF files and remembers the page it
 came from. It checks the values with 14 rules. It lists every missing or conflicting item and gives each one an owner and
 a due date. A reviewer then checks the values and decides if the package is ready. SolarPath never sends anything to
 FPL.</p>
 <p>I planned SolarPath in Assignments 1 and 2. In the Final Project I built it, tested it and recorded a demo. All 25
-functional requirements pass their tests. Fourteen of the 18 quality requirements are fully met. The other four are partly
-met, because I had no real installer documents, no paid AI service and no Docker.</p>
-<p>The report follows the life cycle taught in class. It goes from the problem to the requirements, the models, the
-architecture, the process, the working prototype, the test results and the next steps. Each section names the class
-technique it uses.</p>
+functional requirements pass their tests. Thirteen of the 18 quality requirements are fully met. The other five are
+partly met: the AI reader never ran on a paid service (two requirements), Docker was not tested, one locked test
+result differs from the expected answer, and AI prompt changes are logged by hand (Table 15).</p>
+<p>The sections follow the life cycle taught in class, and each one names the class technique it uses.</p>
 </section>""")
 
     # ---------------------------------------------------------------- 2 problem
@@ -455,9 +454,15 @@ the permit record and the handoff notes. They come from email, a shared folder a
 <p>The coordinator compares eight or more values across these documents by eye. Examples are the account number, the
 address, the permit number and the number of solar modules. Mistakes are easy to miss. In one of my test projects the
 equipment summary says 20 modules and the system sheet says 22.</p>
-<p>When FPL finds a problem, it returns the application "for deficiencies" (Florida Rule 25-6.065). FPL can take up to 10
+<p>When FPL finds a problem, it returns the application "for deficiencies" (Florida Rule 25-6.065) [3]. FPL can take up to 10
 business days to send that notice. The review starts again after the fix. The customer cannot use the system until FPL
 approves it.</p>
+<h3>How big the problem is</h3>
+<p>Every Florida utility reports its customer-owned solar systems to the Florida Public Service Commission each year. FPL
+had 113,082 at the end of 2024 and 124,449 at the end of 2025 [6, 7]. That is 11,367 new systems in one year, or about 45
+every working day, and each one needed a net-metering package like the one SolarPath checks. Across all Florida utilities
+there were 319,068 such systems at the end of 2025. FPL does not publish how many applications it returns, so I could
+not measure the return rate. Asking installers for it is my first next step (Section 11).</p>
 <h3>Who is involved</h3>
 """)
     add(table(["Person", "What they do", "What they need", "What only they decide"], [
@@ -475,7 +480,10 @@ and trains the staff who check them. He said most returned files are incomplete,
 documents. He gave two conditions for a useful tool. First, it must show where every value came from. Second, it must
 never approve or reject a file by itself. Both became requirements: FR-08 (every value keeps its page) and FR-17 (only a
 reviewer can accept). I also saw this problem in my own job as Assistant General Manager (IT) at a Palli Bidyut Samity.
-I have not yet spoken with a US installer, so some details of the US workflow are still assumptions.</p>
+The interview showed the reviewer's side. For the US installer's side I used the published sources: FPL's net-metering
+steps and Tier 1 agreement, Rule 25-6.065 and the Boca Raton solar permit checklists [1–4]. Eleven of the 14 rules in
+SolarPath cite one of them. The other three are general evidence checks, such as "values must agree across documents".
+I have not yet interviewed a US installer, so that is the first next step.</p>
 <h3>What should get better</h3>
 <p>From the discovery I set six goals. G-01: find missing documents before FPL does. G-02: settle values that disagree
 without losing their sources. G-03: show who fixes each gap and by when. G-04: protect customer data and keep decisions
@@ -486,7 +494,7 @@ quality.</p>
     add(table(["Option", "What it does well", "Why it is not enough here"], [
         ["Spreadsheet checklist", "Cheap and familiar", "Depends on memory. No link from a value to its page"],
         ["FPL online portal", "The official channel", "Checks only after submission, when a mistake already costs a cycle"],
-        ["SolarAPP+ (US DOE)", "Automates the city's permit review", "Works at an earlier step, for the city"],
+        ["SolarAPP+ (US DOE) [5]", "Automates the city's permit review", "Works at an earlier step, for the city"],
         ["Chatbot that reads PDFs", "Reads any layout", "Can state a value that is not in the file. No exact sums. No audit trail"],
         ["Installer CRM", "Tracks tasks and files", "Stores documents but does not read or check them"],
     ], "Other ways to do this work"))
@@ -548,7 +556,7 @@ automated tests. Table 6 shows four examples. Appendix A lists all 25 functional
          result("test_coordinator_cannot_accept_and_the_attempt_is_audited",
                 "test_two_reviewers_accepting_at_once_create_exactly_one_decision")],
         ["NFR-07", "Are values ready fast enough?", "30 timed uploads",
-         f'<span class="ok">p95 {perf["NFR-07"]["p95"]} s</span>'],
+         f'<span class="ok nw">p95 {perf["NFR-07"]["p95"]} s</span>'],
     ], "From requirement to test"))
     add("<p>The acceptance cases cover the normal path and each exception path. Each one is a demo project, so it can be "
         "seen in the running prototype (Section 8).</p>")
@@ -585,7 +593,7 @@ the business logic reads the database classes directly.</p>
 """)
 
     # ---------------------------------------------------------------- 6 architecture
-    add('<div class="keep">' + h2(6, "Solution Architecture", "SWE-5 six design steps, patterns and canonical architectures")
+    add(h2(6, "Solution Architecture", "SWE-5 six design steps, patterns and canonical architectures")
         + "<p>I designed the architecture with the six steps from SWE-5. Table 8 gives my answer to each step.</p>")
     add(table(["Step", "Question", "SolarPath"], [
         ["1. Understand requirements", "What must it do, and under what limits?", "Check five PDFs against 14 rules, "
@@ -602,7 +610,7 @@ the business logic reads the database classes directly.</p>
                                                       "else answers at once (Table 10)."],
         ["6. Infrastructure", "Where does it run?", "One computer, Python 3.12, SQLite and files in var/, address "
                                                     "127.0.0.1. GitHub Actions runs the tests on every push."],
-    ], "The six design steps") + "</div>")
+    ], "The six design steps"))
     add(table(["Pattern from class", "Used?", "Reason"], [
         ["Layered", "Chosen", "Keeps screens, rules and stored data apart. The readiness check can run in one database "
                               "transaction."],
@@ -632,7 +640,7 @@ values, because a generated report could state something no one checked.</p>
     ], "Main interfaces (SWE-5 step 5)"))
 
     # ---------------------------------------------------------------- 7 process
-    add('<div class="keep">' + h2(7, "Process and Implementation",
+    add(h2(7, "Process and Implementation",
                                   "SWE-2 process model fit, delivery workflow and controlled change")
         + "<p>SWE-2 compares five process models. I used a mix, recorded as decision ADR-05.</p>")
     add(table(["Process model", "How I used it"], [
@@ -642,7 +650,7 @@ values, because a generated report could state something no one checked.</p>
         ["Extreme Programming (XP)", "Tests written first for the guard, access, rules and units. Tests run on every push."],
         ["Lean", "A Kanban board with one item in progress, and a bug log."],
         ["Agile / Scrum", "Not used. I worked alone, so there was no sprint team."],
-    ], "Process model fit") + "</div>")
+    ], "Process model fit"))
     add(table(["Increment", "What it added", "Tests passing"], [
         ["A. Evidence intake", "Login, projects, safe upload, versions, audit", "44"],
         ["B. Reading values", "Reader, source check, units, background worker", "228"],
@@ -681,7 +689,7 @@ screenshot here comes from that recording. {code('tools/record_demo.py')} replay
 The rules set these values; nobody types them in.</p>
 """)
     add(shot("detail-queue-table.png", "The coordinator's queue. P05, P09 and P12 are blocked by the rules in the Open flags "
-                                       "column.", width="90%"))
+                                       "column.", width="78%"))
     add("""
 <p>The reviewer opens DEMO-P01. The readiness panel lists what still blocks acceptance: 36 values need a decision
 (Figure 7). Each value links to its source page. There the value is highlighted, and SolarPath confirms that it really
@@ -689,18 +697,19 @@ appears on that page (Figure 8). The reviewer accepts the checked values with a 
 package. The server checks every condition again at that moment, records who accepted it and why, and saves a report
 with a fingerprint (hash) so it cannot change later (Figure 9).</p>
 """)
-    add(shot("detail-p01-guard-reasons.png", "Before the review: the panel lists what still blocks acceptance.", width="80%"))
+    add(shot("detail-p01-guard-reasons.png", "Before the review: the panel lists what still blocks acceptance.", width="70%"))
     add(fig(crop("docs/demo/screens/10-source-viewer.png", (232, 100, 1366, 460)),
-            "The source page for one value. The value is highlighted and marked Present.", width="80%"))
+            "The source page for one value. The value is highlighted and marked Present.", width="72%"))
     add(shot("detail-p01-accepted-readiness.png", "After the review: accepted by reviewer1, with the time recorded.",
-             width="80%"))
+             width="70%"))
     add("""
 <h3>Exception paths</h3>
 <p><b>Missing document (DEMO-P05).</b> The permit record is missing, so rule R-02 blocks the package. The coordinator
 gives the gap an owner and a due date, then marks the task done. The flag stays open (Figure 10). Only the document can
 close it. When the permit record is uploaded, the rule passes.</p>
 """)
-    add(shot("04-p05-task-done-flag-open.png", "DEMO-P05: the task is Done, but rule R-02 still blocks the package."))
+    add(shot("04-p05-task-done-flag-open.png", "DEMO-P05: the task is Done, but rule R-02 still blocks the package.",
+             width="78%"))
     add(f"""
 <p><b>Values that disagree (DEMO-P09 and DEMO-P12).</b> In P09 two documents give different addresses. One flag shows
 both sources, and SolarPath does not pick a winner. P12 is the example from Assignment 2. One document says 20 modules
@@ -708,25 +717,25 @@ and another says 22. Also 22 × 400 W = 8.8 kW, but the document states 8.00 kW.
 package (Figure 11). The command {code('python -m solarpath trace DEMO-P12')} prints the same result in a terminal.</p>
 """)
     add(shot("07-p12-count-and-dc-conflict.png", "DEMO-P12: the wrong sum (R-04) and the module count (R-11), each with "
-                                                 "the page values it compared."))
+                                                 "the page values it compared.", width="85%"))
     add("""
 <p><b>Unsafe file.</b> A text file renamed to .pdf is refused with a reason, and nothing is stored (Figure 12). The tests
 also cover encrypted, oversized and script-carrying PDFs.</p>
 """)
-    add(shot("detail-upload-refused.png", "The message for a file that is not a real PDF.", width="90%"))
+    add(shot("detail-upload-refused.png", "The message for a file that is not a real PDF.", width="80%"))
     add("""
 <p><b>Change after acceptance (DEMO-P15).</b> P15 is accepted. Then a new version of the equipment summary arrives. The
 package becomes Stale, the new inverter model raises a conflict, and a re-review task goes to the reviewer. The earlier
 report keeps its exact content (Figure 13).</p>
 """)
     add(shot("detail-p15-stale-readiness.png", "DEMO-P15 after the new document: the reviewer must look again.",
-             width="80%"))
+             width="70%"))
     add("<p><b>Wrong role and two people at once.</b> The screens do not offer these actions, so the API tests cover them. "
         "A coordinator who tries to accept is refused, and the attempt is logged. Two reviewers who accept at the same "
         "moment create exactly one decision.</p>")
 
     # ---------------------------------------------------------------- 9 validation
-    add('<div class="keep">' + h2(9, "Validation Results", "SWE-3 acceptance criteria · Final Project validation evidence"))
+    add(h2(9, "Validation Results", "SWE-3 acceptance criteria · Final Project validation evidence"))
     add(table(["Check", "Result"], [
         ["All tests (macOS, and again on Linux in GitHub Actions)",
          f"{T['passed']} passed, {T['skipped']} skipped, {T['failed']} failed. The two skipped tests need public source "
@@ -738,7 +747,7 @@ report keeps its exact content (Figure 13).</p>
         ["Accessibility check (axe-core 4.10.3)", f"{a11y['violations']} problems on {a11y['pages']} screens."],
         ["Speed, 30 runs each", f"Values ready: p95 {perf['NFR-07']['p95']} s (target 5 s). Report: p95 "
                                 f"{perf['NFR-08']['p95']} s (target 10 s)."],
-    ], "Validation results") + "</div>")
+    ], "Validation results"))
     nfr = [
         ["NFR-01 Privacy", "Test data only; no secrets found", "Met"],
         ["NFR-02 Security", "Every route checks member and role", "Met"],
@@ -792,11 +801,12 @@ projects: a planted-bug check, a decision trace command, an offline evaluation s
     add(h2(11, "Limitations and Next Steps", "SWE-1 lifecycle: evolve"))
     add("""
 <p>All 125 test PDFs come from one generator, and the reader knows their layouts. So I do not know how it works on real
-installer documents. The AI helpers never ran against a live model. Demand is based on one interview and public FPL
-information. No US installer has used SolarPath yet, so time saved is still a goal, not a result. It runs on one computer
+installer documents. The AI helpers never ran against a live model. The number of packages is measured (Section 2), but
+the share FPL returns is not public, and no US installer has used SolarPath yet. So time saved is still a goal, not a
+result. It runs on one computer
 without production login protection, and I did not test Docker. The rules cover only Boca Raton and FPL Tier 1.</p>
-<p><b>Next steps, in order:</b> (1) show SolarPath to two US installers and measure review time on documents they allow
-me to use; (2) release the stricter RP-1.1 rules through the two-person process, with new test evidence; (3) test the AI
+<p><b>Next steps, in order:</b> (1) interview two US installers about their return rate, then measure review time on
+documents they allow me to use; (2) release the stricter RP-1.1 rules through the two-person process, with new test evidence; (3) test the AI
 reader with a checked model and a budget; (4) add production login and hosting only if a pilot needs them.</p>
 """)
 
@@ -806,7 +816,7 @@ reader with a checked model and a budget; (4) add production login and hosting o
         "the demo. The full list is in Appendix A and docs/traceability.csv.</p>")
     add(table(["Goal", "Requirements", "Model", "Code", "Test evidence", "See"], [
         ["G-01 Find missing documents", "FR-03, FR-09, FR-12", "Fig. 2", "rules.py", "Rules match the expected flags on 19 "
-                                                                                    "projects", "Fig. 10, 12"],
+                                                                                    "projects", "Fig. 6, 10"],
         ["G-02 Keep both sources", "FR-08, FR-13, FR-14", "Fig. 3", "extraction.py", "Source and conflict tests", "Fig. 8, 11"],
         ["G-03 Owner and due date", "FR-16, FR-24", "Fig. 3", "review.py", "Work list and overdue tests", "Fig. 6, 10"],
         ["G-04 People decide", "FR-02, FR-17, FR-22", "Fig. 4", "access.py, review.py", "Access and race tests",
@@ -816,18 +826,38 @@ reader with a checked model and a budget; (4) add production login and hosting o
         ["G-06 Less repeated work", "FR-07, FR-10, FR-20", "Fig. 2", "reader.py", "99.2% correct; speed test", "Video"],
     ], "From goal to evidence"))
 
+
+    # ---------------------------------------------------------------- references
+    add('<h2><span class="num">R</span>References</h2>')
+    add("""<ol class="refs">
+<li>Florida Power &amp; Light. <i>Net metering application process and FAQs</i>. fpl.com/netmetering.html (source W01).</li>
+<li>Florida Power &amp; Light. <i>Interconnection Agreement for Customer-Owned Renewable Generation, Tier 1 (10 kW or
+less)</i> (W03).</li>
+<li>Florida Administrative Code. <i>Rule 25-6.065, Interconnection and Net Metering of Customer-Owned Renewable
+Generation</i> (W08).</li>
+<li>City of Boca Raton. <i>Solar (Thermal/Photovoltaic) Checklist</i> and <i>Permit Submittal Checklist,
+Photovoltaic</i> (W04, W05).</li>
+<li>US Department of Energy. <i>Streamlining Solar Permitting with SolarAPP+</i> (W07).</li>
+<li>Florida Public Service Commission. <i>Interconnection and Net Metering of Customer-Sited Renewable Generation, year
+ending 31 December 2024</i>, FPL row (W15).</li>
+<li>Florida Public Service Commission. <i>Same report, year ending 31 December 2025</i>, FPL row and grand total
+(W16).</li>
+<li>F. Koch. <i>CEN 4010 lectures SWE-1 to SWE-5</i> and <i>Guide to Canonical Architectures for Agentic AI
+Pipelines</i>. Florida Atlantic University, Fall 2026.</li>
+<li>T. A. Joarder. <i>SolarPath Assignment 1 and Assignment 2 reports</i>. CEN 4010, Fall 2026 (docs/report/out/,
+docs/history/).</li>
+</ol>
+<p class="end">Every source has its full link, retrieval date and the rules that use it in registers/source_register.yaml.
+The discovery interview notes are private and paraphrased in Section 2.</p>""")
+
+
     # ---------------------------------------------------------------- appendix
     add('<h2 class="newpage"><span class="num">A</span>Every Functional Requirement and Its Tests</h2>')
-    add("<p>The result comes from the final test run and covers all the tests listed for that requirement in "
-        "docs/traceability.csv. Each test name describes the behaviour it checks. The exact wording of each requirement "
-        "is in registers/requirements.yaml.</p>")
+    add("<p>Results come from the final test run. All tests per requirement: docs/traceability.csv. Full wording: "
+        "registers/requirements.yaml.</p>")
     rows = [[f"<b>{i}</b>", req, code(mod), tests[0].replace("_", " ").removeprefix("test "),
              result(*tests)] for i, req, mod, tests in FRS]
     add(table(["ID", "Requirement", "Code", "Key test", "Result"], rows, cls="fr"))
-    add("""<p class="end">Sources: Florida Rule 25-6.065, F.A.C.; FPL net-metering process and Tier 1 interconnection
-agreement; City of Boca Raton solar permit checklists; US DOE SolarAPP+ (full references in
-registers/source_register.yaml). Class material: CEN 4010 SWE-1 to SWE-5 and the Guide to Canonical Architectures.
-Earlier reports: Assignment 1 (docs/report/out/) and Assignment 2 (docs/history/).</p>""")
     return PAGE.replace("{{BODY}}", "\n".join(s))
 
 
@@ -869,7 +899,7 @@ h2 { font-size: 15pt; color: var(--deep); margin: 22px 0 2px; break-after: avoid
 h2 .num { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 7px;
   background: var(--brand); color: #fff; font-size: 11.5pt; margin-right: 10px; }
 h2.newpage { break-before: page; }
-.chip { display: inline-block; font-size: 8.4pt; color: var(--amber); background: #fff4e6; border-radius: 999px;
+.chip { display: block; width: fit-content; font-size: 8.4pt; color: var(--amber); background: #fff4e6; border-radius: 999px;
   padding: 2px 10px; margin: 4px 0 10px 36px; font-weight: 600; break-after: avoid; }
 h3 { font-size: 11pt; color: var(--deep); margin: 12px 0 4px; break-after: avoid; }
 
@@ -888,7 +918,8 @@ tr:last-child td:first-child { border-bottom-left-radius: 8px; }
 tr:last-child td:last-child { border-bottom-right-radius: 8px; }
 tr { break-inside: avoid; }
 table.nfr, table.fr { break-inside: auto; }
-table.fr { font-size: 8.2pt; }
+table.fr { font-size: 7.8pt; line-height: 1.25; }
+table.fr td { padding: 2px 6px; }
 table.fr td:nth-child(1), table.fr td:nth-child(3), table.fr td:nth-child(5) { white-space: nowrap; }
 table.fr td:nth-child(4) { color: var(--muted); }
 .ok { color: #0f7a45; font-weight: 700; } .part { color: #a35a00; font-weight: 700; } .bad { color: #b42318; font-weight: 700; }
@@ -902,6 +933,10 @@ figcaption { font-size: 8.8pt; color: var(--muted); text-align: left; margin-top
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; break-inside: avoid; }
 .pair figure { margin: 0 0 14px; }
 .keep { break-inside: avoid; }
+.nw { white-space: nowrap; }
+p:has(+ table), p:has(+ figure), p:has(+ .pair) { break-after: avoid; }
+ol.refs { break-inside: avoid; margin: 4px 0 0 20px; padding: 0; font-size: 9pt; line-height: 1.45; }
+ol.refs li { margin: 0 0 3px; padding-left: 4px; }
 .end { font-size: 8.6pt; color: var(--muted); margin-top: 12px; }
 </style></head><body>{{BODY}}</body></html>"""
 

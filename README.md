@@ -29,7 +29,9 @@ Final Project for CEN 4010 Principles of Software Engineering (Fall 2026, Dr Fer
 In Florida a rooftop solar system may run in parallel with the grid only after the city inspects it and FPL approves
 the interconnection (Rule 25-6.065, F.A.C.). Before the final submission, the installer's coordinator compares account
 numbers, addresses, permit fields and equipment values across five or more documents by hand. Anything missed comes back
-as an FPL "return for deficiencies" and another correction cycle while the customer waits. A discovery call with a
+as an FPL "return for deficiencies" and another correction cycle while the customer waits. FPL connected 11,367 new
+customer solar systems in 2025 (Florida PSC net-metering report), so this check happens about 45 times every working
+day. A discovery call with a
 utility net-metering reviewer confirmed that missing and mismatched documents are the main cause of returned files, and
 that a pre-check is only useful if it shows where every value came from and never approves anything itself.
 

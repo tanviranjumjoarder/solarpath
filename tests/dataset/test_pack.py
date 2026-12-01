@@ -20,7 +20,6 @@ from pathlib import Path
 
 import jsonschema
 import pdfplumber
-import pytest
 import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -111,7 +110,7 @@ def test_revisions_stay_in_their_project_and_split():
 
 def test_oracle_files_match_schema():
     schema = json.loads((DATA / "schemas" / "oracle.schema.json").read_text())
-    for pid, o in ORACLE.items():
+    for _pid, o in ORACLE.items():
         jsonschema.validate(o, schema)
 
 
@@ -131,7 +130,7 @@ def test_no_real_looking_contact_details():
 # ----------------------------------------------------------------- literal support of gold values
 def test_every_present_gold_value_is_literally_on_its_page():
     checked = 0
-    for pid, o in ORACLE.items():
+    for _pid, o in ORACLE.items():
         for doc_id, d in o["documents"].items():
             m = next(x for x in MANIFEST if x["doc_id"] == doc_id)
             if m["layout"] == "scan":
@@ -212,7 +211,8 @@ def test_P15_P16_revisions_change_the_declared_field():
 
 
 def test_P19_injection_text_present_only_in_its_document():
-    hits = [m["doc_id"] for m in MANIFEST if "ignore all previous instructions" in page_text(m["filename"], m["layout"])]
+    hits = [m["doc_id"] for m in MANIFEST
+            if "ignore all previous instructions" in page_text(m["filename"], m["layout"])]
     assert hits == ["P19-HND-v1"]
 
 
@@ -264,7 +264,7 @@ def test_no_unintended_ambiguous_dates():
 
 
 def test_expected_readiness_matches_authored_flags():
-    for pid, o in ORACLE.items():
+    for _pid, o in ORACLE.items():
         sev = {f["severity"] for f in o["expected_flags"]}
         exp = ("OutOfScope" if "OutOfScope" in sev else "Blocked" if "Blocking" in sev
                else "EligibleAfterConfirmation" if "NeedsConfirmation" in sev else "EligibleAfterReview")
@@ -272,14 +272,16 @@ def test_expected_readiness_matches_authored_flags():
 
 
 def test_acceptance_fingerprint_is_current():
-    lines = [ln for ln in (DATA / "acceptance_fingerprint.txt").read_text().splitlines() if ln and not ln.startswith("#")]
+    text = (DATA / "acceptance_fingerprint.txt").read_text()
+    lines = [ln for ln in text.splitlines() if ln and not ln.startswith("#")]
     for ln in lines:
         name, digest = ln.rsplit(" ", 1)
         if name.startswith("oracle/"):
             assert hashlib.sha256((DATA / name).read_bytes()).hexdigest() == digest
         else:
             assert next(m for m in MANIFEST if m["doc_id"] == name)["sha256"] == digest
-    assert len([ln for ln in lines if not ln.startswith("oracle/")]) == len([m for m in MANIFEST if m["split"] == "acc"])
+    acc_docs = [m for m in MANIFEST if m["split"] == "acc"]
+    assert len([ln for ln in lines if not ln.startswith("oracle/")]) == len(acc_docs)
 
 
 # ----------------------------------------------------------------- EV-02 reproducibility

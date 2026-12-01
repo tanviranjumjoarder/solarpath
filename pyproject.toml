@@ -10,6 +10,8 @@ testpaths = ["tests"]
 [tool.ruff]
 line-length = 120
 src = ["src", "tests"]
+# Generators of the frozen Assignment 1 and Checkpoint 2 reports; kept for provenance, not maintained.
+extend-exclude = ["docs/report/build_report.py", "tools/build_checkpoint_2_report.py"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B"]
@@ -18,3 +20,5 @@ ignore = ["B008"]  # FastAPI Depends()/File() defaults are the framework idiom
 [tool.ruff.lint.per-file-ignores]
 "src/solarpath/domain/lexicon.py" = ["E501"]  # mirrors the generator label table
 "tools/build_final_report.py" = ["E501"]  # report prose and inline SVG
+"tools/build_presentation.py" = ["E501"]  # slide text and speaker notes
+"data/generator/gen.py" = ["E501", "E701", "E702", "B023"]  # compact layout tables; closures run inside their loop, output pinned by the byte-identical rebuild test

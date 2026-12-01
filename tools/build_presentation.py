@@ -15,7 +15,7 @@ from pptx import Presentation
 from pptx.dml.color import RGBColor
 from pptx.enum.shapes import MSO_SHAPE
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
-from pptx.util import Emu, Inches, Pt
+from pptx.util import Inches, Pt
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs" / "presentation" / "SolarPath_Final_Presentation.pptx"
@@ -136,7 +136,7 @@ def notes(slide, body, sources):
 
 
 def footer(slide, n, dark=False):
-    text(slide, 0.6, 7.02, 8, 0.3, f"SolarPath · CEN 4010 Final Project · Tanvir Anjum Joarder", size=10,
+    text(slide, 0.6, 7.02, 8, 0.3, "SolarPath · CEN 4010 Final Project · Tanvir Anjum Joarder", size=10,
          color=RGBColor(0x9F, 0xC2, 0xB5) if dark else MUTED)
     text(slide, W - 1.6, 7.02, 1.0, 0.3, str(n), size=10, align=PP_ALIGN.RIGHT,
          color=RGBColor(0x9F, 0xC2, 0xB5) if dark else MUTED)
@@ -170,13 +170,13 @@ notes(s, "Introduce the coordinator's task: decide, before the final FPL submiss
 # ----------------------------------------------------------------------------------------------- 2 problem
 s = new()
 title(s, "Missed details come back as deficiency returns", "Before FPL step 5, a coordinator cross-checks the package by hand")
-stats = [("5+", "documents per package: application, equipment, system sheet, permit record, handoff notes"),
-         ("8+", "values compared by eye across them: account, address, permit, module count and rating, DC size"),
+stats = [("11,367", "new customer solar systems connected by FPL in 2025, each with a net-metering package (FPSC)"),
+         ("8+", "values compared by eye across 5+ documents: account, address, permit, module count, DC size"),
          ("10", "business days FPL may take to send a deficiency notice; the 30-day clock restarts after the fix")]
 for i, (big, small) in enumerate(stats):
     x = 0.6 + i * 4.1
     rect(s, x, 2.0, 3.8, 2.6, TINT)
-    text(s, x + 0.35, 2.2, 3.2, 1.2, big, size=60, font=HEAD, bold=True, color=GREEN)
+    text(s, x + 0.35, 2.2, 3.2, 1.2, big, size=52, font=HEAD, bold=True, color=GREEN)
     text(s, x + 0.35, 3.4, 3.15, 1.2, small, size=15, color=INK)
 rect(s, 0.6, 4.95, 12.1, 1.75, AMBER_SOFT)
 text(s, 0.95, 5.12, 11.4, 1.5, [[("Discovery call. ", {"bold": True}),
@@ -186,10 +186,11 @@ text(s, 0.95, 5.12, 11.4, 1.5, [[("Discovery call. ", {"bold": True}),
                                  "and never approves or rejects anything."]], size=16, color=INK)
 footer(s, 2)
 notes(s, "Walk through the real workflow: the city posts the final inspection, the coordinator gathers five or more "
-         "documents and compares values by eye. Each miss becomes an FPL return for deficiencies. Quote the discovery "
-         "call: its three conditions became FR-08 source check, FR-17 reviewer-only readiness and NFR-01 privacy. "
-         "Faster review is a goal, not a measured result.",
-      "Report Section 2 and 2.1; Rule 25-6.065(7)(b); FPL net-metering steps 5-7")
+         "documents and compares values by eye. Each miss becomes an FPL return for deficiencies. Scale: FPL went from "
+         "113,082 to 124,449 customer solar systems during 2025, about 45 new packages every working day. FPL does not "
+         "publish its return rate. Quote the discovery call: its two conditions became FR-08 (every value keeps its "
+         "page) and FR-17 (only a reviewer accepts). Faster review is a goal, not a measured result.",
+      "Report Section 2; FPSC net-metering reports 2024 and 2025 (W15, W16); Rule 25-6.065; FPL net-metering steps")
 
 # ----------------------------------------------------------------------------------------------- 3 value + originality
 s = new()
@@ -212,7 +213,7 @@ footer(s, 3)
 notes(s, "Stakeholder value: the coordinator sees gaps and owners before submission; the reviewer sees the source "
          "next to every value; the customer waits through fewer correction cycles. Originality: the alternatives "
          "table in the report compares a spreadsheet, the FPL portal, SolarAPP+, a generic chatbot and an installer CRM.",
-      "Report Section 2.2 (alternatives); registers/rule_pack/RP-1.0.yaml")
+      "Report Section 2, Table 2 (alternatives); registers/rule_pack/RP-1.0.yaml")
 
 # ----------------------------------------------------------------------------------------------- 4 architecture
 s = new()
@@ -230,7 +231,7 @@ notes(s, "Point to the boxes top to bottom: people, workbench, access control, t
          "points, the reader and the optional AI adapter, then the stores. Microservices and a serverless pipeline were "
          "considered and rejected because the readiness guard needs one transaction over documents, decisions and flags. "
          "The one documented deviation is DV-01: the domain imports the database classes.",
-      "Report Section 6, Figure 3, Tables 6-9; docs/decisions.md ADR-01 to ADR-09")
+      "Report Section 6, Figure 5, Tables 8-10; docs/decisions.md ADR-01 to ADR-09")
 
 # ----------------------------------------------------------------------------------------------- 5 workflow
 s = new()
@@ -247,7 +248,7 @@ text(s, 7.15, 4.85, 5.55, 1.5, [[("The queue shows what needs attention. ", {"bo
 footer(s, 5)
 notes(s, "This is the ACT-02 workflow, implemented. Step 5 is amber because it is the human decision point. Explain "
          "the queue: states are text, not colour alone, and come from the rules rather than being typed.",
-      "Report Section 3 (ACT-02) and 9.1; docs/demo/screens/02-queue.png")
+      "Report Section 5, Figure 2; docs/demo/screens/02-queue.png")
 
 # ----------------------------------------------------------------------------------------------- 6 normal path
 s = new()
@@ -263,7 +264,7 @@ footer(s, 6)
 notes(s, "Live demo or video at 2:45. Click a value's page link: the highlight proves the value is literally on that "
          "page. Accept values per document with a reason. The accept button is enabled only when the guard's "
          "conditions hold, and the server re-checks them inside the transaction anyway.",
-      "docs/demo_script.md; docs/demo/SolarPath_demo.mp4; report Section 9.1")
+      "docs/demo_script.md; docs/demo/SolarPath_demo.mp4; report Section 8, Figures 6-9")
 
 # ----------------------------------------------------------------------------------------------- 7 exception paths
 s = new()
@@ -285,7 +286,7 @@ notes(s, "Four exception paths: missing evidence, conflicting values plus wrong 
          "walkthrough), unsafe input, and a change after acceptance. Not visible in screens but tested in the API: a "
          "coordinator's acceptance attempt is refused and audited; two reviewers accepting at once create exactly one "
          "decision. The trace command prints the P12 reasoning in the terminal.",
-      "Report Section 9.2 and 7.3; docs/demo/trace_DEMO-P12.md")
+      "Report Section 8, Figures 10-13; docs/demo/trace_DEMO-P12.md")
 
 # ----------------------------------------------------------------------------------------------- 8 validation
 s = new()
@@ -327,11 +328,11 @@ text(s, 7.5, 2.75, 5.0, 2.7, [
     [("NFR-11: ", {"bold": True}), "the P20 source-set difference above"],
     [("NFR-14: ", {"bold": True}), "prompt and model changes logged by hand"],
     [("NFR-18: ", {"bold": True}), "Dockerfile provided, not executed"],
-    ["All other 14 NFRs met with measured evidence."]], size=15, spacing=10)
+    ["The other 13 NFRs are met with measured evidence."]], size=15, spacing=10)
 footer(s, 9)
 notes(s, "Do not hide the misses. Explain why the evaluation was not re-run after looking at the results. The full "
-         "18-row NFR table with evidence is Section 5 of the report.",
-      "docs/evidence/evaluation_notes.md; docs/bug_log.md; report Sections 5 and 10")
+         "18-row NFR table with evidence is Table 15 in Section 9 of the report.",
+      "docs/evidence/evaluation_notes.md; docs/bug_log.md; report Section 9, Table 15")
 
 # ----------------------------------------------------------------------------------------------- 10 AI
 s = new()
@@ -390,7 +391,7 @@ footer(s, 11)
 notes(s, "Each change either simplified the prototype without weakening a requirement, or needed something the "
          "course setting does not provide. RP-1.1 cannot be applied silently because the acceptance set was evaluated "
          "against RP-1.0.",
-      "Report Section 11, Table 15; docs/change_log.md")
+      "Report Section 7, Table 13; docs/change_log.md")
 
 # ----------------------------------------------------------------------------------------------- 12 limits
 s = new()
@@ -410,7 +411,7 @@ for i, step in enumerate(["Trial with two US installers on authorized documents;
     text(s, 7.75, y + 0.1, 5.0, 1.0, step, size=16, color=INK)
 footer(s, 12)
 notes(s, "Next steps are ordered by risk: real users and documents first, then the stricter rules, then live AI.",
-      "Report Section 13")
+      "Report Section 11")
 
 # ----------------------------------------------------------------------------------------------- 13 run it
 s = new(dark=True)

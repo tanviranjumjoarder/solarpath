@@ -23,7 +23,8 @@ def main() -> None:
     w = int(g["module_w"])
     dc_calc_sld = Decimal(n_sld * w) / 1000
     stated = sld["dc_kw_stated"]["raw"]
-    h = lambda d: man[d]["sha256"][:12]
+    def h(d):
+        return man[d]["sha256"][:12]
     obj = f"""@startuml OBJ-01
 !include theme.puml
 !pragma layout smetana

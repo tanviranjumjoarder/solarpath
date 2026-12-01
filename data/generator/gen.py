@@ -273,7 +273,7 @@ def display_values(rec: dict, slot: str, layout: str) -> dict:
     for k in SLOT_FIELDS[slot]:
         if k not in v and k not in ("checklist", "notes"):
             v[k] = str(rec[k])
-    for k, val in rec.get("blank", {}).get(slot, {}).items():
+    for k, _val in rec.get("blank", {}).get(slot, {}).items():
         v[k] = ""
     return {k: v[k] for k in SLOT_FIELDS[slot] if k in v}
 
