@@ -1,13 +1,16 @@
+Validated 1 December 2026; macOS, Python 3.12
+ruff check src tests/app tests/browser
 All checks passed!
+python -m pytest tests -q --timeout=300 --cov=solarpath.domain --cov-fail-under=80 --junitxml=/tmp/solarpath-risk-junit.xml
 ........................................................................ [ 18%]
 ........................................................................ [ 37%]
-........................................................................ [ 56%]
-........................................................................ [ 75%]
-........................................................................ [ 94%]
-.........ss..........                                                    [100%]
+........................................................................ [ 55%]
+........................................................................ [ 74%]
+........................................................................ [ 93%]
+..............ss..........                                               [100%]
 =============================== warnings summary ===============================
 tests/app/conftest.py:132
-  [repo]/tests/app/conftest.py:132: DeprecationWarning: add_js is deprecated and will be removed in pypdf 7.0.0. Use add_open_action instead.
+  /Users/code/Downloads/SolarPath 2/SolarPath/tests/app/conftest.py:132: DeprecationWarning: add_js is deprecated and will be removed in pypdf 7.0.0. Use add_open_action instead.
     w.add_js("app.alert('x');")
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
@@ -42,5 +45,6 @@ src/solarpath/domain/worker.py         140      5    96%
 --------------------------------------------------------
 TOTAL                                 1489     49    97%
 Required test coverage of 80% reached. Total coverage: 96.71%
-379 passed, 2 skipped, 1 warning in 208.82s (0:03:28)
+384 passed, 2 skipped, 1 warning in 210.31s (0:03:30)
+
 exit=0

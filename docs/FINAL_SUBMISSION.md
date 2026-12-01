@@ -6,19 +6,23 @@ Tanvir Anjum Joarder · Z23981706 · CEN 4010 Principles of Software Engineering
 
 | Deliverable | Requirement in the brief | Where it is met |
 |---|---|---|
-| 1. Solution Design Report | Updates A1/A2; scenario, stakeholders, requirements, architecture, design, implementation, validation, observed behaviour, limitations, traceability; links to repository and demo | `docs/report/out/SolarPath_Final_Solution_Design_Report.pdf` (16 pages: Sections 1 to 12, References, Appendix A) |
+| 1. Solution Design Report | Updates A1/A2; scenario, stakeholders, requirements, architecture, design, implementation, validation, observed behaviour, limitations, traceability; links to repository and demo | `docs/report/out/SolarPath_Final_Solution_Design_Report.pdf` (11 pages: Sections 1–9; full supporting details linked separately) |
 | 2. Source-code repository | README, LICENSE, contribution guide and other standard files; setup, configuration, run, test; implementation, configuration, tests, docs | `README.md`, `LICENSE`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `CHANGELOG.md`, `.github/` (CI, templates), `src/`, `tests/`, `docs/` |
-| 3. Running prototype | Bounded end-to-end capability; access by deployment, recording or local instructions; normal and exception paths | Report Section 8; `docs/demo/SolarPath_demo.mp4`; `make setup && make demo-setup && make demo-run`; `docs/demo_script.md` |
+| 3. Running prototype | Bounded end-to-end capability; access by deployment, recording or local instructions; normal and exception paths | Report Section 5; `docs/demo/SolarPath_demo.mp4`; `make setup && make demo-setup && make demo-run`; `docs/demo_script.md` |
 | 4. Presentation and portfolio evidence | Problem, value, solution, architecture, validation, AI assistance, limitations, next steps; links | `docs/presentation/SolarPath_Final_Presentation.pptx` (and PDF, with speaker notes); `docs/evidence/` |
 
 ## Grading criteria coverage
 
 | Area | Points | Evidence |
 |---|---|---|
-| Problem reality | 20 | Report Section 2: real FPL workflow and rule, scale from the FPSC net-metering reports (11,367 new FPL customer systems in 2025), discovery call with a utility net-metering reviewer, stakeholders and risks |
-| Originality | 20 | Report Section 2, Table 2: five alternatives and what is different (citations not answers, versioned rules as data, explicit uncertainty, guarded human decision) |
-| Documentation quality | 30 | One coordinated record: report, README, model card, UML models, presentation and recorded demo all use the same IDs, figures and numbers; numbers are generated from evidence |
-| Technical quality | 30 | Focused end-to-end prototype; 379 passing tests, 96.71% domain coverage, locked evaluation, planted-bug check, accessibility audit, measured performance; SWE-1 to SWE-5 techniques applied and named in every section (Report Sections 2 to 12) |
+| Problem reality | 20 | Report Section 1: workflow, stakeholders, discovery summary, scope and scale; seven-question discovery record and evidence/assumption table in docs/report/out/SolarPath_Supporting_Details.pdf |
+| Originality | 20 | Report Section 1: differentiation; full sourced comparison in SolarPath_Supporting_Details.pdf |
+| Documentation quality | 30 | One coordinated record: report, README, model card, UML models, presentation and recorded demo all use the same IDs, figures and numbers; local test totals are generated from saved evidence; historical results and their limits are identified |
+| Technical quality | 30 | Focused end-to-end prototype; 384 passing tests, 96.71% domain coverage, locked evaluation, planted-bug check, accessibility audit, measured performance; course techniques applied: requirements baseline and acceptance cases, four model views, design rationale and process fit (Report Sections 2–8; detailed worksheets in the supporting companion) |
+
+## Evidence boundaries
+
+[Submission risks and planned pilot](evidence/submission_risks.md) separates verified safeguards from unperformed live-AI and real-user evaluations. Runtime AI remains off for this submission.
 
 ## Before submitting
 

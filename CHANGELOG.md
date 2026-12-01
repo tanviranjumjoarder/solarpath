@@ -11,6 +11,8 @@ Notable changes by release. The detailed change-control record, with re-validati
 - Recorded, captioned demonstration and per-step screenshots (`tools/record_demo.py`).
 - Measured NFR-07 and NFR-08 over 30 runs (`tools/measure_performance.py`).
 - Final Solution Design Report rebuilt from the evidence files; model card; presentation.
+- `tools/evaluate_ai.py`: condition B (AI extractor) on the locked projects, with a no-network mode and a spending cap.
+- Refusal fallback is sent only to models that support it (not Claude Haiku 5.5).
 - Problem scale from the Florida PSC net-metering reports; report references section; report, slides and
   checklist cross-references aligned.
 

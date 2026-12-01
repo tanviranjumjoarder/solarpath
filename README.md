@@ -29,9 +29,9 @@ Final Project for CEN 4010 Principles of Software Engineering (Fall 2026, Dr Fer
 In Florida a rooftop solar system may run in parallel with the grid only after the city inspects it and FPL approves
 the interconnection (Rule 25-6.065, F.A.C.). Before the final submission, the installer's coordinator compares account
 numbers, addresses, permit fields and equipment values across five or more documents by hand. Anything missed comes back
-as an FPL "return for deficiencies" and another correction cycle while the customer waits. FPL connected 11,367 new
-customer solar systems in 2025 (Florida PSC net-metering report), so this check happens about 45 times every working
-day. A discovery call with a
+as an FPL "return for deficiencies" and another correction cycle while the customer waits. FPL's count of customer solar
+interconnections rose by 11,367 during 2025 (Florida PSC year-end net-metering reports), a net increase of about 45 per
+working day. A discovery call with a
 utility net-metering reviewer confirmed that missing and mismatched documents are the main cause of returned files, and
 that a pre-check is only useful if it shows where every value came from and never approves anything itself.
 
@@ -51,7 +51,9 @@ that a pre-check is only useful if it shows where every value came from and neve
    re-review task and leaves the old report byte-identical.
 
 Optional AI agents (extraction, slot check, flag explanation) are **off by default** and only ever propose candidates.
-Their controls are tested with a fake provider; live model accuracy has not been measured.
+Their controls are tested with a fake provider and a no-network evaluation run (`tools/evaluate_ai.py --mock`: 32 of 32
+invented values marked Unsupported, 0 projects wrongly ready). Live model accuracy has not been measured; `--live` runs it
+once on the locked projects with a spending cap.
 
 ## Architecture
 
@@ -146,21 +148,28 @@ open tasks soonest-due first, with overdue and same-day warnings.
 To re-record the walkthrough (screenshots, video, sample report and trace), run
 `PYTHONPATH=src .venv/bin/python tools/record_demo.py`.
 
+The concise submission report preserves all 13 figures. [Supporting details](docs/report/out/SolarPath_Supporting_Details.pdf) retain the discovery record, architecture/process worksheets, API table and full requirement-to-test appendix.
+
 ## Test and evaluate
 
 ```bash
 make check    # ruff + every test + 80% domain-coverage gate
 PYTHONPATH=src .venv/bin/python tools/measure_performance.py   # NFR-07 / NFR-08 timings
+PYTHONPATH=src .venv/bin/python tools/evaluate_ai.py --mock    # AI path, no network (condition B controls)
+ANTHROPIC_API_KEY=... PYTHONPATH=src .venv/bin/python tools/evaluate_ai.py --live --budget-usd 5   # paid, run once
 ```
 
 | Evidence | Result | Source |
 |---|---|---|
-| Test suite | 379 passed, 2 skipped (source cache not redistributed), 0 failed | [final_check.log](docs/evidence/final_check.log), [final_junit.xml](docs/evidence/final_junit.xml) |
+| Saved local test suite (macOS) | 384 passed, 2 skipped (source cache not redistributed), 0 failed | [final_check.log](docs/evidence/final_check.log), [final_junit.xml](docs/evidence/final_junit.xml) |
 | Domain coverage | 96.71% (gate 80%) | final_check.log |
-| Locked acceptance evaluation, 6 projects | 366/369 values (99.2%), 0 false-ready, 1 missed + 1 false flag (explained in the report) | [evaluation.md](docs/evidence/evaluation.md) |
+| Locked acceptance evaluation, 6 synthetic projects | 366/369 values (99.2% field agreement), 0 false-ready, 1 missed + 1 false flag (explained in the report) | [evaluation.md](docs/evidence/evaluation.md) |
 | Planted-bug check | 12 of 12 deliberate faults caught | [planted_bugs.md](docs/evidence/planted_bugs.md) |
+| AI path with invented values (no network) | 32 of 32 marked Unsupported, 0 of 6 projects wrongly ready; live accuracy not measured | [evaluation_B_mock.md](docs/evidence/evaluation_B_mock.md) |
 | Accessibility (axe-core 4.10.3) | 0 violations on 9 page states | [final_accessibility.json](docs/evidence/final_accessibility.json) |
 | Performance, 30 runs each | upload-to-candidates p95 0.089 s (target 5 s); report p95 0.005 s (target 10 s) | [performance.md](docs/evidence/performance.md) |
+
+The verified Linux CI baseline is [run 46564599288](https://github.com/tanviranjumjoarder/solarpath/actions/runs/46564599288) at commit `7625e6f`. It predates the current local additions; confirm a new green run after publishing them.
 
 The acceptance split is locked: do not tune the rules on those six projects or re-run the evaluation to pick a better
 result.

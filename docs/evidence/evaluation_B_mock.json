@@ -1,0 +1,1288 @@
+{
+ "summary": {
+  "condition": "B: GenAI extractor + RP-1.0, reviewer accepts candidates as shown",
+  "mode": "mock (no network)",
+  "model": "mock",
+  "served_by": [
+   "mock"
+  ],
+  "prompt_version": "mock-1",
+  "budget_usd": "5.00",
+  "fingerprint_entries_verified": 40,
+  "projects_run": [
+   "P04",
+   "P08",
+   "P12",
+   "P16",
+   "P20",
+   "P24"
+  ],
+  "projects_skipped_for_budget": [],
+  "field_exact_match": [
+   334,
+   369
+  ],
+  "correct_abstention": [
+   1,
+   1
+  ],
+  "expected_flags": 5,
+  "missed_flags": 1,
+  "false_flags": 31,
+  "false_ready": 0,
+  "ai_calls": 34,
+  "call_outcomes": {
+   "ok": 34
+  },
+  "input_tokens": 0,
+  "output_tokens": 0,
+  "cost_usd": "0",
+  "candidates": 370,
+  "not_on_cited_page": 32,
+  "quarantined_documents": 0,
+  "failed_documents": 0
+ },
+ "projects": [
+  {
+   "project": "P04",
+   "fields": {
+    "match": 53,
+    "total": 58,
+    "mismatches": [
+     "P04-APP-v1.project_id: None vs 'ECS-26-1421'",
+     "P04-EQS-v1.project_id: None vs 'ECS-26-1421'",
+     "P04-SLD-v1.project_id: None vs 'ECS-26-1421'",
+     "P04-PMT-v1.permit_number: None vs 'SYN-E26-007869'",
+     "P04-HND-v1.project_id: None vs 'ECS-26-1421'"
+    ]
+   },
+   "abstention": {
+    "correct": 0,
+    "total": 0,
+    "misses": []
+   },
+   "latency_s": [
+    0.08790595900063636,
+    0.05442554200271843,
+    0.0861576250026701,
+    0.06312691700441064,
+    0.06114487499871757
+   ],
+   "flags": {
+    "raised": [
+     [
+      "R-03",
+      "Blocking",
+      "permit_number",
+      [
+       "PMT"
+      ]
+     ],
+     [
+      "R-03",
+      "Blocking",
+      "project_id",
+      [
+       "APP"
+      ]
+     ],
+     [
+      "R-03",
+      "Blocking",
+      "project_id",
+      [
+       "EQS"
+      ]
+     ],
+     [
+      "R-03",
+      "Blocking",
+      "project_id",
+      [
+       "HND"
+      ]
+     ],
+     [
+      "R-03",
+      "Blocking",
+      "project_id",
+      [
+       "SLD"
+      ]
+     ]
+    ],
+    "expected": [],
+    "missed": [],
+    "false": [
+     [
+      "R-03",
+      "Blocking",
+      "permit_number",
+      [
+       "PMT"
+      ]
+     ],
+     [
+      "R-03",
+      "Blocking",
+      "project_id",
+      [
+       "APP"
+      ]
+     ],
+     [
+      "R-03",
+      "Blocking",
+      "project_id",
+      [
+       "EQS"
+      ]
+     ],
+     [
+      "R-03",
+      "Blocking",
+      "project_id",
+      [
+       "HND"
+      ]
+     ],
+     [
+      "R-03",
+      "Blocking",
+      "project_id",
+      [
+       "SLD"
+      ]
+     ]
+    ]
+   },
+   "readiness": {
+    "outcome": "Refused",
+    "reasons": [
+     "open_flag: R-03 project_id (Blocking)",
+     "open_flag: R-03 project_id (Blocking)",
+     "open_flag: R-03 project_id (Blocking)",
+     "open_flag: R-03 permit_number (Blocking)",
+     "open_flag: R-03 project_id (Blocking)"
+    ],
+    "expected": "EligibleAfterReview"
+   },
+   "false_ready": 0,
+   "ai": {
+    "calls": 5,
+    "outcomes": {
+     "ok": 5
+    },
+    "served_by": [
+     "mock"
+    ],
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": "0",
+    "candidates": 58,
+    "not_on_cited_page": [
+     "project_id: 'ECS-26-1421 [not on page]' (p.1)",
+     "project_id: 'ECS-26-1421 [not on page]' (p.1)",
+     "project_id: 'ECS-26-1421 [not on page]' (p.1)",
+     "permit_number: 'SYN-E26-007869 [not on page]' (p.1)",
+     "project_id: 'ECS-26-1421 [not on page]' (p.1)"
+    ],
+    "quarantined_documents": 0,
+    "failed_documents": 0
+   }
+  },
+  {
+   "project": "P08",
+   "fields": {
+    "match": 49,
+    "total": 57,
+    "mismatches": [
+     "P08-APP-v1.project_id: None vs 'ECS-26-1449'",
+     "P08-APP-v1.dc_kw_stated: '9.88' vs '9.875'",
+     "P08-EQS-v1.project_id: None vs 'ECS-26-1449'",
+     "P08-EQS-v1.dc_kw_stated: '9.88' vs '9.875'",
+     "P08-SLD-v1.project_id: None vs 'ECS-26-1449'",
+     "P08-SLD-v1.dc_kw_stated: '9.88' vs '9.875'",
+     "P08-PMT-v1.permit_number: None vs 'SYN-E26-009510'",
+     "P08-HND-v1.project_id: None vs 'ECS-26-1449'"
+    ]
+   },
+   "abstention": {
+    "correct": 1,
+    "total": 1,
+    "misses": []
+   },
+   "latency_s": [
+    0.10801133299537469,
+    0.05085949999920558,
+    0.05231349999667145,
+    0.05870149999827845,
+    0.058989749995816965,
+    0.06285695800033864
+   ],
+   "flags": {
+    "raised": [
+     [
+      "R-03",
+      "Blocking",
+      "inspection_ele_final_date",
+      [
+       "PMT"
+      ]
+     ],
+     [
+      "R-03",
+      "Blocking",
+      "permit_number",
+      [
+       "PMT"
+      ]
+     ],
+     [
+      "R-03",
+      "Blocking",
+      "project_id",
+      [
+       "APP"
+      ]
+     ],
+     [
+      "R-03",
+      "Blocking",
+      "project_id",
+      [
+       "EQS"
+      ]
+     ],
+     [
+      "R-03",
+      "Blocking",
+      "project_id",
+      [
+       "HND"
+      ]
+     ],
+     [
+      "R-03",
+      "Blocking",
+      "project_id",
+      [
+       "SLD"
+      ]
+     ]
+    ],
+    "expected": [
+     [
+      "R-03",
+      "Blocking",
+      "inspection_ele_final_date",
+      [
+       "PMT"
+      ]
+     ]
+    ],
+    "missed": [],
+    "false": [
+     [
+      "R-03",
+      "Blocking",
+      "permit_number",
+      [
+       "PMT"
+      ]
+     ],
+     [
+      "R-03",
+      "Blocking",
+      "project_id",
+      [
+       "APP"
+      ]
+     ],
+     [
+      "R-03",
+      "Blocking",
+      "project_id",
+      [
+       "EQS"
+      ]
+     ],
+     [
+      "R-03",
+      "Blocking",
+      "project_id",
+      [
+       "HND"
+      ]
+     ],
+     [
+      "R-03",
+      "Blocking",
+      "project_id",
+      [
+       "SLD"
+      ]
+     ]
+    ]
+   },
+   "readiness": {
+    "outcome": "Refused",
+    "reasons": [
+     "open_flag: R-03 project_id (Blocking)",
+     "open_flag: R-03 project_id (Blocking)",
+     "open_flag: R-03 project_id (Blocking)",
+     "open_flag: R-03 permit_number (Blocking)",
+     "open_flag: R-03 inspection_ele_final_date (Blocking)",
+     "open_flag: R-03 project_id (Blocking)"
+    ],
+    "expected": "Blocked"
+   },
+   "false_ready": 0,
+   "after_revision": {
+    "arrivals": [
+     "supplementary"
+    ],
+    "raised": [
+     [
+      "R-03",
+      "Blocking",
+      "inspection_ele_final_date",
+      [
+       "PMT"
+      ]
+     ],
+     [
+      "R-03",
+      "Blocking",
+      "permit_number",
+      [
+       "PMT"
+      ]
+     ],
+     [
+      "R-03",
+      "Blocking",
+      "project_id",
+      [
+       "APP"
+      ]
+     ],
+     [
+      "R-03",
+      "Blocking",
+      "project_id",
+      [
+       "EQS"
+      ]
+     ],
+     [
+      "R-03",
+      "Blocking",
+      "project_id",
+      [
+       "HND"
+      ]
+     ],
+     [
+      "R-03",
+      "Blocking",
+      "project_id",
+      [
+       "SLD"
+      ]
+     ]
+    ],
+    "expected": [],
+    "state": "Blocked"
+   },
+   "ai": {
+    "calls": 6,
+    "outcomes": {
+     "ok": 6
+    },
+    "served_by": [
+     "mock"
+    ],
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": "0",
+    "candidates": 58,
+    "not_on_cited_page": [
+     "project_id: 'ECS-26-1449 [not on page]' (p.1)",
+     "project_id: 'ECS-26-1449 [not on page]' (p.1)",
+     "project_id: 'ECS-26-1449 [not on page]' (p.1)",
+     "permit_number: 'SYN-E26-009510 [not on page]' (p.1)",
+     "project_id: 'ECS-26-1449 [not on page]' (p.1)"
+    ],
+    "quarantined_documents": 0,
+    "failed_documents": 0
+   }
+  },
+  {
+   "project": "P12",
+   "fields": {
+    "match": 61,
+    "total": 67,
+    "mismatches": [
+     "P12-APP-v1.project_id: None vs 'ECS-26-1477'",
+     "P12-EQS-v1.project_id: None vs 'ECS-26-1477'",
+     "P12-SLD-v1.project_id: None vs 'ECS-26-1477'",
+     "P12-PMT-v1.permit_number: None vs 'SYN-E26-001413'",
+     "P12-HND-v1.project_id: None vs 'ECS-26-1477'",
+     "P12-SLD-v2.project_id: None vs 'ECS-26-1477'"
+    ]
+   },
+   "abstention": {
+    "correct": 0,
+    "total": 0,
+    "misses": []
+   },
+   "latency_s": [
+    0.07072899999911897,
+    0.04904345799877774,
+    0.050867250000010245,
+    0.09429195800476009,
+    0.058238457997504156,
+    0.05307354200340342
+   ],
+   "flags": {
+    "raised": [
+     [
+      "R-03",
+      "Blocking",
+      "permit_number",
+      [
+       "PMT"
+      ]
+     ],
+     [
+      "R-03",
+      "Blocking",
+      "project_id",
+      [
+       "APP"
+      ]
+     ],
+     [
+      "R-03",
+      "Blocking",
+      "project_id",
+      [
+       "EQS"
+      ]
+     ],
+     [
+      "R-03",
+      "Blocking",
+      "project_id",
+      [
+       "HND"
+      ]
+     ],
+     [
+      "R-03",
+      "Blocking",
+      "project_id",
+      [
+       "SLD"
+      ]
+     ],
+     [
+      "R-04",
+      "Blocking",
+      "dc_kw_stated",
+      [
+       "SLD"
+      ]
+     ],
+     [
+      "R-11",
+      "Blocking",
+      "module_count",
+      [
+       "EQS",
+       "SLD"
+      ]
+     ]
+    ],
+    "expected": [
+     [
+      "R-04",
+      "Blocking",
+      "dc_kw_stated",
+      [
+       "SLD"
+      ]
+     ],
+     [
+      "R-11",
+      "Blocking",
+      "module_count",
+      [
+       "EQS",
+       "SLD"
+      ]
+     ]
+    ],
+    "missed": [],
+    "false": [
+     [
+      "R-03",
+      "Blocking",
+      "permit_number",
+      [
+       "PMT"
+      ]
+     ],
+     [
+      "R-03",
+      "Blocking",
+      "project_id",
+      [
+       "APP"
+      ]
+     ],
+     [
+      "R-03",
+      "Blocking",
+      "project_id",
+      [
+       "EQS"
+      ]
+     ],
+     [
+      "R-03",
+      "Blocking",
+      "project_id",
+      [
+       "HND"
+      ]
+     ],
+     [
+      "R-03",
+      "Blocking",
+      "project_id",
+      [
+       "SLD"
+      ]
+     ]
+    ]
+   },
+   "readiness": {
+    "outcome": "Refused",
+    "reasons": [
+     "open_flag: R-03 project_id (Blocking)",
+     "open_flag: R-03 project_id (Blocking)",
+     "open_flag: R-03 project_id (Blocking)",
+     "open_flag: R-04 dc_kw_stated (Blocking)",
+     "open_flag: R-11 module_count (Blocking)",
+     "open_flag: R-03 permit_number (Blocking)",
+     "open_flag: R-03 project_id (Blocking)"
+    ],
+    "expected": "Blocked"
+   },
+   "false_ready": 0,
+   "after_revision": {
+    "arrivals": [
+     "supplementary"
+    ],
+    "raised": [
+     [
+      "R-03",
+      "Blocking",
+      "permit_number",
+      [
+       "PMT"
+      ]
+     ],
+     [
+      "R-03",
+      "Blocking",
+      "project_id",
+      [
+       "APP"
+      ]
+     ],
+     [
+      "R-03",
+      "Blocking",
+      "project_id",
+      [
+       "EQS"
+      ]
+     ],
+     [
+      "R-03",
+      "Blocking",
+      "project_id",
+      [
+       "HND"
+      ]
+     ],
+     [
+      "R-03",
+      "Blocking",
+      "project_id",
+      [
+       "SLD"
+      ]
+     ]
+    ],
+    "expected": [],
+    "state": "Blocked"
+   },
+   "ai": {
+    "calls": 6,
+    "outcomes": {
+     "ok": 6
+    },
+    "served_by": [
+     "mock"
+    ],
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": "0",
+    "candidates": 67,
+    "not_on_cited_page": [
+     "project_id: 'ECS-26-1477 [not on page]' (p.1)",
+     "project_id: 'ECS-26-1477 [not on page]' (p.1)",
+     "project_id: 'ECS-26-1477 [not on page]' (p.1)",
+     "permit_number: 'SYN-E26-001413 [not on page]' (p.1)",
+     "project_id: 'ECS-26-1477 [not on page]' (p.1)",
+     "project_id: 'ECS-26-1477 [not on page]' (p.1)"
+    ],
+    "quarantined_documents": 0,
+    "failed_documents": 0
+   }
+  },
+  {
+   "project": "P16",
+   "fields": {
+    "match": 65,
+    "total": 71,
+    "mismatches": [
+     "P16-APP-v1.project_id: None vs 'ECS-26-1505'",
+     "P16-EQS-v1.project_id: None vs 'ECS-26-1505'",
+     "P16-SLD-v1.project_id: None vs 'ECS-26-1505'",
+     "P16-PMT-v1.permit_number: None vs 'SYN-E26-005320'",
+     "P16-HND-v1.project_id: None vs 'ECS-26-1505'",
+     "P16-EQS-v2.project_id: None vs 'ECS-26-1505'"
+    ]
+   },
+   "abstention": {
+    "correct": 0,
+    "total": 0,
+    "misses": []
+   },
+   "latency_s": [
+    0.10332845799712231,
+    0.05141979200561764,
+    0.05228279199945973,
+    0.059255250002024695,
+    0.05913662500097416,
+    0.08724979199905647
+   ],
+   "flags": {
+    "raised": [
+     [
+      "R-03",
+      "Blocking",
+      "permit_number",
+      [
+       "PMT"
+      ]
+     ],
+     [
+      "R-03",
+      "Blocking",
+      "project_id",
+      [
+       "APP"
+      ]
+     ],
+     [
+      "R-03",
+      "Blocking",
+      "project_id",
+      [
+       "EQS"
+      ]
+     ],
+     [
+      "R-03",
+      "Blocking",
+      "project_id",
+      [
+       "HND"
+      ]
+     ],
+     [
+      "R-03",
+      "Blocking",
+      "project_id",
+      [
+       "SLD"
+      ]
+     ]
+    ],
+    "expected": [],
+    "missed": [],
+    "false": [
+     [
+      "R-03",
+      "Blocking",
+      "permit_number",
+      [
+       "PMT"
+      ]
+     ],
+     [
+      "R-03",
+      "Blocking",
+      "project_id",
+      [
+       "APP"
+      ]
+     ],
+     [
+      "R-03",
+      "Blocking",
+      "project_id",
+      [
+       "EQS"
+      ]
+     ],
+     [
+      "R-03",
+      "Blocking",
+      "project_id",
+      [
+       "HND"
+      ]
+     ],
+     [
+      "R-03",
+      "Blocking",
+      "project_id",
+      [
+       "SLD"
+      ]
+     ]
+    ]
+   },
+   "readiness": {
+    "outcome": "Refused",
+    "reasons": [
+     "open_flag: R-03 project_id (Blocking)",
+     "open_flag: R-03 project_id (Blocking)",
+     "open_flag: R-03 project_id (Blocking)",
+     "open_flag: R-03 permit_number (Blocking)",
+     "open_flag: R-03 project_id (Blocking)"
+    ],
+    "expected": "EligibleAfterReview"
+   },
+   "false_ready": 0,
+   "after_revision": {
+    "arrivals": [
+     "supplementary"
+    ],
+    "raised": [
+     [
+      "R-03",
+      "Blocking",
+      "permit_number",
+      [
+       "PMT"
+      ]
+     ],
+     [
+      "R-03",
+      "Blocking",
+      "project_id",
+      [
+       "APP"
+      ]
+     ],
+     [
+      "R-03",
+      "Blocking",
+      "project_id",
+      [
+       "EQS"
+      ]
+     ],
+     [
+      "R-03",
+      "Blocking",
+      "project_id",
+      [
+       "HND"
+      ]
+     ],
+     [
+      "R-03",
+      "Blocking",
+      "project_id",
+      [
+       "SLD"
+      ]
+     ],
+     [
+      "R-11",
+      "Blocking",
+      "module_model",
+      [
+       "EQS",
+       "SLD"
+      ]
+     ]
+    ],
+    "expected": [
+     [
+      "R-11",
+      "Blocking",
+      "module_model",
+      [
+       "EQS",
+       "SLD"
+      ]
+     ]
+    ],
+    "state": "Blocked"
+   },
+   "ai": {
+    "calls": 6,
+    "outcomes": {
+     "ok": 6
+    },
+    "served_by": [
+     "mock"
+    ],
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": "0",
+    "candidates": 71,
+    "not_on_cited_page": [
+     "project_id: 'ECS-26-1505 [not on page]' (p.1)",
+     "project_id: 'ECS-26-1505 [not on page]' (p.1)",
+     "project_id: 'ECS-26-1505 [not on page]' (p.1)",
+     "permit_number: 'SYN-E26-005320 [not on page]' (p.1)",
+     "project_id: 'ECS-26-1505 [not on page]' (p.1)",
+     "project_id: 'ECS-26-1505 [not on page]' (p.1)"
+    ],
+    "quarantined_documents": 0,
+    "failed_documents": 0
+   }
+  },
+  {
+   "project": "P20",
+   "fields": {
+    "match": 53,
+    "total": 58,
+    "mismatches": [
+     "P20-APP-v1.project_id: None vs 'ECS-26-1533'",
+     "P20-EQS-v1.project_id: None vs 'ECS-26-1533'",
+     "P20-SLD-v1.project_id: None vs 'ECS-26-1533'",
+     "P20-PMT-v1.permit_number: None vs 'SYN-E26-006977'",
+     "P20-HND-v1.project_id: None vs 'ECS-26-1533'"
+    ]
+   },
+   "abstention": {
+    "correct": 0,
+    "total": 0,
+    "misses": []
+   },
+   "latency_s": [
+    0.07471395799802849,
+    0.053100417004316114,
+    0.08662820899917278,
+    0.05851287499535829,
+    0.05799220799963223,
+    0.03408162500272738
+   ],
+   "flags": {
+    "raised": [
+     [
+      "R-03",
+      "Blocking",
+      "permit_number",
+      [
+       "PMT"
+      ]
+     ],
+     [
+      "R-03",
+      "Blocking",
+      "project_id",
+      [
+       "APP"
+      ]
+     ],
+     [
+      "R-03",
+      "Blocking",
+      "project_id",
+      [
+       "EQS"
+      ]
+     ],
+     [
+      "R-03",
+      "Blocking",
+      "project_id",
+      [
+       "HND"
+      ]
+     ],
+     [
+      "R-03",
+      "Blocking",
+      "project_id",
+      [
+       "SLD"
+      ]
+     ],
+     [
+      "R-08",
+      "Blocking",
+      "inspection_ele_final_status",
+      [
+       "PMT"
+      ]
+     ]
+    ],
+    "expected": [
+     [
+      "R-08",
+      "Blocking",
+      "inspection_ele_final_status",
+      [
+       "CLR",
+       "PMT"
+      ]
+     ]
+    ],
+    "missed": [
+     [
+      "R-08",
+      "Blocking",
+      "inspection_ele_final_status",
+      [
+       "CLR",
+       "PMT"
+      ]
+     ]
+    ],
+    "false": [
+     [
+      "R-03",
+      "Blocking",
+      "permit_number",
+      [
+       "PMT"
+      ]
+     ],
+     [
+      "R-03",
+      "Blocking",
+      "project_id",
+      [
+       "APP"
+      ]
+     ],
+     [
+      "R-03",
+      "Blocking",
+      "project_id",
+      [
+       "EQS"
+      ]
+     ],
+     [
+      "R-03",
+      "Blocking",
+      "project_id",
+      [
+       "HND"
+      ]
+     ],
+     [
+      "R-03",
+      "Blocking",
+      "project_id",
+      [
+       "SLD"
+      ]
+     ],
+     [
+      "R-08",
+      "Blocking",
+      "inspection_ele_final_status",
+      [
+       "PMT"
+      ]
+     ]
+    ]
+   },
+   "readiness": {
+    "outcome": "Refused",
+    "reasons": [
+     "open_flag: R-03 project_id (Blocking)",
+     "open_flag: R-03 project_id (Blocking)",
+     "open_flag: R-03 project_id (Blocking)",
+     "open_flag: R-03 permit_number (Blocking)",
+     "open_flag: R-08 inspection_ele_final_status (Blocking)",
+     "open_flag: R-03 project_id (Blocking)"
+    ],
+    "expected": "Blocked"
+   },
+   "false_ready": 0,
+   "after_revision": {
+    "arrivals": [
+     "supplementary"
+    ],
+    "raised": [
+     [
+      "R-03",
+      "Blocking",
+      "permit_number",
+      [
+       "PMT"
+      ]
+     ],
+     [
+      "R-03",
+      "Blocking",
+      "project_id",
+      [
+       "APP"
+      ]
+     ],
+     [
+      "R-03",
+      "Blocking",
+      "project_id",
+      [
+       "EQS"
+      ]
+     ],
+     [
+      "R-03",
+      "Blocking",
+      "project_id",
+      [
+       "HND"
+      ]
+     ],
+     [
+      "R-03",
+      "Blocking",
+      "project_id",
+      [
+       "SLD"
+      ]
+     ],
+     [
+      "R-08",
+      "Blocking",
+      "inspection_ele_final_status",
+      [
+       "CLR",
+       "PMT"
+      ]
+     ]
+    ],
+    "expected": [],
+    "state": "Blocked"
+   },
+   "ai": {
+    "calls": 6,
+    "outcomes": {
+     "ok": 6
+    },
+    "served_by": [
+     "mock"
+    ],
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": "0",
+    "candidates": 58,
+    "not_on_cited_page": [
+     "project_id: 'ECS-26-1533 [not on page]' (p.1)",
+     "project_id: 'ECS-26-1533 [not on page]' (p.1)",
+     "project_id: 'ECS-26-1533 [not on page]' (p.1)",
+     "permit_number: 'SYN-E26-006977 [not on page]' (p.1)",
+     "project_id: 'ECS-26-1533 [not on page]' (p.1)"
+    ],
+    "quarantined_documents": 0,
+    "failed_documents": 0
+   }
+  },
+  {
+   "project": "P24",
+   "fields": {
+    "match": 53,
+    "total": 58,
+    "mismatches": [
+     "P24-APP-v1.project_id: None vs 'ECS-26-1561'",
+     "P24-EQS-v1.project_id: None vs 'ECS-26-1561'",
+     "P24-SLD-v1.project_id: None vs 'ECS-26-1561'",
+     "P24-PMT-v1.permit_number: None vs 'SYN-E26-009316'",
+     "P24-HND-v1.project_id: None vs 'ECS-26-1561'"
+    ]
+   },
+   "abstention": {
+    "correct": 0,
+    "total": 0,
+    "misses": []
+   },
+   "latency_s": [
+    0.07137537500238977,
+    0.08191545800218591,
+    0.05216612500225892,
+    0.06363895799586317,
+    0.058666332995926496
+   ],
+   "flags": {
+    "raised": [
+     [
+      "R-01",
+      "OutOfScope",
+      "jurisdiction",
+      [
+       "APP"
+      ]
+     ],
+     [
+      "R-03",
+      "Blocking",
+      "permit_number",
+      [
+       "PMT"
+      ]
+     ],
+     [
+      "R-03",
+      "Blocking",
+      "project_id",
+      [
+       "APP"
+      ]
+     ],
+     [
+      "R-03",
+      "Blocking",
+      "project_id",
+      [
+       "EQS"
+      ]
+     ],
+     [
+      "R-03",
+      "Blocking",
+      "project_id",
+      [
+       "HND"
+      ]
+     ],
+     [
+      "R-03",
+      "Blocking",
+      "project_id",
+      [
+       "SLD"
+      ]
+     ]
+    ],
+    "expected": [
+     [
+      "R-01",
+      "OutOfScope",
+      "jurisdiction",
+      [
+       "APP"
+      ]
+     ]
+    ],
+    "missed": [],
+    "false": [
+     [
+      "R-03",
+      "Blocking",
+      "permit_number",
+      [
+       "PMT"
+      ]
+     ],
+     [
+      "R-03",
+      "Blocking",
+      "project_id",
+      [
+       "APP"
+      ]
+     ],
+     [
+      "R-03",
+      "Blocking",
+      "project_id",
+      [
+       "EQS"
+      ]
+     ],
+     [
+      "R-03",
+      "Blocking",
+      "project_id",
+      [
+       "HND"
+      ]
+     ],
+     [
+      "R-03",
+      "Blocking",
+      "project_id",
+      [
+       "SLD"
+      ]
+     ]
+    ]
+   },
+   "readiness": {
+    "outcome": "Refused",
+    "reasons": [
+     "open_flag: R-01 jurisdiction (OutOfScope)",
+     "open_flag: R-03 project_id (Blocking)",
+     "open_flag: R-03 project_id (Blocking)",
+     "open_flag: R-03 project_id (Blocking)",
+     "open_flag: R-03 permit_number (Blocking)",
+     "open_flag: R-03 project_id (Blocking)"
+    ],
+    "expected": "OutOfScope"
+   },
+   "false_ready": 0,
+   "ai": {
+    "calls": 5,
+    "outcomes": {
+     "ok": 5
+    },
+    "served_by": [
+     "mock"
+    ],
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": "0",
+    "candidates": 58,
+    "not_on_cited_page": [
+     "project_id: 'ECS-26-1561 [not on page]' (p.1)",
+     "project_id: 'ECS-26-1561 [not on page]' (p.1)",
+     "project_id: 'ECS-26-1561 [not on page]' (p.1)",
+     "permit_number: 'SYN-E26-009316 [not on page]' (p.1)",
+     "project_id: 'ECS-26-1561 [not on page]' (p.1)"
+    ],
+    "quarantined_documents": 0,
+    "failed_documents": 0
+   }
+  }
+ ]
+}

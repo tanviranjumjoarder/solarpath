@@ -131,6 +131,27 @@ sources:
     accessed: "2026-11-30"
     effective: "Year ending 31 December 2025 (FPL filed 1 April 2026)"
     used_for: "Problem scale: FPL reported 124,449 solar PV interconnections (11,367 more than 2024); 319,068 renewable generation interconnections across all Florida utilities"
+  - id: W17
+    title: "PowerClerk"
+    issuer: Clean Power Research
+    url: https://www.cleanpower.com/powerclerk/
+    accessed: "2026-11-30"
+    effective: "Product page as read on 30 November 2026"
+    used_for: "Alternatives table: utility-side intake and rules-driven workflow for interconnection applications, used by more than 85 utilities and energy agencies; no claim of comparing values across documents"
+  - id: W18
+    title: "Using Amazon Augmented AI for Human Review (Amazon SageMaker AI developer guide)"
+    issuer: Amazon Web Services
+    url: https://docs.aws.amazon.com/sagemaker/latest/dg/a2i-use-augmented-ai-a2i-human-review-loops.html
+    accessed: "2026-11-30"
+    effective: "Guide page as read on 30 November 2026 (A2I no longer open to new customers)"
+    used_for: "Alternatives table: Textract key-value extraction with human review of low-confidence results"
+  - id: W19
+    title: "Scoop Solar home page"
+    issuer: Scoop Solar
+    url: https://www.scoop.solar/
+    accessed: "2026-11-30"
+    effective: "Product page as read on 30 November 2026"
+    used_for: "Alternatives table: installer project stages with owners, checklists and gates; no claim of reading or comparing document values"
   - id: D1
     title: "Discovery call on net-metering application review"
     issuer: "Assistant General Manager (Member Service), Bangladesh Rural Electrification Board; net-metering reviewer and trainer (name withheld)"

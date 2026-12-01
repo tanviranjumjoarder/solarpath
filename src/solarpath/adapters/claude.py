@@ -35,6 +35,8 @@ PRICES = {
     "claude-haiku-5-5": (Decimal("0.10"), Decimal("0.50")),
 }
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
+# Server-side refusal fallback exists for these models only; Claude Haiku 5.5 has none, so it is not sent there.
+FALLBACK_MODELS = frozenset({"claude-opus-5-5", "claude-sonnet-5-5"})
 
 
 @dataclass
@@ -97,16 +99,17 @@ class _Base:
         self.last_call = rec
         import anthropic
 
+        request = {
+            "model": self.model,
+            "max_tokens": max_tokens,
+            "system": system,
+            "messages": [{"role": "user", "content": user}],
+            "output_config": {"effort": "medium", "format": {"type": "json_schema", "schema": schema}},
+        }
+        if self.model in FALLBACK_MODELS:  # on a safety refusal the API re-runs on a fallback model
+            request.update(betas=[FALLBACK_BETA], fallbacks="default")
         try:
-            resp = self.client.beta.messages.create(
-                model=self.model,
-                max_tokens=max_tokens,
-                system=system,
-                messages=[{"role": "user", "content": user}],
-                output_config={"effort": "medium", "format": {"type": "json_schema", "schema": schema}},
-                betas=[FALLBACK_BETA],
-                fallbacks="default",  # on a safety refusal the API re-runs on a fallback model
-            )
+            resp = self.client.beta.messages.create(**request)
         except anthropic.APITimeoutError as e:
             rec.outcome = "timeout"
             raise ProviderTimeout("provider timeout") from e

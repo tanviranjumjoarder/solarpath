@@ -170,7 +170,7 @@ def project_id(app, code: str) -> int:
         return s.scalar(select(Project.id).where(Project.installer_project_id == code))
 
 
-def run(out: Path, video: bool, pause: float) -> None:
+def run(out: Path, video: bool, pause: float, scale: float = 2) -> None:
     shots = out / "screens"
     if shots.exists():
         shutil.rmtree(shots)
@@ -197,7 +197,7 @@ def run(out: Path, video: bool, pause: float) -> None:
 
     with sync_playwright() as p:
         browser = p.chromium.launch(channel="chrome", headless=True)
-        ctx_kw = {"viewport": VIEW, "device_scale_factor": 1}
+        ctx_kw = {"viewport": VIEW, "device_scale_factor": scale}  # stills at 2x print sharply; video size is fixed
         if video:
             ctx_kw |= {"record_video_dir": str(work / "video"), "record_video_size": VIEW}
         ctx = browser.new_context(**ctx_kw)
@@ -345,5 +345,6 @@ if __name__ == "__main__":
     ap.add_argument("--out", default=str(ROOT / "docs" / "demo"))
     ap.add_argument("--no-video", action="store_true")
     ap.add_argument("--pause", type=float, default=2.6, help="seconds each caption stays on screen")
+    ap.add_argument("--scale", type=float, default=2, help="screenshot pixel density (2 = sharp in print)")
     a = ap.parse_args()
-    run(Path(a.out), not a.no_video, a.pause)
+    run(Path(a.out), not a.no_video, a.pause, a.scale)

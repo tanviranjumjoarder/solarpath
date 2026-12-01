@@ -57,6 +57,18 @@ def obs(s, pid, did):
     return {o["field"]: o for o in s.get(f"/projects/{pid}/documents/{did}/observations").json()}
 
 
+def test_haiku_requests_carry_no_refusal_fallback(app_factory):
+    """Claude Haiku 5.5 has no server-side refusal fallback, so the request must not ask for one."""
+    raw = (PACK / "P01/P01-EQS-v1.pdf").read_bytes()
+    FakeClient.pdf = raw
+    app, s, pid, fake = make(app_factory, reader_answer, model="claude-haiku-5-5")
+    upload(s, pid, raw, slot="EQS")
+    app.state.worker.run_pending()
+    kw = fake.calls[0]
+    assert kw["model"] == "claude-haiku-5-5"
+    assert "fallbacks" not in kw and "betas" not in kw
+
+
 def test_request_shape_has_no_tools_one_document_and_untrusted_framing(app_factory, tmp_path):
     raw = (PACK / "P01/P01-EQS-v1.pdf").read_bytes()
     FakeClient.pdf = raw

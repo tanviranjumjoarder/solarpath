@@ -11,30 +11,31 @@ demonstration, and the three optional AI agents, which are not.
 - **Users:** an installer's application coordinator and internal reviewer at checkpoint CP-FINAL (after the city's final
   inspection, before the FPL submission).
 - **Decisions it may influence:** which values a reviewer looks at first. **Decisions it may never make:** accepting a
-  value, closing a flag, accepting readiness, activating a rule pack, or any external submission. The readiness guard
-  ignores AI output entirely; it reads only reviewed values.
+  value, closing a flag, accepting readiness, activating a rule pack, or any external submission. The readiness guard never treats an AI proposal as an approval. It requires human review, current document
+  versions and satisfactory rule outcomes before acceptance.
 
 ## Components
 
 | Component | Status in the demo | Input | Output | Controls |
 |---|---|---|---|---|
 | Deterministic reader (`domain/reader.py`, `lexicon.py`) | **On** (default) | Text of one PDF, one slot | Candidate observations | JSON schema, literal-support check, unit normaliser |
-| ClaudeExtractor (`adapters/claude.py`) | Off | One authorized document, field schema, prompt `extract-1.0` | Candidate observations | Same checks as the reader, plus 30 s timeout, 2 attempts, no tools, untrusted-data framing, price table, USD 2.00 cap |
+| ClaudeExtractor (`adapters/claude.py`) | Off | One authorized document, field schema, prompt `extract-1.0` | Candidate observations | Same checks as the reader, plus 30 s timeout, 2 attempts, no tools, untrusted-data framing, price table, USD 2.00 recorded-cost threshold |
 | ClaudeSlotChecker | Off | Document title and first page | Suggested slot | Suggestion only; a rule-based check runs first |
 | ClaudeExplainer (`domain/explain.py`) | Off (template used) | Rule text and the flag's cited values | Draft explanation | Numbers not in the sources reject the draft; reviewer approval required before it enters a report |
 
 AI is enabled only when both `SOLARPATH_AI=on` and `ANTHROPIC_API_KEY` are set. A model missing from the price table is
-treated as an unknown price and no call is made.
+treated as an unknown price and no call is made. The threshold checks recorded spending before a call; an in-flight call can exceed it. It is not a guaranteed billing ceiling. Runtime AI remains disabled for the submission by author choice; no live evaluation was authorized. See [submission risks and pilot plan](evidence/submission_risks.md).
 
 ## Evaluation
 
 | Measure | Deterministic reader | AI extractor |
 |---|---|---|
 | Exact match on legible fields, 94 development/validation documents | 100% (115 checks, after fixing wrapped-line, banner and two-column bugs) | Not run |
-| Exact match on legible fields, 6 locked acceptance projects (run once) | 366 / 369 (99.2%) | Not run (Condition B) |
+| Exact match on legible fields, 6 locked acceptance projects (run once) | 366 / 369 (99.2%) | Not run live (Condition B; `tools/evaluate_ai.py --live`) |
 | Correct abstention (Unreadable, Ambiguous) | 1 / 1 | Not run |
 | Upload-to-candidates p95, 30 runs | 0.089 s | Not run |
 | Behaviour under malformed output, timeout, refusal, invented value, unknown price, cost cap | n/a | Tested with a fake client: all handled as specified (`tests/app/test_agents.py`) |
+| Invented values on the 6 locked projects (no-network run, one invented value per document) | n/a | 32 of 32 marked Unsupported; 0 of 6 projects wrongly ready ([evaluation_B_mock.md](evidence/evaluation_B_mock.md)). Tests the controls, not model accuracy |
 
 The three acceptance mismatches are all P08 `dc_kw_stated`: the page says "9.88 kW DC" and the reader records that, while
 the oracle stores the computed 9.875 kW. R-04 accepts the difference inside its 0.01 kW tolerance.

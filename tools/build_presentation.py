@@ -170,7 +170,7 @@ notes(s, "Introduce the coordinator's task: decide, before the final FPL submiss
 # ----------------------------------------------------------------------------------------------- 2 problem
 s = new()
 title(s, "Missed details come back as deficiency returns", "Before FPL step 5, a coordinator cross-checks the package by hand")
-stats = [("11,367", "new customer solar systems connected by FPL in 2025, each with a net-metering package (FPSC)"),
+stats = [("11,367", "net increase in FPL's customer solar interconnections during 2025 (FPSC year-end counts)"),
          ("8+", "values compared by eye across 5+ documents: account, address, permit, module count, DC size"),
          ("10", "business days FPL may take to send a deficiency notice; the 30-day clock restarts after the fix")]
 for i, (big, small) in enumerate(stats):
@@ -183,7 +183,8 @@ text(s, 0.95, 5.12, 11.4, 1.5, [[("Discovery call. ", {"bold": True}),
                                  "A net-metering reviewer and trainer at the Bangladesh Rural Electrification Board: "
                                  "incomplete files and values that disagree between documents are the main cause of "
                                  "returned applications. A pre-check helps only if it shows where each value came from "
-                                 "and never approves or rejects anything."]], size=16, color=INK)
+                                 "and never approves or rejects anything. Seven questions, September 2026; full record "
+                                 "in report Table 2. No Florida installer interviewed yet."]], size=16, color=INK)
 footer(s, 2)
 notes(s, "Walk through the real workflow: the city posts the final inspection, the coordinator gathers five or more "
          "documents and compares values by eye. Each miss becomes an FPL return for deficiencies. Scale: FPL went from "
@@ -194,11 +195,11 @@ notes(s, "Walk through the real workflow: the city posts the final inspection, t
 
 # ----------------------------------------------------------------------------------------------- 3 value + originality
 s = new()
-title(s, "A pre-check that cites, never decides", "Value for coordinators and reviewers, and what a checklist, the FPL portal or a PDF chatbot cannot do")
+title(s, "A pre-check that cites, never decides", "One combination at one step; six named alternatives are compared, with sources, in report Table 4")
 cards = [("1", "Every value is a citation", "Each candidate keeps its page and character span. A value not literally "
                                             "on its page becomes Unsupported."),
-         ("2", "Rules are versioned data", "14 sourced rules in RP-1.0. A new city or utility is a new rule pack, "
-                                           "activated by a second person."),
+         ("2", "Rules are versioned data", "14 sourced rules in RP-1.0, changed only by two people. Another utility "
+                                           "needs updated rules, mappings and validation."),
          ("3", "Uncertainty stays visible", "Missing, Unreadable, Ambiguous and NeedsConfirmation never turn into "
                                             "Pass. Conflicts keep both sources."),
          ("4", "People keep the decision", "Only a reviewer accepts readiness, through a guard that re-checks "
@@ -211,9 +212,10 @@ for i, (n, h, d) in enumerate(cards):
     text(s, x + 1.05, y + 0.85, 4.6, 1.2, d, size=15, color=INK)
 footer(s, 3)
 notes(s, "Stakeholder value: the coordinator sees gaps and owners before submission; the reviewer sees the source "
-         "next to every value; the customer waits through fewer correction cycles. Originality: the alternatives "
-         "table in the report compares a spreadsheet, the FPL portal, SolarAPP+, a generic chatbot and an installer CRM.",
-      "Report Section 2, Table 2 (alternatives); registers/rule_pack/RP-1.0.yaml")
+         "next to every value. Fewer correction cycles is a goal, not a measured result. Originality: report Table 4 "
+         "compares the city checklist, FPL's own review, SolarAPP+, PowerClerk, Amazon Textract with A2I and Scoop "
+         "Solar, each from its own documentation. None is a direct replacement; the combination is what is new.",
+      "Report Section 2, Table 4 (alternatives with sources); registers/rule_pack/RP-1.0.yaml")
 
 # ----------------------------------------------------------------------------------------------- 4 architecture
 s = new()
@@ -231,7 +233,7 @@ notes(s, "Point to the boxes top to bottom: people, workbench, access control, t
          "points, the reader and the optional AI adapter, then the stores. Microservices and a serverless pipeline were "
          "considered and rejected because the readiness guard needs one transaction over documents, decisions and flags. "
          "The one documented deviation is DV-01: the domain imports the database classes.",
-      "Report Section 6, Figure 5, Tables 8-10; docs/decisions.md ADR-01 to ADR-09")
+      "Report Section 6, Figure 5, Tables 10-12; docs/decisions.md ADR-01 to ADR-09")
 
 # ----------------------------------------------------------------------------------------------- 5 workflow
 s = new()
@@ -291,10 +293,10 @@ notes(s, "Four exception paths: missing evidence, conflicting values plus wrong 
 # ----------------------------------------------------------------------------------------------- 8 validation
 s = new()
 title(s, "Validation evidence, read from the test output", "Final run, 30 Nov 2026, macOS + Chrome; CI on Linux")
-stats = [("379", "tests passed", "2 skipped (source cache), 0 failed"),
+stats = [("384", "tests passed", "2 skipped (source cache), 0 failed"),
          ("96.7%", "domain coverage", "80% gate"),
-         ("99.2%", "values matched", "366 of 369 on the 6 locked projects"),
-         ("0", "false-ready", "of 6 locked projects"),
+         ("99.2%", "field agreement", "366 of 369 values, synthetic test data"),
+         ("0", "false-ready outcomes", "across 6 synthetic test projects"),
          ("12/12", "planted bugs caught", "guard, access, rules, states"),
          ("0.09 s", "p95 upload → candidates", "target 5 s, 30 runs")]
 for i, (big, mid, small) in enumerate(stats):
@@ -328,11 +330,11 @@ text(s, 7.5, 2.75, 5.0, 2.7, [
     [("NFR-11: ", {"bold": True}), "the P20 source-set difference above"],
     [("NFR-14: ", {"bold": True}), "prompt and model changes logged by hand"],
     [("NFR-18: ", {"bold": True}), "Dockerfile provided, not executed"],
-    ["The other 13 NFRs are met with measured evidence."]], size=15, spacing=10)
+    ["The other 13 are met within the tested prototype scope."]], size=15, spacing=10)
 footer(s, 9)
 notes(s, "Do not hide the misses. Explain why the evaluation was not re-run after looking at the results. The full "
-         "18-row NFR table with evidence is Table 15 in Section 9 of the report.",
-      "docs/evidence/evaluation_notes.md; docs/bug_log.md; report Section 9, Table 15")
+         "18-row NFR table with evidence is Table 17 in Section 9 of the report.",
+      "docs/evidence/evaluation_notes.md; docs/bug_log.md; report Section 9, Table 17")
 
 # ----------------------------------------------------------------------------------------------- 10 AI
 s = new()
@@ -345,7 +347,7 @@ text(s, 0.95, 2.75, 5.3, 3.9, [
     "One document per call, no tools, untrusted-data framing",
     "Output must pass schema and literal-support checks",
     "Unknown price stops the call; USD 2.00 cap",
-    "Tested with a fake client only: live accuracy unmeasured"], size=15, spacing=8)
+    "No-network run: 32 of 32 invented values caught; live accuracy not yet measured"], size=15, spacing=8)
 rect(s, 6.75, 1.95, 5.95, 4.75, TINT)
 text(s, 7.1, 2.15, 5.3, 0.5, "In development", size=20, font=HEAD, bold=True, color=DARK)
 text(s, 7.1, 2.75, 5.3, 3.9, [
@@ -364,7 +366,7 @@ notes(s, "Separate AI inside the product from AI used to build it. The 33-class 
 s = new()
 title(s, "Planned versus implemented", "The Assignment 2 design was built; these are the deliberate changes")
 rows = [("HTMX partial updates", "Server forms + one small JS file", "Fewer dependencies; works without JS"),
-        ("Condition B (GenAI) evaluation", "Adapter built, fake-client tested", "No approved key or budget"),
+        ("Condition B (GenAI) evaluation", "Tool built; no-network run done", "Live run needs a paid key"),
         ("Domain imports nothing from db", "Declared deviation DV-01", "A test pins the boundary that matters"),
         ("Deadline monitor service", "Escalations computed on read", "Same behaviour on one machine"),
         ("P12 walkthrough demo", "DEMO-P12 + trace command", "Added in the final pass"),
@@ -389,9 +391,9 @@ for i in range(len(rows) + 1):
                 r.font.color.rgb = WHITE if i == 0 else INK
 footer(s, 11)
 notes(s, "Each change either simplified the prototype without weakening a requirement, or needed something the "
-         "course setting does not provide. RP-1.1 cannot be applied silently because the acceptance set was evaluated "
-         "against RP-1.0.",
-      "Report Section 7, Table 13; docs/change_log.md")
+         "course setting does not provide. RP-1.1 was deferred to keep the evaluated baseline: the locked test measured "
+         "RP-1.0, so RP-1.1 needs its own evaluation.",
+      "Report Section 7, Table 15; docs/change_log.md")
 
 # ----------------------------------------------------------------------------------------------- 12 limits
 s = new()
