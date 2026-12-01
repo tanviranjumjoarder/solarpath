@@ -44,7 +44,7 @@ Do not hide the misses. Explain why the evaluation was not re-run after looking 
 Sources: docs/evidence/evaluation_notes.md; docs/bug_log.md; report Sections 5 and 10
 
 SLIDE 10: AI assists; people stay accountable
-Separate AI inside the product from AI used to build it. The 33-class rule-free draft was rejected but exposed two classes missing from CLS-02. Verify the model name, SDK contract and prices before any paid call.
+Separate AI inside the product from AI used to build it. The 33-class rule-free draft was rejected but exposed two classes missing from CLS-02. The one live run used Gemini (gemini-3.5-flash-lite) on a free-tier key with a USD 2 budget: 284 of 369 values exact against 366 for the rules, no value off its cited page, no project wrongly ready. Most misses dropped a qualifier such as "(fictional)"; 20 numbers came back empty.
 
 Sources: docs/ai_log.md; docs/model_card.md; docs/codepath_lessons_applied.md; tests/app/test_agents.py
 
@@ -54,7 +54,7 @@ Each change either simplified the prototype without weakening a requirement, or 
 Sources: Report Section 11, Table 15; docs/change_log.md
 
 SLIDE 12: Limitations and next steps
-Next steps are ordered by risk: real users and documents first, then the stricter rules, then live AI.
+Next steps are ordered by risk: real users and documents first, then the stricter rules, then more AI runs. The live Gemini run is one model, six synthetic projects and three public documents. On the scanned diagram a computed module total (19) passed the source check because 19 appears in a date; the reviewer is still the control.
 
 Sources: Report Section 13
 

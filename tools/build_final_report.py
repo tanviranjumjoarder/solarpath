@@ -8,9 +8,11 @@ PlantUML exports in models/exports and the screenshots recorded by tools/record_
 """
 from __future__ import annotations
 
+import ast
 import html
 import json
 import re
+import statistics
 import subprocess
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -105,6 +107,34 @@ def cond_b() -> dict:
     for key, name in (("live", "evaluation_B.json"), ("mock", "evaluation_B_mock.json")):
         f = EV / name
         out[key] = json.loads(f.read_text())["summary"] if f.exists() else None
+    return out
+
+
+def live_ai() -> dict | None:
+    """The one live run (tools/run_live_gemini.py): Condition B misses sorted by kind, timing, and the
+    real-format documents read by the same model."""
+    f, g = EV / "evaluation_B.json", EV / "realformat_live.json"
+    if not f.exists():
+        return None
+    data = json.loads(f.read_text())
+    kinds = {"shortened": 0, "empty": 0, "other": 0}
+    for proj in data["projects"]:
+        for m in proj["fields"]["mismatches"]:
+            found, expected = (ast.literal_eval(x) for x in m.split(": ", 1)[1].split(" vs ", 1))
+            if found is None:
+                kinds["empty"] += 1
+            elif str(found).rstrip(".") in str(expected):
+                kinds["shortened"] += 1
+            else:
+                kinds["other"] += 1
+    lat = sorted(x for proj in data["projects"] for x in proj["latency_s"])
+    out = {**data["summary"], "kinds": kinds, "p95": round(lat[max(0, int(0.95 * len(lat)) - 1)], 1),
+           "median": round(statistics.median(lat), 1), "rf": None}
+    if g.exists():
+        res = {r["id"]: r for r in json.loads(g.read_text())["results"] if "skipped" not in r}
+        out["rf"] = {k: {"correct": r["score"]["correct"], "labelled": len(r["score"]["fields"]),
+                         "unsupported": len(r["not_on_cited_page"])} for k, r in res.items()}
+        out["rf_cost"] = json.loads(g.read_text())["spent_usd"]
     return out
 
 
@@ -443,6 +473,35 @@ def tight(name: str, box: tuple[int, int, int, int], caption: str, scale: float 
     return fig(crop(f"docs/demo/screens/{name}", box), caption, width=f"{width}%")
 
 
+LIVE = live_ai()
+
+
+def live_text(short: bool = False) -> str:
+    """One paragraph on the live Gemini run, written from the evidence files."""
+    L = LIVE
+    k, rf = L["kinds"], L["rf"] or {}
+    miss = L["field_exact_match"][1] - L["field_exact_match"][0]
+    rf1, rf2 = rf.get("RF1"), rf.get("RF2")
+    text = (f"<b>Live AI evaluation.</b> On 1 December 2026 I ran Google’s {L['model']} once, with prompts and rules "
+            f"unchanged, on the six locked projects ({L['ai_calls']} calls; USD {float(L['cost_usd']):.3f} at list price, "
+            f"free tier). It matched {L['field_exact_match'][0]} of {L['field_exact_match'][1]} values exactly "
+            f"(rule-based reader: 366). Of the {miss} misses, {k['shortened']} dropped a qualifier or full stop "
+            f"(“SYNMOD” for “SYNMOD (fictional)”), {k['empty']} left a count or kW value empty, and {k['other']} kept "
+            f"the printed 9.88 kW. No value cited a page it was not on, "
+            + ("no project was" if not L["false_ready"] else f"{say(L['false_ready'])} projects were")
+            + f" wrongly marked ready, and {say(L['call_outcomes'].get('http_error', 0))} HTTP errors succeeded on the "
+            "worker’s second try. ")
+    if rf1 and rf2:
+        text += (f"On the public plan set it read {rf1['correct']} of {rf1['labelled']} labelled values (rule-based: 0). "
+                 f"On the scanned diagram the source check marked {say(rf2['unsupported'])} values Unsupported, but a "
+                 "module total of 19, added up from strings of 10 and 9, passed because “19” appears in a date on the "
+                 "page; reviewer acceptance remains the control. ")
+    if not short:
+        text += (f"Upload-to-values time was median {L['median']} s and p95 {L['p95']} s with calls spaced 5 s apart "
+                 "for the free tier. One model and six synthetic projects do not establish production accuracy.")
+    return text
+
+
 def h2(num: int, title: str) -> str:
     return f'<h2><span class="num">{num}</span>{title}</h2>'
 
@@ -450,14 +509,9 @@ def h2(num: int, title: str) -> str:
 def build_detailed_html() -> str:
     perf, a11y, ai = E["perf"], E["a11y"], E["ai"]
     b = cond_b()
-    if b["live"]:
-        L = b["live"]
-        ai_eval = (f"<p><b>Live AI evaluation.</b> I ran the AI reader ({L['model']}) once on the six locked test projects "
-                   f"with {code('tools/evaluate_ai.py')}, through the same checks and scoring as the rule-based reader. "
-                   f"It read {L['field_exact_match'][0]} of {L['field_exact_match'][1]} values correctly. "
-                   f"{L['not_on_cited_page']} values it proposed were not on their cited page and were marked "
-                   f"Unsupported. {L['false_ready']} projects were wrongly marked ready. The run made {L['ai_calls']} "
-                   f"calls and cost USD {L['cost_usd']}. Every failure is listed in docs/evidence/evaluation_B.md.</p>")
+    if b["live"] and LIVE:
+        ai_eval = (f"<p>{live_text()} {code('tools/run_live_gemini.py')} reproduces the run; every miss is listed in "
+                   "docs/evidence/evaluation_B.md and docs/evidence/realformat_live.md.</p>")
     else:
         M = b["mock"]
         ai_eval = ("<p><b>AI evaluation.</b> The AI reader has not run against a live model, because that needs a provider "
@@ -734,8 +788,7 @@ def build_detailed_html() -> str:
 """)
     add(table(["Assignment 2 plan", "What I built", "Why"], [
         ["HTMX for page updates", "Plain forms and one small script", "Fewer parts, and everything works with the keyboard"],
-        ["Test the AI extractor live", "Built; tested with a fake model and a no-network evaluation run", "No paid "
-         "API key. tools/evaluate_ai.py is ready for the live run"],
+        ["Test the AI extractor live", "Built; one live Gemini run", "Free-tier key; other providers tested offline"],
         ["A separate deadline service", "Overdue items worked out when the queue loads", "Same result on one machine; "
                                                                                        "easy to test"],
         ["Business logic never reads the database layer", "It does (deviation DV-01)", "Extra wrapper code added "
@@ -821,13 +874,13 @@ def build_detailed_html() -> str:
         ["NFR-05 Human authority", "Reviewer guard tests; 0 false-ready out of 6 synthetic projects", "Real-use outcomes", "Met"],
         ["NFR-06 Usability", "Keyboard use; 0 automated accessibility violations", "Study with real users; screen "
          "reader test", "Met"],
-        ["NFR-07 Response time", f"Reader p95 {perf['NFR-07']['p95']} s", "AI reader timing (live run)", "Partly"],
+        ["NFR-07 Response time", f"Reader p95 {perf['NFR-07']['p95']} s", "AI p95 6.5 s with free-tier pacing (target 5 s)", "Partly"],
         ["NFR-08 Report time", f"p95 {perf['NFR-08']['p95']} s", "Large real packages", "Met"],
         ["NFR-09 Reliability", "Two tries, then Failed; stopped jobs resume", "Long-running use", "Met"],
-        ["NFR-10 Reading quality", "Reader 99.2% on synthetic data", "AI reader accuracy (live run); real documents",
-         "Partly"],
+        ["NFR-10 Reading quality", "Reader 99.2%, Gemini 77.0% on synthetic data; Gemini 7 of 8 on a real plan set",
+         "Real installer documents", "Partly"],
         ["NFR-11 Flag quality", "0 false-ready; one source difference on P20", "Real packages", "Partly"],
-        ["NFR-12 AI controls", "No tools, spend threshold, call log; 32 of 32 planted values caught", "Live model behaviour",
+        ["NFR-12 AI controls", "No tools, spend threshold, call log; 32 of 32 planted values caught; live run 0 off-page", "A computed total on a scan",
          "Met"],
         ["NFR-13 Retention", "Project rows/files removed; one tombstone retained", "Copies in user-managed backups", "Met"],
         ["NFR-14 Controlled change", "Two-person rule change; prompt changes logged by hand", "Automated prompt-change "
@@ -865,7 +918,7 @@ plan-set values entered by a reviewer, the unchanged RP-1.0 rules reported “{R
     # ---------------------------------------------------------------- 11 limits
     add(h2(11, "Limitations and Next Steps"))
     add("""
-<p>The 125 PDFs share one generator and known layouts; real-document accuracy and live-AI performance are untested. Florida application/return volumes and time savings remain unknown, with no US installer trial. This single-computer prototype covers Boca Raton/FPL Tier 1, lacks production login protection and has not been tested in Docker.</p>
+<p>The 125 PDFs share one generator and known layouts; real installer accuracy is untested, and one live AI run (Section 8) is a small sample. Florida application/return volumes and time savings remain unknown, with no US installer trial. This single-computer prototype covers Boca Raton/FPL Tier 1, lacks production login protection and has not been tested in Docker.</p>
 <p><b>Next steps:</b> (1) interview two US installers and time reviews on authorized documents; (2) validate RP-1.1 through the two-person release process; (3) evaluate a verified AI model within budget; (4) add production login/hosting if a pilot needs them.</p>
 """)
 
@@ -948,7 +1001,7 @@ def build_html() -> str:
                    f"by a reviewer, the unchanged rules reported “{R['r04']}”; the published plan set does contain that "
                    f"mismatch. {say(R['unparseable']).capitalize()} printed values (“7.84 kWp”, “320W”) fail the unit parser as written. "
                    f"See {link('docs/evidence/realformat.md', 'real-format results')}.</p>")
-        rf_limit = (f"On {say(R['docs'])} public real-format documents the reader found {R['correct']} of {R['labelled']} "
+        rf_limit = (f"On {say(R['docs'])} public real-format documents the rule-based reader found {R['correct']} of {R['labelled']} "
                     f"labelled values and invented {R['invented']}.")
     else:
         rf_text, rf_limit = "", ""
@@ -1068,18 +1121,18 @@ Anthropic, Google Gemini or any OpenAI-compatible model, including one running l
 provider's own key enables them, and SolarPath never changes provider or model after a failure. All three use the same
 prompts and checks. Source validation rejects unsupported values; explanations with unsupported numbers fall back to a
 template. AI cannot accept readiness. The mock evaluation caught all 32 planted unsupported values with zero false-ready
-outcomes across six projects. This tests controls, not model accuracy. Live AI stays off by author choice; no live-model evaluation was run.
-The spend threshold checks recorded cost, not a guaranteed billing ceiling.</p>
+outcomes across six projects. The spend threshold checks recorded cost, not a guaranteed billing ceiling.</p>
+<p>{live_text(short=True)}See {link('docs/evidence/evaluation_B.md','live results')}.</p>
 <p><b>Development AI.</b> I reviewed Claude Code and ChatGPT drafts of code, tests, diagrams and text. Rejected outputs
 included a 12 kW threshold where the source specifies 10 kW AC and a 33-class model that exposed two missing classes.
 {link('docs/ai_log.md','The AI log')} records material assistance and revisions; {link('docs/model_card.md','the model card')}
 describes controls and limitations.</p>
 {tables[18]}
 <p><b>Limits and next steps.</b> All 125 PDFs share one generator and known layouts. {rf_limit} Real-installer
-accuracy, live-AI performance and time savings are unproven; no US installer trial has occurred. The prototype lacks production login
-protection and Docker validation. Next: run the AI reader on the real-format documents; accept units such as
+accuracy and time savings are unproven; no US installer trial has occurred. The prototype lacks production login
+protection and Docker validation. Next: accept units such as
 “kWp” and “320W” with new held-out validation; interview two US installers and time authorized reviews; validate RP-1.1 through
-two-person release; evaluate a verified AI model within budget; add hosting/security if a pilot needs them.
+two-person release; repeat the AI run on more models and real packages; add hosting/security if a pilot needs them.
 See {link("docs/evidence/submission_risks.md", "risk controls and planned pilot")} for measures and stop conditions.</p>''')
 
     page('9. References and supporting evidence', f'''

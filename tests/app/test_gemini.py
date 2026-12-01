@@ -145,3 +145,18 @@ def test_invented_value_is_unsupported_and_provenance_is_saved(monkeypatch, app_
     with sqlite3.connect(tmp_path / "solarpath.db") as db:
         model, outcome = db.execute("select model, outcome from ai_call").fetchone()
     assert model == gemini.DEFAULT_MODEL and outcome == "ok"
+
+
+def test_optional_pacing_spaces_calls_without_retrying(monkeypatch):
+    client, calls = client_for(monkeypatch)
+    waits = []
+    monkeypatch.setattr(gemini.time, "sleep", waits.append)
+    monkeypatch.setattr(gemini, "_last_call_at", 0.0)
+    monkeypatch.setenv("SOLARPATH_AI_MIN_INTERVAL_S", "5")
+    ext = gemini.GeminiExtractor(client=client)
+    extract(ext)
+    extract(ext)
+    assert len(calls) == 2 and len(waits) == 1 and 0 < waits[0] <= 5
+    monkeypatch.setenv("SOLARPATH_AI_MIN_INTERVAL_S", "not a number")
+    extract(ext)
+    assert len(waits) == 1

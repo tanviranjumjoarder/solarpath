@@ -1,0 +1,215 @@
+{
+ "results": [
+  {
+   "id": "RF1",
+   "title": "Unbound Solar residential permit plan set example (2021-05-17), 14 sheets",
+   "url": "https://resources.unboundsolar.com/hubfs/Permit%20Plan/unbound-solar-permit-plan-example,%202021-05-17.pdf",
+   "slot": "EQS",
+   "pages": 14,
+   "pages_without_text": 4,
+   "upload_check": "accepted",
+   "reader": "AI: gemini/gemini-3.5-flash-lite",
+   "error": "",
+   "score": {
+    "fields": [
+     {
+      "field": "module_make",
+      "expected": "Heliene",
+      "page": 7,
+      "found": "Heliene",
+      "verdict": "correct"
+     },
+     {
+      "field": "module_model",
+      "expected": "60M-320",
+      "page": 7,
+      "found": "60M-320",
+      "verdict": "correct"
+     },
+     {
+      "field": "module_w",
+      "expected": "320W",
+      "page": 7,
+      "found": "320W",
+      "verdict": "correct"
+     },
+     {
+      "field": "module_count",
+      "expected": "28",
+      "page": 7,
+      "found": "28",
+      "verdict": "correct"
+     },
+     {
+      "field": "dc_kw_stated",
+      "expected": "7.84 kWp",
+      "page": 1,
+      "found": "7.84",
+      "verdict": "wrong"
+     },
+     {
+      "field": "inverter_make",
+      "expected": "ENPHASE",
+      "page": 7,
+      "found": "ENPHASE",
+      "verdict": "correct"
+     },
+     {
+      "field": "inverter_model",
+      "expected": "M250-60-2LL-S22-IG",
+      "page": 7,
+      "found": "M250-60-2LL-S22-IG",
+      "verdict": "correct"
+     },
+     {
+      "field": "inverter_count",
+      "expected": "28",
+      "page": 7,
+      "found": "28",
+      "verdict": "correct"
+     }
+    ],
+    "correct": 7,
+    "missing": 0,
+    "wrong": 1,
+    "unlabelled_values": [
+     {
+      "field": "inverter_ac_kw",
+      "found": "250W",
+      "page": 7
+     },
+     {
+      "field": "inverter_type",
+      "found": "MICROINVERTER",
+      "page": 7
+     },
+     {
+      "field": "inverter_ul1741",
+      "found": "UL 1741 CERTIFIED",
+      "page": 1
+     },
+     {
+      "field": "inverter_utility_interactive",
+      "found": "UTILITY-INTERACTIVE",
+      "page": 2
+     }
+    ]
+   },
+   "not_on_cited_page": [],
+   "cost_usd": "0.0080197",
+   "unit_check": [
+    {
+     "field": "module_w",
+     "raw": "320W",
+     "parsed": "Unparseable"
+    },
+    {
+     "field": "dc_kw_stated",
+     "raw": "7.84 kWp",
+     "parsed": "Unparseable"
+    }
+   ],
+   "not_in_text_layer": []
+  },
+  {
+   "id": "RF2",
+   "title": "Seattle City Light solar one-line diagram example (scanned, 1 sheet)",
+   "url": "https://www.seattle.gov/documents/departments/citylight/solar_one_line_example.pdf",
+   "slot": "SLD",
+   "pages": 1,
+   "pages_without_text": 0,
+   "upload_check": "accepted",
+   "reader": "AI: gemini/gemini-3.5-flash-lite",
+   "error": "",
+   "score": {
+    "fields": [
+     {
+      "field": "module_model",
+      "expected": "HiA-S365HI",
+      "page": 1,
+      "found": "HiA-365HI",
+      "verdict": "wrong"
+     },
+     {
+      "field": "inverter_model",
+      "expected": "SE6000H-US",
+      "page": 1,
+      "found": "SOLAREDGE SE6000H-US",
+      "verdict": "wrong"
+     }
+    ],
+    "correct": 0,
+    "missing": 0,
+    "wrong": 2,
+    "unlabelled_values": [
+     {
+      "field": "array_config",
+      "found": "(I) STRING OF IO HYUNDAI HiA-365HI MODULES\n(I) S-TRING OF 9 HYUNDAI HiA-365HI MODULES",
+      "page": 1
+     },
+     {
+      "field": "dc_kw_stated",
+      "found": "6.93",
+      "page": 1
+     },
+     {
+      "field": "interconnection_point",
+      "found": "SOLAR CIRCUIT CONNECTED INTO EXISTING 200A MAIN SERVICE PANEL WITH NEW 2P40A SOLAR BREAKER (OCPD) TO BE INSTALLED AT OPPOSITE END OF BUSS BAR FROM OCPD PROTECTING THE BUSS",
+      "page": 1
+     },
+     {
+      "field": "module_count",
+      "found": "19",
+      "page": 1
+     }
+    ]
+   },
+   "not_on_cited_page": [
+    "array_config: '(I) STRING OF IO HYUNDAI HiA-365HI MODULES\\n(I) S-TRING OF 9 HYUNDAI HiA-365HI MODULES' (p.1)",
+    "dc_kw_stated: '6.93' (p.1)",
+    "interconnection_point: 'SOLAR CIRCUIT CONNECTED INTO EXISTING 200A MAIN SERVICE PANEL WITH NEW 2P40A SOLAR BREAKER (OCPD) TO BE INSTALLED AT OPPOSITE END OF BUSS BAR FROM OCPD PROTECTING THE BUSS' (p.1)"
+   ],
+   "cost_usd": "0.0023667",
+   "unit_check": [],
+   "not_in_text_layer": [
+    {
+     "field": "module_count",
+     "note": "two strings of 10 and 9 modules; the total 19 is not printed"
+    },
+    {
+     "field": "dc_kw_stated",
+     "note": "6.94 kW is printed, but the scan's text layer garbles it"
+    }
+   ]
+  },
+  {
+   "id": "RF3",
+   "title": "FPL Interconnection Agreement for Customer-Owned Renewable Generation, Tier 1 (blank form, 6 pages)",
+   "url": "https://www.fpl.com/content/dam/fplgp/us/en/clean-energy/net-metering/pdfs/net-metering-tier1.pdf",
+   "slot": "APP",
+   "pages": 6,
+   "pages_without_text": 0,
+   "upload_check": "accepted",
+   "reader": "AI: gemini/gemini-3.5-flash-lite",
+   "error": "",
+   "score": {
+    "fields": [],
+    "correct": 0,
+    "missing": 0,
+    "wrong": 0,
+    "unlabelled_values": [
+     {
+      "field": "utility",
+      "found": "FLORIDA POWER & LIGHT COMPANY",
+      "page": 1
+     }
+    ]
+   },
+   "not_on_cited_page": [],
+   "cost_usd": "0.0036996",
+   "unit_check": [],
+   "not_in_text_layer": []
+  }
+ ],
+ "spent_usd": "0.0140860"
+}

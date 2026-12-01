@@ -293,7 +293,7 @@ notes(s, "Four exception paths: missing evidence, conflicting values plus wrong 
 # ----------------------------------------------------------------------------------------------- 8 validation
 s = new()
 title(s, "Validation evidence, read from the test output", "Final run, 1 Dec 2026, macOS + Chrome; Linux CI run 46699012662 passed")
-stats = [("420", "tests passed", "2 skipped (source cache), 0 failed"),
+stats = [("421", "tests passed", "2 skipped (source cache), 0 failed"),
          ("96.8%", "domain coverage", "80% gate"),
          ("99.2%", "field agreement", "366 of 369 values, synthetic test data"),
          ("0", "false-ready outcomes", "across 6 synthetic test projects"),
@@ -326,7 +326,7 @@ text(s, 0.6, 1.95, 6.2, 4.8, left, size=15, spacing=12)
 rect(s, 7.15, 1.95, 5.55, 3.55, AMBER_SOFT)
 text(s, 7.5, 2.15, 5.0, 0.5, "Partly met NFRs", size=20, font=HEAD, bold=True, color=DARK)
 text(s, 7.5, 2.75, 5.0, 2.7, [
-    [("NFR-07 / NFR-10: ", {"bold": True}), "GenAI extractor not run (no live key)"],
+    [("NFR-07 / NFR-10: ", {"bold": True}), "live Gemini: p95 6.5 s; 77% exact on synthetic"],
     [("NFR-11: ", {"bold": True}), "the P20 source-set difference above"],
     [("NFR-14: ", {"bold": True}), "prompt and model changes logged by hand"],
     [("NFR-18: ", {"bold": True}), "Dockerfile provided, not executed"],
@@ -347,7 +347,8 @@ text(s, 0.95, 2.75, 5.3, 3.9, [
     "One document per call, no tools, untrusted-data framing",
     "Output must pass schema and literal-support checks",
     "Unknown price stops the call; USD 2.00 cap",
-    "No-network run: 32 of 32 invented values caught; live accuracy not yet measured"], size=15, spacing=8)
+    "Live Gemini: 284 of 369 exact, 0 off-page, 0 false-ready"],
+    size=15, spacing=8)
 rect(s, 6.75, 1.95, 5.95, 4.75, TINT)
 text(s, 7.1, 2.15, 5.3, 0.5, "In development", size=20, font=HEAD, bold=True, color=DARK)
 text(s, 7.1, 2.75, 5.3, 3.9, [
@@ -359,14 +360,14 @@ text(s, 7.1, 2.75, 5.3, 3.9, [
      size=15, spacing=8)
 footer(s, 10)
 notes(s, "Separate AI inside the product from AI used to build it. The 33-class rule-free draft was rejected but "
-         "exposed two classes missing from CLS-02. Verify the model name, SDK contract and prices before any paid call.",
+         "exposed two classes missing from CLS-02. The one live run used Gemini on a free-tier key, budget USD 2.",
       "docs/ai_log.md; docs/model_card.md; docs/codepath_lessons_applied.md; tests/app/test_agents.py")
 
 # ----------------------------------------------------------------------------------------------- 11 planned vs implemented
 s = new()
 title(s, "Planned versus implemented", "The Assignment 2 design was built; these are the deliberate changes")
 rows = [("HTMX partial updates", "Server forms + one small JS file", "Fewer dependencies; works without JS"),
-        ("Condition B (GenAI) evaluation", "Tool built; no-network run done", "Live run needs a paid key"),
+        ("Condition B (GenAI) evaluation", "One live Gemini run + no-network run", "Free-tier key; prompts unchanged"),
         ("Domain imports nothing from db", "Declared deviation DV-01", "A test pins the boundary that matters"),
         ("Deadline monitor service", "Escalations computed on read", "Same behaviour on one machine"),
         ("P12 walkthrough demo", "DEMO-P12 + trace command", "Added in the final pass"),
@@ -401,20 +402,21 @@ title(s, "Limitations and next steps", "Honest scope of a bounded course prototy
 text(s, 0.6, 1.95, 6.0, 4.8, [
     [("Synthetic benchmark. ", {"bold": True}), "On 3 public real-format documents the reader found 0 of 10 values, "
      "invented none; with reviewer entry, R-04 caught a real 7.84 vs 8.96 kW mismatch."],
-    [("No live AI evaluation. ", {"bold": True}), "Fake-client and no-network tests only."],
+    [("One live AI run. ", {"bold": True}), "Gemini left 20 numbers empty; a computed 19 passed on a scan."],
     [("One discovery call. ", {"bold": True}), "No US installer has used it; time savings are a hypothesis."],
     [("Local deployment. ", {"bold": True}), "No production auth, hosting or Docker run."],
     [("RP-1.0 scope. ", {"bold": True}), "Boca Raton, FPL Tier 1 only."]], size=16, spacing=12)
 for i, step in enumerate(["Trial with two US installers on authorized documents; measure review time",
                           "Release RP-1.1 through FR-23 with new acceptance evidence",
-                          "Run the AI reader live (e.g. Gemini) on the locked and real-format sets",
+                          "Repeat the AI run on more models and real installer packages",
                           "Production authentication and hosting only if a pilot needs them"]):
     y = 1.95 + i * 1.18
     badge(s, 7.0, y + 0.08, str(i + 1), fill=AMBER)
     text(s, 7.75, y + 0.1, 5.0, 1.0, step, size=16, color=INK)
 footer(s, 12)
-notes(s, "Next steps are ordered by risk: real users and documents first, then the stricter rules, then live AI.",
-      "Report Section 8; docs/evidence/realformat.md")
+notes(s, "Next steps are ordered by risk: real users and documents first, then the stricter rules, then more AI runs. "
+         "The live Gemini run is one model, six synthetic projects and three public documents.",
+      "Report Section 8; docs/evidence/realformat.md; docs/evidence/evaluation_B.md")
 
 # ----------------------------------------------------------------------------------------------- 13 run it
 s = new(dark=True)

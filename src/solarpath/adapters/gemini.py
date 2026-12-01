@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+import time
 from decimal import Decimal
 
 import httpx
@@ -18,6 +19,21 @@ from . import claude
 DEFAULT_MODEL = "gemini-3.5-flash-lite"
 PRICES = {DEFAULT_MODEL: (Decimal("0.30"), Decimal("2.50"))}
 TIMEOUT_S = 30.0
+_last_call_at = 0.0
+
+
+def _pace() -> None:
+    """Keep free-tier keys under their requests-per-minute limit: wait SOLARPATH_AI_MIN_INTERVAL_S seconds
+    between calls (default 0, no wait). Pacing replaces retries; a 429 is still recorded, never retried."""
+    global _last_call_at
+    try:
+        gap = max(0.0, min(float(os.environ.get("SOLARPATH_AI_MIN_INTERVAL_S", "0")), 60.0))
+    except ValueError:
+        gap = 0.0
+    wait = _last_call_at + gap - time.monotonic()
+    if wait > 0:
+        time.sleep(wait)
+    _last_call_at = time.monotonic()
 
 
 def price_known(model: str) -> bool:
@@ -47,6 +63,7 @@ class _GeminiBase:
         }
         # A fixed HTTPS host; credentials go in a header, never in URLs or application logs.
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.model}:generateContent"
+        _pace()
         try:
             if self._client is None:
                 with httpx.Client(timeout=TIMEOUT_S, follow_redirects=False) as client:

@@ -7,6 +7,8 @@ Notable changes by release. The detailed change-control record, with re-validati
 - Optional AI providers: Anthropic, Google Gemini or any OpenAI-compatible endpoint (including a local server), selected
   explicitly; same prompts and checks for all.
 - Real-format test on public documents (`tools/evaluate_realformat.py`), with labels checked against each page.
+- One live AI evaluation with Google Gemini (`tools/run_live_gemini.py`): 284 of 369 values exact on the locked
+  projects, none off its cited page, none wrongly ready; 7 of 8 values on a public plan set.
 - Read-only readiness trace: `python -m solarpath trace <project>` prints every RP-1.0 rule result with page citations
   and the readiness guard's reasons.
 - DEMO-P12 added to the demo set (the Assignment 2 module-count and DC-arithmetic walkthrough).

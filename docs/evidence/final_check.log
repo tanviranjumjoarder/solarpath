@@ -4,7 +4,7 @@ All checks passed!
 ........................................................................ [ 51%]
 ........................................................................ [ 68%]
 ........................................................................ [ 85%]
-..................................................ss..........           [100%]
+...................................................ss..........          [100%]
 =============================== warnings summary ===============================
 tests/app/conftest.py:132
   [repo]/tests/app/conftest.py:132: DeprecationWarning: add_js is deprecated and will be removed in pypdf 7.0.0. Use add_open_action instead.
@@ -42,5 +42,4 @@ src/solarpath/domain/worker.py         140      5    96%
 --------------------------------------------------------
 TOTAL                                 1489     47    97%
 Required test coverage of 80% reached. Total coverage: 96.84%
-420 passed, 2 skipped, 1 warning in 232.26s (0:03:52)
-exit=0
+421 passed, 2 skipped, 1 warning in 227.41s (0:03:47)

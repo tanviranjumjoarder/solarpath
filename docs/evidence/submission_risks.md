@@ -4,7 +4,7 @@ Status: 1 December 2026. This records evidence and limits; it is not a predicted
 
 | Risk | Mitigation and evidence | Remaining boundary |
 |---|---|---|
-| Optional AI mistaken for validated model performance | Keep runtime AI off for the submitted demo. User explicitly chose no live evaluation. The no-network evaluation caught 32 planted unsupported values across six projects; see evaluation_B_mock.md. | No live accuracy, latency, cost or provider-integration result. Mock responses do not establish these. |
+| Optional AI mistaken for validated model performance | Runtime AI is off by default. The no-network evaluation caught 32 planted unsupported values (evaluation_B_mock.md). One live Gemini run on the locked projects matched 284 of 369 values, cited none off its page and marked no project wrongly ready (evaluation_B.md); on public documents it read 7 of 8 plan-set values (realformat_live.md). | One model, one run, six synthetic projects and three public documents. A computed total passed the source check by coincidence; reviewers remain the control. Anthropic and OpenAI-compatible paths are contract-tested only. |
 | Synthetic scores generalized to real documents | Keep the locked six-project benchmark and its original 366/369 score unchanged. Report the shared generator and P08/P20 discrepancies. Require source review before accepting values. | No real-installer trial, real-layout accuracy estimate or measured time saving. |
 | Outdated CI used to support current code | Re-run the full local suite and publish the code for a fresh Linux CI run; record the verified run in final_validation.md. | A passing CI run establishes only its named revision and automated checks. |
 | Supporting evidence missing from GitHub | Include both supporting PDFs/HTML, report sources, tests and saved evidence in the published submission. Check report repository targets against tracked files. | Localhost is accessible only on the machine running the app; use the recording or setup instructions for grading. |
@@ -24,4 +24,4 @@ A separate explicit decision, an authorized credential and provider-side spendin
 
 ## Submission versus deployment
 
-The course prototype can be assessed through its local demo, recording, code and evidence. It is not a production deployment: real-user validation, production authentication/security review, Docker/Windows verification and a live AI evaluation remain outside the demonstrated scope. No new interviews, observations or test outcomes are claimed here.
+The course prototype can be assessed through its local demo, recording, code and evidence. It is not a production deployment: real-user validation, production authentication/security review, Docker/Windows verification and live AI beyond one Gemini run remain outside the demonstrated scope. No new interviews, observations or test outcomes are claimed here.

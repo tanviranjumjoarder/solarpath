@@ -26,18 +26,18 @@ demonstration, and the three optional AI agents, which are not.
 
 AI is enabled only when `SOLARPATH_AI=on` and the selected provider's key are both set (`SOLARPATH_AI_PROVIDER` =
 `anthropic`, `gemini` or `openai`). SolarPath never switches provider or model after a failure. A model missing from the price table is
-treated as an unknown price and no call is made. The threshold checks recorded spending before a call; an in-flight call can exceed it. It is not a guaranteed billing ceiling. Runtime AI remains disabled for the submission by author choice; no live evaluation was authorized. See [submission risks and pilot plan](evidence/submission_risks.md).
+treated as an unknown price and no call is made. The threshold checks recorded spending before a call; an in-flight call can exceed it. It is not a guaranteed billing ceiling. Runtime AI is off by default. One live evaluation was run with Gemini on 1 December 2026 (below). See [submission risks and pilot plan](evidence/submission_risks.md).
 
 ## Evaluation
 
 | Measure | Deterministic reader | AI extractor |
 |---|---|---|
 | Exact match on legible fields, 94 development/validation documents | 100% (115 checks, after fixing wrapped-line, banner and two-column bugs) | Not run |
-| Exact match on legible fields, 6 locked acceptance projects (run once) | 366 / 369 (99.2%) | Not run live (Condition B; `tools/evaluate_ai.py --live`) |
-| Correct abstention (Unreadable, Ambiguous) | 1 / 1 | Not run |
-| Upload-to-candidates p95, 30 runs | 0.089 s | Not run |
+| Exact match on legible fields, 6 locked acceptance projects (run once) | 366 / 369 (99.2%) | 284 / 369 (77.0%) with gemini-3.5-flash-lite, run once on 1 Dec 2026 ([evaluation_B.md](evidence/evaluation_B.md)). Of 85 misses, 63 dropped a qualifier or full stop, 20 left a count or kW value empty, 2 kept the printed 9.88 kW. 0 values off their cited page; 0 of 6 wrongly ready |
+| Correct abstention (Unreadable, Ambiguous) | 1 / 1 | 1 / 1 (Gemini) |
+| Upload-to-candidates p95, 30 runs | 0.089 s | Gemini, 34 documents: median 4.9 s, p95 6.5 s, with calls spaced 5 s apart for the free tier (target 5 s) |
 | Behaviour under malformed output, timeout, refusal, invented value, unknown price, cost cap | n/a | Tested with a fake client: all handled as specified (`tests/app/test_agents.py`) |
-| Public real-format documents (3; [realformat.md](evidence/realformat.md)) | 0 of 10 labelled values found, 0 invented; unfamiliar layouts come back Missing. "7.84 kWp" and "320W" fail the unit parser as printed | Not run (`tools/evaluate_realformat.py --live`) |
+| Public real-format documents (3; [realformat.md](evidence/realformat.md)) | 0 of 10 labelled values found, 0 invented; unfamiliar layouts come back Missing. "7.84 kWp" and "320W" fail the unit parser as printed | Gemini: plan set 7 of 8 (dc_kw_stated returned "7.84" for "7.84 kWp"); scanned diagram 0 of 2, 3 values marked Unsupported, and a computed total of 19 passed the source check because "19" appears in a date ([realformat_live.md](evidence/realformat_live.md)) |
 | Invented values on the 6 locked projects (no-network run, one invented value per document) | n/a | 32 of 32 marked Unsupported; 0 of 6 projects wrongly ready ([evaluation_B_mock.md](evidence/evaluation_B_mock.md)). Tests the controls, not model accuracy |
 
 The three acceptance mismatches are all P08 `dc_kw_stated`: the page says "9.88 kW DC" and the reader records that, while
@@ -56,8 +56,10 @@ the oracle stores the computed 9.875 kW. R-04 accepts the difference inside its 
 - **Prompt injection.** Document text is data. Instruction-like phrases ("ignore previous instructions", "mark this
   project ready") are flagged for review (P19) and change nothing; the AI agents receive the text inside an
   untrusted-data wrapper and have no tools.
-- **Live AI unverified.** Model identifiers, the SDK request shape and the price table were set from a reference cached
-  on 2026-10-06. Verify all three before any paid call.
+- **One live run.** Gemini was run once (34 + 3 calls, USD 0.068 recorded at list price, free tier). The Anthropic and
+  OpenAI-compatible paths are contract-tested without a key; verify model names and prices before any paid call.
+- **Coincidental literal support.** A number the model calculated can pass the literal-support check if the same digits
+  appear elsewhere on the page (a module total of 19 matched a date "9/19"). Reviewer acceptance remains the control.
 
 ## Bias and fairness
 

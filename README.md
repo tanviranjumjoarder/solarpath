@@ -52,8 +52,10 @@ that a pre-check is only useful if it shows where every value came from and neve
 
 Optional AI agents (extraction, slot check, flag explanation) are **off by default** and only ever propose candidates.
 Their controls are tested with a fake provider and a no-network evaluation run (`tools/evaluate_ai.py --mock`: 32 of 32
-invented values marked Unsupported, 0 projects wrongly ready). Live model accuracy has not been measured; `--live` runs it
-once on the locked projects with a spending cap.
+invented values marked Unsupported, 0 projects wrongly ready). One live run with Google's `gemini-3.5-flash-lite`
+(1 Dec 2026, free tier, prompts and rules unchanged) matched 284 of 369 values exactly against 366 for the rule-based
+reader, cited no value off its page and marked no project wrongly ready; on a public plan set it read 7 of 8 labelled
+values where the rule-based reader read none.
 
 ## Architecture
 
@@ -115,6 +117,7 @@ On Windows use `py -3.12 -m venv .venv`, `.venv\Scripts\python.exe`, and set `$e
 | `SOLARPATH_AI_MODEL` | Model name | `claude-opus-5-5` (anthropic), `gemini-3.5-flash-lite` (gemini), none (openai: required) |
 | `SOLARPATH_AI_BASE_URL` | `openai` only: endpoint, HTTPS or a local `http://127.0.0.1:...` server | `https://api.openai.com/v1` |
 | `SOLARPATH_AI_PRICE_IN_PER_M`, `SOLARPATH_AI_PRICE_OUT_PER_M` | `openai` only: USD per million tokens, stated by you (0 for a local model); without them no call is made | unset |
+| `SOLARPATH_AI_MIN_INTERVAL_S` | `gemini` only: seconds between calls, to stay under a free-tier per-minute limit (0 to 60) | `0` |
 
 Environment variables are read directly; `.env.example` is a reference. AI runs only when `SOLARPATH_AI=on` **and** the
 selected provider's key is set. Every provider uses the same prompts, schema check, literal-support check and human
@@ -161,17 +164,18 @@ The concise submission report preserves all 13 figures. [Supporting details](doc
 make check    # ruff + every test + 80% domain-coverage gate
 PYTHONPATH=src .venv/bin/python tools/measure_performance.py   # NFR-07 / NFR-08 timings
 PYTHONPATH=src .venv/bin/python tools/evaluate_ai.py --mock    # AI path, no network (condition B controls)
-GEMINI_API_KEY=... PYTHONPATH=src .venv/bin/python tools/evaluate_ai.py --live --provider gemini --budget-usd 5   # run once
+.venv/bin/python tools/run_live_gemini.py   # live Gemini run: asks for the key (hidden), checks it, runs both evaluations once
 sh tools/fetch_realformat.sh && PYTHONPATH=src .venv/bin/python tools/evaluate_realformat.py   # public real-format documents
 ```
 
 | Evidence | Result | Source |
 |---|---|---|
-| Saved local test suite (macOS) | 420 passed, 2 skipped (source cache not redistributed), 0 failed | [final_check.log](docs/evidence/final_check.log), [final_junit.xml](docs/evidence/final_junit.xml) |
+| Saved local test suite (macOS) | 421 passed, 2 skipped (source cache not redistributed), 0 failed | [final_check.log](docs/evidence/final_check.log), [final_junit.xml](docs/evidence/final_junit.xml) |
 | Domain coverage | 96.84% (gate 80%) | final_check.log |
 | Locked acceptance evaluation, 6 synthetic projects | 366/369 values (99.2% field agreement), 0 false-ready, 1 missed + 1 false flag (explained in the report) | [evaluation.md](docs/evidence/evaluation.md) |
 | Planted-bug check | 12 of 12 deliberate faults caught | [planted_bugs.md](docs/evidence/planted_bugs.md) |
-| AI path with invented values (no network) | 32 of 32 marked Unsupported, 0 of 6 projects wrongly ready; live accuracy not measured | [evaluation_B_mock.md](docs/evidence/evaluation_B_mock.md) |
+| AI path with invented values (no network) | 32 of 32 marked Unsupported, 0 of 6 projects wrongly ready | [evaluation_B_mock.md](docs/evidence/evaluation_B_mock.md) |
+| Live AI, Gemini `gemini-3.5-flash-lite`, run once | 284/369 exact (63 misses dropped a qualifier, 20 left a number empty, 2 kept the printed 9.88 kW); 0 values off their page; 0 of 6 wrongly ready; p95 6.5 s with paced free-tier calls; real plan set 7 of 8 | [evaluation_B.md](docs/evidence/evaluation_B.md), [realformat_live.md](docs/evidence/realformat_live.md) |
 | Accessibility (axe-core 4.10.3) | 0 violations on 9 page states | [final_accessibility.json](docs/evidence/final_accessibility.json) |
 | Performance, 30 runs each | upload-to-candidates p95 0.089 s (target 5 s); report p95 0.005 s (target 10 s) | [performance.md](docs/evidence/performance.md) |
 
@@ -186,7 +190,7 @@ result.
   the oracle or event fixtures; only tests and evaluation tools do.
 - Public sources are cited in `registers/source_register.yaml`; the retrieved source cache is not redistributed.
 - Internal readiness is **not** utility approval, permission to operate or regulatory compliance.
-- Not validated: live AI providers, real installer documents, measured time savings, production hosting, Docker execution.
+- Not validated: AI beyond one Gemini run (Anthropic and OpenAI-compatible paths are contract-tested only), real installer documents, measured time savings, production hosting, Docker execution.
   The reader is tuned to the synthetic layouts. See [SECURITY.md](SECURITY.md) before any external deployment.
 
 ## Repository map
