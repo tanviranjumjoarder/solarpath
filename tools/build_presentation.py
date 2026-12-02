@@ -342,7 +342,7 @@ TESTS = int(_junit.split('tests="', 1)[1].split('"', 1)[0]) - int(_junit.split('
 fa, fb = A["field_exact_match"], B["field_exact_match"]
 s = new()
 title(s, "What the tests showed, and why it matters", "Six test projects held back from tuning, three public "
-      "documents, one live Gemini run · Linux CI run 46727804900 passed")
+      "documents, one live Gemini run · Linux and Docker CI run 46804421371 passed")
 for x, head, rows in [
         (0.6, "How well does it read?", [
             (f"{fa[0]}/{fa[1]}", "Rule-based reader", "near-perfect on layouts it knows"),
@@ -392,9 +392,8 @@ text(s, 7.5, 2.15, 5.0, 0.5, "Partly met NFRs", size=20, font=HEAD, bold=True, c
 text(s, 7.5, 2.75, 5.0, 2.7, [
     [("NFR-07 / NFR-10: ", {"bold": True}), "live Gemini: p95 6.5 s; 77% exact on synthetic"],
     [("NFR-11: ", {"bold": True}), "the P20 source-set difference above"],
-    [("NFR-14: ", {"bold": True}), "prompt and model changes logged by hand"],
-    [("NFR-18: ", {"bold": True}), "Dockerfile provided, not executed"],
-    ["The other 13 are met within the tested prototype scope."]], size=15, spacing=10)
+    ["The other 15 are met within the tested prototype scope, including change control (CI checks every prompt "
+     "and the rule pack) and Docker (CI builds and runs the demo)."]], size=15, spacing=10)
 footer(s)
 notes(s, "Do not hide the misses. Explain why the evaluation was not re-run after looking at the results. The full "
          "18-row NFR table with evidence is Table 17 in Section 9 of the Supporting Details.",

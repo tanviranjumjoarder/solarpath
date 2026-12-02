@@ -48,12 +48,12 @@ Sign-in names and passwords are in `var/demo/demo_users.txt`. Settings are envir
 - **But on a real public plan set** Gemini read 7 of 8 values and the rules read none. That is why AI is offered.
 - **Safety held with a real model.** No Gemini value pointed to the wrong page, and no project was wrongly marked
   ready, even with a simulated reviewer who accepted everything.
-- **421 automated tests pass.**
+- **424 automated tests pass**, and CI also builds the Docker image and runs the demo inside it.
 
 ## Limits
 
 - All test projects are synthetic, from one generator; real installer accuracy is not yet known.
-- No Florida installer has used it yet. No production login, and not tested in Docker.
+- No Florida installer has used it yet. No production login.
 
 ## More
 

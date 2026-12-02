@@ -149,7 +149,7 @@ sh tools/fetch_realformat.sh && PYTHONPATH=src .venv/bin/python tools/evaluate_r
 
 | Evidence | Result | Source |
 |---|---|---|
-| Saved local test suite (macOS) | 421 passed, 2 skipped (source cache not redistributed), 0 failed | [final_check.log](evidence/final_check.log), [final_junit.xml](evidence/final_junit.xml) |
+| Saved local test suite (macOS) | 424 passed, 2 skipped (source cache not redistributed), 0 failed | [final_check.log](evidence/final_check.log), [final_junit.xml](evidence/final_junit.xml) |
 | Domain coverage | 96.84% (gate 80%) | final_check.log |
 | Locked acceptance evaluation, 6 synthetic projects | 366/369 values (99.2% field agreement), 0 false-ready, 1 missed + 1 false flag (explained in the report) | [evaluation.md](evidence/evaluation.md) |
 | Planted-bug check | 12 of 12 deliberate faults caught | [planted_bugs.md](evidence/planted_bugs.md) |
@@ -158,7 +158,7 @@ sh tools/fetch_realformat.sh && PYTHONPATH=src .venv/bin/python tools/evaluate_r
 | Accessibility (axe-core 4.10.3) | 0 violations on 9 page states | [final_accessibility.json](evidence/final_accessibility.json) |
 | Performance, 30 runs each | upload-to-candidates p95 0.089 s (target 5 s); report p95 0.005 s (target 10 s) | [performance.md](evidence/performance.md) |
 
-Linux CI passed on the last code change: [run 46727804900](https://github.com/tanviranjumjoarder/solarpath/actions/runs/46727804900) at commit `79f2f38` (420 passed, 3 skipped, domain coverage 96.71%). The extra skip is the real-format test, whose public documents are not redistributed; later commits change only documents and the demo recorder.
+Linux CI passed on the latest code and test change, [run 46804421371](https://github.com/tanviranjumjoarder/solarpath/actions/runs/46804421371) at commit `801dc80` (423 passed, 3 skipped, domain coverage 96.71%), and its Docker job built the image, loaded the demo inside the container and checked `/health`, the sign-in page and the DEMO-P12 trace. The extra skip is the real-format test, whose public documents are not redistributed.
 
 The acceptance split is locked: do not tune the rules on those six projects or re-run the evaluation to pick a better
 result.
@@ -169,7 +169,7 @@ result.
   the oracle or event fixtures; only tests and evaluation tools do.
 - Public sources are cited in `registers/source_register.yaml`; the retrieved source cache is not redistributed.
 - Internal readiness is **not** utility approval, permission to operate or regulatory compliance.
-- Not validated: AI beyond one Gemini run (Anthropic and OpenAI-compatible paths are contract-tested only), real installer documents, measured time savings, production hosting, Docker execution.
+- Not validated: AI beyond one Gemini run (Anthropic and OpenAI-compatible paths are contract-tested only), real installer documents, measured time savings, production hosting, Windows.
   The reader is tuned to the synthetic layouts. See [SECURITY.md](../SECURITY.md) before any external deployment.
 
 ## Repository map

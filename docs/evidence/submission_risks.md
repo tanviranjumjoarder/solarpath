@@ -24,4 +24,4 @@ A separate explicit decision, an authorized credential and provider-side spendin
 
 ## Submission versus deployment
 
-The course prototype can be assessed through its local demo, recording, code and evidence. It is not a production deployment: real-user validation, production authentication/security review, Docker/Windows verification and live AI beyond one Gemini run remain outside the demonstrated scope. No new interviews, observations or test outcomes are claimed here.
+The course prototype can be assessed through its local demo, recording, code and evidence. It is not a production deployment: real-user validation, production authentication/security review, Windows verification and live AI beyond one Gemini run remain outside the demonstrated scope. No new interviews, observations or test outcomes are claimed here.

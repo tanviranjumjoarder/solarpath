@@ -28,8 +28,8 @@ REPO = "https://github.com/tanviranjumjoarder/solarpath"
 VIDEO = f"{REPO}/blob/main/docs/demo/SolarPath_demo.mp4"
 DECK = f"{REPO}/blob/main/docs/presentation/SolarPath_Final_Presentation"
 # The GitHub Actions run that tested the code in this report (set after the push; see docs/evidence/final_validation.md).
-CI_RUN, CI_SHA = "46727804900", "79f2f38"
-CI_RESULT = "420 passed, 3 skipped, domain coverage 96.71%"
+CI_RUN, CI_SHA = "46804421371", "801dc80"
+CI_RESULT = "423 passed, 3 skipped, domain coverage 96.71%; Docker image built and demo run"
 
 
 # ------------------------------------------------------------------------------------------- evidence
@@ -557,7 +557,7 @@ def build_detailed_html() -> str:
     add("""
 <p>SolarPath checks solar-installation documents before the final FPL submission, helping coordinators find missing or conflicting evidence before it causes another review round.</p>
 <p>It links extracted values to source pages, applies 14 rules and assigns follow-up owners and due dates. A human reviewer decides internal readiness; SolarPath never submits to FPL.</p>
-<p>The Final Project implements the Assignments 1–2 design with tests and a recorded demo. All 25 functional requirements pass their mapped tests. Of 18 quality requirements, 13 are met within the tested scope and five are partial: live-AI timing and accuracy, Docker, a locked-test discrepancy and manual prompt-change logging (Table 17).</p>
+<p>The Final Project implements the Assignments 1–2 design with tests and a recorded demo. All 25 functional requirements pass their mapped tests. Of 18 quality requirements, 15 are met within the tested scope and three are partial: live-AI timing, reading accuracy on real documents, and a locked-test discrepancy (Table 17).</p>
 
 </section>""")
 
@@ -846,7 +846,7 @@ def build_detailed_html() -> str:
          f"{T['passed']} passed, {T['skipped']} skipped, {T['failed']} failed. The two skipped tests need public source "
          f"files that I do not redistribute. Source: final_junit.xml and final_check.log."],
         ["Linux CI (GitHub Actions)", f"<a href=\"{REPO}/actions/runs/{CI_RUN}\">Run {CI_RUN}</a>, commit {CI_SHA} (the "
-         f"last application code change), passed: {CI_RESULT}. The extra skip is the real-format test, whose public documents are "
+         f"latest code and test change), passed: {CI_RESULT}. The extra skip is the real-format test, whose public documents are "
          "not redistributed."],
         ["Code covered by tests (business logic)", f"{E['cov']}%. The build fails below 80%."],
         ["Locked test: 6 synthetic projects held out from tuning", "366 of 369 fields agree with the oracle (99.2%). 0 of 6 projects wrongly "
@@ -883,12 +883,14 @@ def build_detailed_html() -> str:
         ["NFR-12 AI controls", "No tools, spend threshold, call log; 32 of 32 planted values caught; live run 0 off-page", "A computed total on a scan",
          "Met"],
         ["NFR-13 Retention", "Project rows/files removed; one tombstone retained", "Copies in user-managed backups", "Met"],
-        ["NFR-14 Controlled change", "Two-person rule change; prompt changes logged by hand", "Automated prompt-change "
-         "log", "Partly"],
+        ["NFR-14 Controlled change", "Two-person rule change; a change register hashes every prompt, schema, price "
+         "table and RP-1.0, and CI fails on an unlogged change", "Validation re-run is still started by a person",
+         "Met"],
         ["NFR-15 Recovery", "Backup and restore checked by hashes", "Restore on another machine", "Met"],
         ["NFR-16 Reproducible data", "All 125 test PDFs rebuild exactly", "None", "Met"],
         ["NFR-17 Maintainability", f"{E['cov']}% coverage; lint clean; Linux CI passed on this code", "None", "Met"],
-        ["NFR-18 Portability", "macOS and Linux work", "Docker; Windows", "Partly"],
+        ["NFR-18 Portability", "macOS and Linux; Docker image built and the demo run inside it in CI",
+         "Windows (documented, not required)", "Met"],
     ]
     for r in nfr:
         met = r[3] == "Met"
@@ -918,7 +920,7 @@ plan-set values entered by a reviewer, the unchanged RP-1.0 rules reported “{R
     # ---------------------------------------------------------------- 11 limits
     add(h2(11, "Limitations and Next Steps"))
     add("""
-<p>The 125 PDFs share one generator and known layouts; real installer accuracy is untested, and one live AI run (Section 8) is a small sample. Florida application/return volumes and time savings remain unknown, with no US installer trial. This single-computer prototype covers Boca Raton/FPL Tier 1, lacks production login protection and has not been tested in Docker.</p>
+<p>The 125 PDFs share one generator and known layouts; real installer accuracy is untested, and one live AI run (Section 8) is a small sample. Florida application/return volumes and time savings remain unknown, with no US installer trial. This single-computer prototype covers Boca Raton/FPL Tier 1 and lacks production login protection; the Docker image is built and run in CI.</p>
 <p><b>Next steps:</b> (1) interview two US installers and time reviews on authorized documents; (2) validate RP-1.1 through the two-person release process; (3) evaluate a verified AI model within budget; (4) add production login/hosting if a pilot needs them.</p>
 """)
 
@@ -1070,6 +1072,10 @@ sealed report is kept. It never submits, signs or approves anything itself.</p>
 </div>''')
 
     page('1. The problem and who it is for', f'''
+<p>Wherever a utility must approve a home solar system before it connects, someone has to check that the papers are
+complete and agree. The reviewer I interviewed confirmed this is not local to one country (Table 2, question 7). I
+built the first rule set for one concrete context, Boca Raton and FPL Tier 1, because its rules are public; other
+utilities need their own rule pack, not a new system.</p>
 <p>After the city’s final inspection, a Boca Raton installer puts together five documents for FPL: the application
 summary, the equipment summary, the system information sheet, the permit and inspection record, and handoff notes. The same facts
 appear in several of them: the account, the address, the permit number, the module count and the system size in kW.
@@ -1081,15 +1087,15 @@ Electrification Board, who checks net-metering files before a connection is auth
 answer became a requirement or a rule (Table 2). I saw the same problems in my own IT work at a Palli Bidyut Samity.
 FPL’s year-end count of customer solar interconnections rose by 11,367 in 2025 [6, 7], a net increase rather than a
 count of applications.</p>
-{tables[2]}
-<p>I have not yet spoken to a Florida coordinator. Table 3 keeps what the evidence confirms apart from what I still
-assume.</p>
+{tables[2].replace('<table class="', '<table class="split ', 1)}
+<p>The FPL rules come from public sources. I have not yet interviewed a Florida coordinator, so Table 3 keeps what the
+evidence confirms apart from what I still assume for this pilot.</p>
 {tables[3]}
 <p><b>What already exists.</b> I read the documentation of six alternatives (Table 4). Each covers part of the job.
 None checks one package across its documents against written rules before a named reviewer decides. SolarPath combines
 values cited to their page, cross-document rules, a guarded human decision and re-review after any change, at the one
 step where a missed detail is still cheap to fix.</p>
-{tables[4]}
+{tables[4].replace('<table class="', '<table class="split ', 1)}
 <h3>2. What it has to do</h3>
 <p>I kept the requirement IDs from Assignment 1. The scope is one checkpoint: after the city inspection and before the
 FPL submission, for Boca Raton and FPL Tier 1 systems.</p>
@@ -1136,7 +1142,8 @@ A file that is not a real PDF is refused. DEMO-P15 changes after acceptance and 
 <p><b>What went wrong.</b> On P08 the page says 9.88 kW and my test answer key says 9.875 kW; the reader keeps what
 the page says, so those count as three misses. On P20 one flag cited one document where it should have cited two.
 I did not change the rules after seeing these results, because the six test projects were locked before the run.
-Thirteen of the 18 quality requirements are met within this prototype’s scope and five are partial; the full table is
+Fifteen of the 18 quality requirements are met within this prototype’s scope. Three are partial (AI timing on a
+free-tier key, reading accuracy on real documents, the P20 citation); the full table is
 in the {companion}.</p>''')
 
     page('6. AI, limits and next steps', f'''
@@ -1153,7 +1160,7 @@ what they produced. I rejected some of it, including a 12 kW threshold where the
 use is in {link('docs/ai_log.md', 'the AI log')}.</p>
 {trace}
 <p><b>Limits.</b> All 125 test PDFs come from one generator, so the reader knows their layouts. {rf_limit} No
-installer has used SolarPath yet, there is no production login, and I have not run it in Docker.</p>
+installer has used SolarPath yet, and there is no production login. The Windows setup is documented but not run.</p>
 <p><b>Next.</b> Interview two Florida coordinators and time a real review. Accept units such as “kWp” and “320W”.
 Run the AI reader on more models and real packages. Add hosting and login only if a pilot needs them.</p>
 <h3>References <span class="sub">(links and retrieval dates: {link('registers/source_register.yaml', 'source register')})</span></h3>
@@ -1194,6 +1201,8 @@ figure.hero svg { width: 92%; height: auto; border-radius: 10px; }
 .inshort p { font-size: 10.6pt; margin-bottom: 7px; }
 figure.arch svg { width: 74%; }
 figure.state svg { width: 46%; }
+.submission-page table.split { break-inside: auto; }
+.submission-page thead { display: table-header-group; }
 .submission-page + .submission-page { break-before: auto; margin-top: 22px; }
 .one figure img { max-width: 44% !important; }
 .wide figure img { max-width: 88% !important; }
