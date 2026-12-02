@@ -141,7 +141,7 @@ def notes(slide, body, sources):
 
 def footer(slide, n=None, dark=False):
     n = list(prs.slides).index(slide) + 1  # numbered by position, so inserting a slide never breaks the count
-    text(slide, 0.6, 7.02, 8, 0.3, "SolarPath · CEN 4010 Final Project · Tanvir Anjum Joarder", size=10,
+    text(slide, 0.6, 7.02, 8, 0.3, "SolarPath · CEN 5035 / CEN 4010 Final Project · Tanvir Anjum Joarder", size=10,
          color=RGBColor(0x9F, 0xC2, 0xB5) if dark else MUTED)
     text(slide, W - 1.6, 7.02, 1.0, 0.3, str(n), size=10, align=PP_ALIGN.RIGHT,
          color=RGBColor(0x9F, 0xC2, 0xB5) if dark else MUTED)
@@ -160,7 +160,7 @@ text(s, 0.6, 2.0, 11.5, 1.6, "SolarPath", size=60, font=HEAD, bold=True, color=W
 text(s, 0.6, 3.1, 11.5, 1.0, "Evidence readiness review before the final FPL net-metering submission", size=26,
      color=RGBColor(0xC8, 0xE0, 0xD6))
 text(s, 0.6, 4.35, 11.5, 1.0, [[("Tanvir Anjum Joarder", {"bold": True, "color": WHITE}), "  ·  Z23981706"],
-                               "CEN 4010 Principles of Software Engineering · Final Project · Fall 2026 · Dr Fernando Koch"],
+                               "CEN 5035-001 / CEN 4010-001: Software Engineering (CRN 18075) · Final Project · Fall 2026 · Dr Fernando Koch"],
      size=16, color=RGBColor(0xC8, 0xE0, 0xD6))
 rect(s, 0.6, 5.65, 12.1, 0.95, RGBColor(0x16, 0x4E, 0x42))
 text(s, 0.85, 5.8, 11.7, 0.7, [[("Repository  ", {"bold": True, "color": AMBER_SOFT}), REPO,

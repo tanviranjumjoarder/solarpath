@@ -25,7 +25,7 @@ SUPPORT_HTML = OUT_DIR / "SolarPath_Supporting_Details.html"
 SUPPORT_PDF = OUT_DIR / "SolarPath_Supporting_Details.pdf"
 EV = ROOT / "docs" / "evidence"
 REPO = "https://github.com/tanviranjumjoarder/solarpath"
-VIDEO = f"{REPO}/blob/main/docs/demo/SolarPath_demo.mp4"
+VIDEO = f"{REPO}/raw/main/docs/demo/SolarPath_demo.mp4"  # GitHub will not preview large videos; raw plays them
 DECK = f"{REPO}/blob/main/docs/presentation/SolarPath_Final_Presentation"
 # The GitHub Actions run that tested the code in this report (set after the push; see docs/evidence/final_validation.md).
 CI_RUN, CI_SHA = "46804421371", "801dc80"
@@ -530,7 +530,7 @@ def build_detailed_html() -> str:
     add(f"""
 <section class="cover">
   <div class="band">
-    <p class="kicker">CEN 4010 Principles of Software Engineering · Final Project Report</p>
+    <p class="kicker">CEN 5035-001 / CEN 4010-001: Software Engineering · Final Project Report</p>
     <h1>SolarPath</h1>
     <p class="sub">Checking a solar project's documents before the final FPL net-metering submission</p>
   </div>
@@ -544,7 +544,7 @@ def build_detailed_html() -> str:
   </div>
   <table class="links">
     <tr><th>Repository</th><td><a href="{REPO}">{REPO.replace('https://', '')}</a></td></tr>
-    <tr><th>Demo video</th><td><a href="{VIDEO}">docs/demo/SolarPath_demo.mp4</a> (8 min 46 s, with a live Gemini chapter)</td></tr>
+    <tr><th>Demo video</th><td><a href="{VIDEO}">docs/demo/SolarPath_demo.mp4</a> (1 min 59 s explainer; full walkthrough 8 min 46 s)</td></tr>
     <tr><th>Presentation</th><td><a href="{DECK}.pptx">SolarPath_Final_Presentation.pptx</a> ·
       <a href="{DECK}.pdf">PDF</a></td></tr>
     <tr><th>Run it</th><td>{code('make setup')} → {code('make demo-setup')} → {code('make demo-run')}, then open
@@ -956,7 +956,7 @@ Photovoltaic</i> (W04, W05).</li>
 ending 31 December 2024</i>, FPL row (W15).</li>
 <li>Florida Public Service Commission. <i>Same report, year ending 31 December 2025</i>, FPL row and grand total
 (W16).</li>
-<li>T. A. Joarder. <i>SolarPath Assignment 1 and Assignment 2 reports</i>. CEN 4010, Fall 2026 (docs/report/out/,
+<li>T. A. Joarder. <i>SolarPath Assignment 1 and Assignment 2 reports</i>. CEN 5035/4010, Fall 2026 (docs/report/out/,
 docs/history/).</li>
 <li>Clean Power Research. <i>PowerClerk</i> product page. cleanpower.com/powerclerk (W17).</li>
 <li>Amazon Web Services. <i>Using Amazon Augmented AI for Human Review</i>, Amazon SageMaker AI developer guide (W18).</li>
@@ -991,7 +991,7 @@ def build_html() -> str:
         pages.append(f'<section class="submission-page">{head}{content}</section>')
 
     def link(path: str, label: str) -> str:
-        kind = 'tree' if (ROOT / path).is_dir() else 'blob'
+        kind = 'tree' if (ROOT / path).is_dir() else ('raw' if path.endswith('.mp4') else 'blob')
         return f'<a href="{REPO}/{kind}/main/{path}">{label}</a>'
 
     companion = link('docs/report/out/SolarPath_Supporting_Details.pdf', 'Supporting details')
@@ -1055,7 +1055,7 @@ def build_html() -> str:
     ], "Course techniques used, and where to see them")
     page('', f'''
 <div class="brief-title">Checking a solar installer’s papers before they go to FPL</div>
-<p class="who"><b>Tanvir Anjum Joarder</b> · Z23981706 · CEN 4010 Principles of Software Engineering · Fall 2026 ·
+<p class="who"><b>Tanvir Anjum Joarder</b> · Z23981706 · CEN 5035-001 / CEN 4010-001: Software Engineering (CRN 18075) · Fall 2026 ·
 Dr Fernando Koch<br>Code: <a href="{REPO}">github.com/tanviranjumjoarder/solarpath</a> · Video:
 <a href="{VIDEO}">2-minute explainer</a>, {link('docs/demo/SolarPath_full_walkthrough.mp4',
 'full walkthrough with live Gemini')} · Run: {code('make setup && make demo-setup && make demo-run')}</p>

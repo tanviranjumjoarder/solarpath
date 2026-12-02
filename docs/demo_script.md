@@ -1,9 +1,9 @@
 # SolarPath demo script (about 5 minutes)
 
-Tanvir Anjum Joarder · CEN 4010 Principles of Software Engineering · Fall 2026 · Instructor: Dr Fernando Koch
+Tanvir Anjum Joarder · CEN 5035-001 / CEN 4010-001: Software Engineering (CRN 18075) · Fall 2026 · Instructor: Dr Fernando Koch
 
-The same walkthrough is recorded in [demo/SolarPath_full_walkthrough.mp4](demo/SolarPath_full_walkthrough.mp4) (8 min 46 s,
-with chapter cards and a live Gemini chapter); [demo/SolarPath_demo.mp4](demo/SolarPath_demo.mp4) is the 2-minute explainer. Use the recording as a backup if the live demo fails.
+The same walkthrough is recorded in [demo/SolarPath_full_walkthrough.mp4](https://github.com/tanviranjumjoarder/solarpath/raw/main/docs/demo/SolarPath_full_walkthrough.mp4) (8 min 46 s,
+with chapter cards and a live Gemini chapter); [demo/SolarPath_demo.mp4](https://github.com/tanviranjumjoarder/solarpath/raw/main/docs/demo/SolarPath_demo.mp4) is the 2-minute explainer. Use the recording as a backup if the live demo fails.
 
 **Before the demo**
 

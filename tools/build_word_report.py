@@ -16,7 +16,7 @@ from pathlib import Path
 
 from docx import Document
 from docx.enum.table import WD_TABLE_ALIGNMENT
-from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_BREAK
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Inches, Pt, RGBColor
@@ -176,7 +176,7 @@ def caption(kind: str, text: str):
     COUNT[kind] += 1
     label = "Figure" if kind == "fig" else "Table"
     p = doc.add_paragraph(style="Caption")
-    p.alignment = WD_ALIGN_PARAGRAPH.CENTER if kind == "fig" else WD_ALIGN_PARAGRAPH.LEFT
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     r = p.add_run(f"{label} {COUNT[kind]}. ")
     r.bold = True
     p.add_run(text)
@@ -205,12 +205,9 @@ def table(head: list[str], rows: list[list[str]], widths: list[float], text: str
     for i, h in enumerate(head):
         cell = t.rows[0].cells[i]
         cell.text = ""
+        cell.paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
         run = cell.paragraphs[0].add_run(h)
         run.bold = True
-        shade = OxmlElement("w:shd")
-        shade.set(qn("w:val"), "clear")
-        shade.set(qn("w:fill"), "E7E6E6")
-        cell._tc.get_or_add_tcPr().append(shade)
     trpr = t.rows[0]._tr.get_or_add_trPr()
     hdr = OxmlElement("w:tblHeader")
     trpr.append(hdr)
@@ -247,44 +244,43 @@ def table(head: list[str], rows: list[list[str]], widths: list[float], text: str
 # ----------------------------------------------------------------------------------------------- content
 def build() -> None:
     setup()
-    t = doc.add_paragraph(style="Title")
-    t.alignment = WD_ALIGN_PARAGRAPH.LEFT
-    t.paragraph_format.space_after = Pt(2)
-    r = t.add_run(TITLE)
-    r.font.size, r.bold = Pt(16), True
-    sub = para("CEN 4010 Final Project: Solution Design Report", align=WD_ALIGN_PARAGRAPH.LEFT, after=8)
-    sub.runs[0].font.size = Pt(12)
-    details = [("Student", "Tanvir Anjum Joarder (Z23981706)"),
-               ("Course", "CEN 4010 Principles of Software Engineering, Fall 2026"),
-               ("Instructor", "Dr Fernando Koch"),
-               ("Date", "December 2026"),
-               ("Repository", f"[[github.com/tanviranjumjoarder/solarpath|{REPO}]]"),
-               ("Demonstration", f"[[2-minute video|{REPO}/blob/main/docs/demo/SolarPath_demo.mp4]] · "
-                                 f"[[full walkthrough|{REPO}/blob/main/docs/demo/SolarPath_full_walkthrough.mp4]]"),
-               ("Run locally", "make setup, make demo-setup, make demo-run; open http://127.0.0.1:8000/ui")]
-    info = doc.add_table(rows=0, cols=2)
-    for label, value in details:
-        row = info.add_row().cells
-        row[0].width, row[1].width = Inches(1.3), Inches(5.2)
-        lp = row[0].paragraphs[0]
-        lr = lp.add_run(label)
-        lr.bold, lr.font.size = True, Pt(10.5)
-        vp = row[1].paragraphs[0]
-        for part in re.split(r"(\[\[.+?\|.+?\]\])", value):
+    # cover page: no page number, everything centred
+    doc.sections[0].different_first_page_header_footer = True
+
+    def centre(text, size=12, bold=False, before=0, after=4, italic=False):
+        p = para(align=WD_ALIGN_PARAGRAPH.CENTER, after=after)
+        p.paragraph_format.space_before = Pt(before)
+        for part in re.split(r"(\[\[.+?\|.+?\]\])", text):
             m = re.match(r"\[\[(.+?)\|(.+?)\]\]", part)
             if m:
-                link(vp, m.group(1), m.group(2))
+                link(p, m.group(1), m.group(2))
             elif part:
-                vp.add_run(part).font.size = Pt(10.5)
-        for c in row:
-            c.paragraphs[0].paragraph_format.space_after = Pt(1)
-    rule = para(after=6)
-    bdr = OxmlElement("w:pBdr")
-    bottom = OxmlElement("w:bottom")
-    for k, v in (("w:val", "single"), ("w:sz", "6"), ("w:space", "1"), ("w:color", "000000")):
-        bottom.set(qn(k), v)
-    bdr.append(bottom)
-    rule._p.get_or_add_pPr().append(bdr)
+                run = p.add_run(part)
+                run.font.size, run.bold, run.italic = Pt(size), bold, italic
+        return p
+
+    centre("FLORIDA ATLANTIC UNIVERSITY", 12, True, before=60, after=2)
+    centre("CEN 5035-001 / CEN 4010-001: Software Engineering", 12, after=2)
+    centre("Fall 2026", 12, after=70)
+    centre("Final Project Report", 13, after=10)
+    t = doc.add_paragraph(style="Title")
+    t.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    t.paragraph_format.space_after = Pt(6)
+    r = t.add_run(TITLE)
+    r.font.size, r.bold = Pt(20), True
+    centre("Solution Design, Implementation and Validation", 13, italic=True, after=80)
+    centre("Submitted by", 12, after=2)
+    centre("Tanvir Anjum Joarder", 13, True, after=2)
+    centre("Student ID: Z23981706", 12, after=24)
+    centre("Submitted to", 12, after=2)
+    centre("Dr Fernando Koch", 13, True, after=2)
+    centre("Section CEN5035 001 · CRN 18075", 12, after=24)
+    centre("December 2026", 12, after=70)
+    centre(f"Repository: [[github.com/tanviranjumjoarder/solarpath|{REPO}]]", 11, after=2)
+    centre(f"Demonstration: [[2-minute video|{REPO}/raw/main/docs/demo/SolarPath_demo.mp4]] · "
+           f"[[full walkthrough|{REPO}/raw/main/docs/demo/SolarPath_full_walkthrough.mp4]]", 11, after=2)
+    centre("Run locally: make setup, make demo-setup, make demo-run; then open http://127.0.0.1:8000/ui", 11)
+    doc.add_paragraph().add_run().add_break(WD_BREAK.PAGE)
 
     heading("1. Problem and Stakeholders")
     para("Wherever a utility must approve a home solar system before it connects, someone checks that the papers are "
@@ -431,7 +427,7 @@ def build() -> None:
         "Florida Public Service Commission. Interconnection and Net Metering of Customer-Sited Renewable "
         "Generation, year ending 31 December 2024.",
         "Florida Public Service Commission. Same report, year ending 31 December 2025.",
-        "T. A. Joarder. SolarPath Assignment 1 and Assignment 2 reports. CEN 4010, Fall 2026.",
+        "T. A. Joarder. SolarPath Assignment 1 and Assignment 2 reports. CEN 5035-001 / CEN 4010-001, Fall 2026.",
         "Clean Power Research. PowerClerk product page. cleanpower.com/powerclerk.",
         "Amazon Web Services. Using Amazon Augmented AI for Human Review.",
         "Scoop Solar. Product home page. scoop.solar."]

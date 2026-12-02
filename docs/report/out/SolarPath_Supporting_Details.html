@@ -78,7 +78,7 @@ ol.refs li { break-inside: avoid; margin: 0 0 3px; padding-left: 4px; }
 </style></head><body>
 <section class="cover">
   <div class="band">
-    <p class="kicker">CEN 4010 Principles of Software Engineering · Final Project Report</p>
+    <p class="kicker">CEN 5035-001 / CEN 4010-001: Software Engineering · Final Project Report</p>
     <h1>SolarPath</h1>
     <p class="sub">Checking a solar project's documents before the final FPL net-metering submission</p>
   </div>
@@ -92,7 +92,7 @@ ol.refs li { break-inside: avoid; margin: 0 0 3px; padding-left: 4px; }
   </div>
   <table class="links">
     <tr><th>Repository</th><td><a href="https://github.com/tanviranjumjoarder/solarpath">github.com/tanviranjumjoarder/solarpath</a></td></tr>
-    <tr><th>Demo video</th><td><a href="https://github.com/tanviranjumjoarder/solarpath/blob/main/docs/demo/SolarPath_demo.mp4">docs/demo/SolarPath_demo.mp4</a> (8 min 46 s, with a live Gemini chapter)</td></tr>
+    <tr><th>Demo video</th><td><a href="https://github.com/tanviranjumjoarder/solarpath/raw/main/docs/demo/SolarPath_demo.mp4">docs/demo/SolarPath_demo.mp4</a> (1 min 59 s explainer; full walkthrough 8 min 46 s)</td></tr>
     <tr><th>Presentation</th><td><a href="https://github.com/tanviranjumjoarder/solarpath/blob/main/docs/presentation/SolarPath_Final_Presentation.pptx">SolarPath_Final_Presentation.pptx</a> ·
       <a href="https://github.com/tanviranjumjoarder/solarpath/blob/main/docs/presentation/SolarPath_Final_Presentation.pdf">PDF</a></td></tr>
     <tr><th>Run it</th><td><code>make setup</code> → <code>make demo-setup</code> → <code>make demo-run</code>, then open
@@ -266,7 +266,7 @@ plan-set values entered by a reviewer, the unchanged RP-1.0 rules reported “R-
 
 <p><b>Inside SolarPath.</b> Optional helpers propose values, suggest document types and draft explanations, using Anthropic, Google Gemini or any OpenAI-compatible model, including a local one. AIR-08 requires both the selected provider’s key and an enable switch. Values must pass source checks; explanations with unsupported numbers fall back to a template. AI cannot accept readiness. The recorded demo uses the deterministic reader.</p>
 <p><b>Live AI evaluation.</b> On 1 December 2026 I ran Google’s gemini-3.5-flash-lite once, with prompts and rules unchanged, on the six locked projects (34 calls; USD 0.054 at list price, free tier). It matched 284 of 369 values exactly (rule-based reader: 366). Of the 85 misses, 63 dropped a qualifier or full stop (“SYNMOD” for “SYNMOD (fictional)”), 20 left a count or kW value empty, and 2 kept the printed 9.88 kW. No value cited a page it was not on, no project was wrongly marked ready, and two HTTP errors succeeded on the worker’s second try. On the public plan set it read 7 of 8 labelled values (rule-based: 0). On the scanned diagram the source check marked three values Unsupported, but a module total of 19, added up from strings of 10 and 9, passed because “19” appears in a date on the page; reviewer acceptance remains the control. Upload-to-values time was median 4.9 s and p95 6.5 s with calls spaced 5 s apart for the free tier. One model and six synthetic projects do not establish production accuracy. <code>tools/run_live_gemini.py</code> reproduces the run; every miss is listed in docs/evidence/evaluation_B.md and docs/evidence/realformat_live.md.</p>
-<p><b>Development assistance.</b> I reviewed Claude Code and ChatGPT drafts of code, tests, diagrams and text; requirements, rules and decisions remained mine. docs/ai_log.md records 5 accepted, 24 revised and 3 rejected outputs. I rejected a 12 kW limit (the source specifies 10 kW AC) and a 33-class model that revealed two missing classes. CodePath AI110 informed mutation testing, the trace command, offline evaluation and model card.</p>
+<p><b>Development assistance.</b> I reviewed Claude Code and ChatGPT drafts of code, tests, diagrams and text; requirements, rules and decisions remained mine. docs/ai_log.md records 5 accepted, 26 revised and 3 rejected outputs. I rejected a 12 kW limit (the source specifies 10 kW AC) and a 33-class model that revealed two missing classes. CodePath AI110 informed mutation testing, the trace command, offline evaluation and model card.</p>
 
 <h2><span class="num">11</span>Limitations and Next Steps</h2>
 
@@ -290,7 +290,7 @@ Photovoltaic</i> (W04, W05).</li>
 ending 31 December 2024</i>, FPL row (W15).</li>
 <li>Florida Public Service Commission. <i>Same report, year ending 31 December 2025</i>, FPL row and grand total
 (W16).</li>
-<li>T. A. Joarder. <i>SolarPath Assignment 1 and Assignment 2 reports</i>. CEN 4010, Fall 2026 (docs/report/out/,
+<li>T. A. Joarder. <i>SolarPath Assignment 1 and Assignment 2 reports</i>. CEN 5035/4010, Fall 2026 (docs/report/out/,
 docs/history/).</li>
 <li>Clean Power Research. <i>PowerClerk</i> product page. cleanpower.com/powerclerk (W17).</li>
 <li>Amazon Web Services. <i>Using Amazon Augmented AI for Human Review</i>, Amazon SageMaker AI developer guide (W18).</li>

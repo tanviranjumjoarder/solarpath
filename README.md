@@ -60,10 +60,10 @@ Sign-in names and passwords are in `var/demo/demo_users.txt`. Settings are envir
 | | |
 |---|---|
 | Report (Word, 5 pages) | [SolarPath_Final_Report.pdf](docs/report/out/SolarPath_Final_Report.pdf) · [docx](docs/report/out/SolarPath_Final_Report.docx) · [web-style version, 8 pages](docs/report/out/SolarPath_Final_Solution_Design_Report.pdf) |
-| 2-minute video | [SolarPath_demo.mp4](docs/demo/SolarPath_demo.mp4) (1 min 59 s, 1080p) · [full 9-minute walkthrough](docs/demo/SolarPath_full_walkthrough.mp4) |
+| 2-minute video | [SolarPath_demo.mp4](https://github.com/tanviranjumjoarder/solarpath/raw/main/docs/demo/SolarPath_demo.mp4) (1 min 59 s, 1080p) · [full 9-minute walkthrough](https://github.com/tanviranjumjoarder/solarpath/raw/main/docs/demo/SolarPath_full_walkthrough.mp4) |
 | Presentation | [pptx](docs/presentation/SolarPath_Final_Presentation.pptx) · [pdf](docs/presentation/SolarPath_Final_Presentation.pdf) |
 | Setup, configuration, architecture, evidence | [docs/GUIDE.md](docs/GUIDE.md) · [supporting details](docs/report/out/SolarPath_Supporting_Details.pdf) |
 | How the AI behaves and fails | [model card](docs/model_card.md) · [live Gemini results](docs/evidence/evaluation_B.md) |
 
-CEN 4010 Principles of Software Engineering, Fall 2026, Dr Fernando Koch · Tanvir Anjum Joarder ·
+CEN 5035-001 / CEN 4010-001: Software Engineering (CRN 18075), Fall 2026, Dr Fernando Koch · Tanvir Anjum Joarder ·
 [Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Security](SECURITY.md) · [MIT license](LICENSE)

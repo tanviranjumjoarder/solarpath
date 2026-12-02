@@ -79,7 +79,7 @@ Tanvir Anjum Joarder - Z23981706
 2. Read docs/report/out/SolarPath_Final_Solution_Design_Report.pdf.
 3. Open docs/presentation/SolarPath_Final_Presentation.pptx or its PDF.
 4. Follow docs/demo_script.md and inspect docs/evidence/final_validation.md.
-5. Watch docs/demo/SolarPath_demo.mp4 (1 min 51 s explainer) or SolarPath_full_walkthrough.mp4 (8 min 46 s).
+5. Watch docs/demo/SolarPath_demo.mp4 (1 min 59 s explainer) or SolarPath_full_walkthrough.mp4 (8 min 46 s).
 6. Use docs/FINAL_SUBMISSION.md for the deliverable-by-deliverable checklist.
 
 The package contains the complete distributable project, including historical

@@ -181,7 +181,7 @@ body{{width:{W}px;height:{H}px;overflow:hidden;background:#fbfaf6;color:#18211f;
 <div id="cap"></div>
 <div id="title"><h1>SolarPath</h1>
 <p>Checking a solar installer’s papers before they go to FPL, so nothing is missing or contradictory.</p>
-<small>Tanvir Anjum Joarder · CEN 4010 Principles of Software Engineering · Fall 2026</small></div>
+<small>Tanvir Anjum Joarder · CEN 5035-001 / CEN 4010-001: Software Engineering · Fall 2026</small></div>
 <div id="end"><h1>SolarPath</h1><p>Code, report and the full 9-minute walkthrough:</p>
 <p><b>github.com/tanviranjumjoarder/solarpath</b></p>
 <small>All project data shown is synthetic. SolarPath never submits anything to FPL.</small></div>

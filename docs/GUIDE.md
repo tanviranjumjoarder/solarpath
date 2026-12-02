@@ -105,7 +105,7 @@ enabling live AI.
 
 ## Demonstration path
 
-Follow [docs/demo_script.md](demo_script.md), or watch the [full walkthrough](demo/SolarPath_full_walkthrough.mp4). Each demo
+Follow [docs/demo_script.md](demo_script.md), or watch the [full walkthrough](https://github.com/tanviranjumjoarder/solarpath/raw/main/docs/demo/SolarPath_full_walkthrough.mp4). Each demo
 project shows one path:
 
 | Project | Path | What to look for |

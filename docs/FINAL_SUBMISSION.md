@@ -1,6 +1,6 @@
 # Final submission checklist
 
-Tanvir Anjum Joarder · Z23981706 · CEN 4010 Principles of Software Engineering · Fall 2026
+Tanvir Anjum Joarder · Z23981706 · CEN 5035-001 / CEN 4010-001: Software Engineering (CRN 18075) · Fall 2026
 
 ## Deliverables (Final Project brief)
 
