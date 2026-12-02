@@ -302,7 +302,7 @@ def build_story() -> str:
                + t(48, 116, "Today, without a check", 20, 700, RED))
     xs1 = [150, 415, 680, 945, 1210]
     steps1 = [(house, "Homeowner wants solar", ["panels installed", "and inspected"]),
-              (docs, "Installer gathers papers", ["five documents", "for FPL"]),
+              (docs, "Coordinator gathers papers", ["from the designer, the", "city and the homeowner"]),
               (warn, "Something slips through", ["a missing permit,", "a wrong kW sum"]),
               (back, "FPL sends it back", ["for deficiencies;", "another review round"]),
               (clock, "The homeowner waits", ["not connected", "until it is fixed"])]
@@ -315,12 +315,20 @@ def build_story() -> str:
     out.append(f'<rect x="24" y="392" width="{sw - 48}" height="340" rx="20" fill="{GREEN_SOFT}" '
                f'stroke="{GREEN_LINE}"/>' + t(48, 428, "With SolarPath, step by step", 20, 700, BRAND))
     xs2 = [130, 352, 574, 796, 1018, 1240]
-    steps2 = [(upload, "1. Upload the papers", ["checked, hashed,", "versioned"]),
+    steps2 = [(upload, "1. Coordinator\nuploads papers", ["checked, hashed,", "versioned"]),
               (magnify, "2. Read every value", ["and keep the page", "it came from"]),
               (rules, "3. Check 14 rules", ["missing papers,", "sums, conflicts"]),
               (fixlist, "4. Fix list if wrong", ["owner and due date", "for each problem"]),
-              (stamp, "5. Reviewer accepts", ["sealed report:", "every value, every page"]),
-              (send, "6. Coordinator\nsubmits to FPL", ["outside SolarPath;", "FPL decides"])]
+              (stamp, "5. Reviewer accepts", ["coordinator sees Accepted;", "sealed report kept"]),
+              (send, "6. Coordinator\nsubmits to FPL", ["by FPL’s own process;", "FPL decides"])]
+    box_r = xs2[4] + 104
+    box_mid = (40 + box_r) / 2
+    out.append(f'<rect x="40" y="446" width="{box_r - 40}" height="262" rx="16" fill="none" '
+               f'stroke="{BRAND}" stroke-width="2" stroke-dasharray="8 6"/>'
+               f'<rect x="{box_mid - 215}" y="436" width="430" height="22" rx="11" fill="{GREEN_SOFT}"/>'
+               + t(box_mid, 452, "INSIDE SOLARPATH · the installer’s coordinator and reviewer", 13,
+                   800, BRAND, "middle")
+               + t(xs2[5], 452, "OUTSIDE THE APP", 13, 800, AMBER, "middle"))
     for x, (icon, title, sub) in zip(xs2, steps2, strict=True):
         card(x, 500, icon(x, 500), title, sub, GREEN_LINE)
     for a, b in zip(xs2, xs2[1:], strict=False):
@@ -332,8 +340,8 @@ def build_story() -> str:
                'stroke-dasharray="7 5" marker-end="url(#sa)"/>'
                + t((xs2[1] + xs2[3]) / 2, loop_y + 22, "the new paper is read and checked again", 15, 600, RED,
                    "middle"))
-    out.append(t(sw / 2, 772, "SolarPath never submits or approves anything. The reviewer accepts the package "
-                              "internally; the coordinator submits it to FPL; FPL decides on the connection.",
+    out.append(t(sw / 2, 772, "The homeowner, crew and city never log in. Inside the app the installer’s reviewer "
+                              "accepts; outside it the coordinator submits to FPL, and FPL decides.",
                  15, 600, MUTED, "middle"))
     title = "SolarPath story: what goes wrong today, and how SolarPath checks the package step by step"
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {sw} {sh}" width="{sw}" height="{sh}" '

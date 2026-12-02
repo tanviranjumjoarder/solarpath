@@ -7,9 +7,12 @@
 **Checks a solar installer's papers before they go to FPL, so nothing is missing or contradictory.
 A person always makes the final call.**
 
+**Who uses it:** the installer's office. A coordinator uploads the papers and fixes problems; a second staff
+member, the reviewer, accepts the package. The homeowner, crew and city never log in.
+
 ![SolarPath in one picture: the problem, what SolarPath checks, what happens when the papers are wrong or right, and how it is built](docs/figures/solarpath_explainer.svg)
 
-![The story: today a missing permit or a wrong sum sends the application back and the homeowner waits; with SolarPath the papers are uploaded, read with their pages, checked against 14 rules, fixed through a fix list, accepted by a person and sent to FPL complete](docs/figures/story_flow.png)
+![The story: today a missing permit or a wrong sum sends the application back and the homeowner waits; with SolarPath the papers are uploaded, read with their pages, checked against 14 rules, fixed through a fix list, accepted by a person and sent to FPL complete; steps 1 to 5 happen inside SolarPath in the installer's office, step 6 outside it](docs/figures/story_flow.png)
 
 ## How it works, step by step
 
@@ -21,7 +24,8 @@ A person always makes the final call.**
    and gives each item an owner and a due date.
 5. **Fix it.** The coordinator asks the crew, the city or the homeowner. The new paper is checked again automatically.
 6. **Everything agrees? A reviewer accepts.** SolarPath seals a report: every value, its page, every rule.
-7. **Submit.** The coordinator sends the package to FPL. SolarPath never submits, signs or approves anything.
+7. **Submit (outside the app).** The coordinator sends the package to FPL through FPL's own process, and FPL
+   decides. SolarPath never submits, signs or approves anything.
 
 **AI is optional.** Gemini, Claude or an OpenAI-compatible model can help read unfamiliar layouts. It is off by
 default so customer papers stay private, and anything it reads must be printed on the page it cites.

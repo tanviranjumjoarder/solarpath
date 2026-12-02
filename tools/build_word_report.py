@@ -288,13 +288,16 @@ def build() -> None:
          "them. The installer’s coordinator compares them by hand across email, shared folders and the city portal, "
          "and a missing permit or a size that does not add up can get the application returned for deficiencies "
          "[1–4]. FPL’s count of customer solar interconnections grew by 11,367 in 2025 [6, 7].")
-    figure(ROOT / "docs/figures/story_flow.png", 6.4,
+    para("SolarPath is used inside the installer’s office: the coordinator uploads and fixes, a second staff member "
+         "(the reviewer) accepts, and the homeowner, crew and city never log in. The coordinator then submits "
+         "through FPL’s own process, outside SolarPath.")
+    figure(ROOT / "docs/figures/story_flow.png", 6.0,
            "The problem today and SolarPath’s steps, from a homeowner’s request to a complete FPL package")
     table(["Stakeholder", "Role", "What only they decide"],
           [["Coordinator", "Collects documents, fixes gaps, assigns follow-up", "Sending the package to FPL"],
            ["Reviewer", "Checks each value against its source page", "Each value, and whether the package is ready"],
            ["Rule maintainer and admin", "Keep the rule pack current and versioned", "Which rule set is active"],
-           ["Field crew and homeowner", "Supply missing facts on request", "Their own facts"]],
+           ["Field crew, homeowner, city", "Supply missing papers on request; no login", "Their own facts"]],
           [1.6, 2.6, 2.3], "Stakeholders and their authority")
 
     heading("2. Discovery and Requirements")
