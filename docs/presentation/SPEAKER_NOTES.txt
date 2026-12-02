@@ -1,64 +1,69 @@
-SLIDE 1: SolarPath (title)
+SLIDE 1: SolarPath
 Introduce the coordinator's task: decide, before the final FPL submission, whether a solar project's document package is complete and consistent. SolarPath is a working local application; all data shown is synthetic, and utility approval stays outside the application.
 
 Sources: Final report page 1; README.md
 
-SLIDE 2: Missed details come back as deficiency returns
-Walk through the real workflow: the city posts the final inspection, the coordinator gathers five or more documents and compares values by eye. Each miss becomes an FPL return for deficiencies. Quote the discovery call: its three conditions became FR-08 source check, FR-17 reviewer-only readiness and NFR-01 privacy. Faster review is a goal, not a measured result.
+SLIDE 2: SolarPath in one picture
+Start here; the rest of the talk zooms into this picture. Five papers must agree before the final FPL submission. SolarPath reads every value with its page and runs 14 written rules. If something is wrong the project is Blocked and the coordinator gets a fix list; if everything agrees a reviewer accepts and a sealed report is kept. AI is optional and off by default. The same picture opens the report, the README and the video.
 
-Sources: Supporting Details Section 2 and 2.1; Rule 25-6.065(7)(b); FPL net-metering steps 5-7
+Sources: docs/figures/solarpath_at_a_glance.svg; Final report Figure 1
 
-SLIDE 3: A pre-check that cites, never decides
-Stakeholder value: the coordinator sees gaps and owners before submission; the reviewer sees the source next to every value; the customer waits through fewer correction cycles. Originality: the alternatives table in the report compares a spreadsheet, the FPL portal, SolarAPP+, a generic chatbot and an installer CRM.
+SLIDE 3: Missed details come back as deficiency returns
+Walk through the real workflow: the city posts the final inspection, the coordinator gathers five or more documents and compares values by eye. Each miss becomes an FPL return for deficiencies. Scale: FPL went from 113,082 to 124,449 customer solar systems during 2025, about 45 new packages every working day. FPL does not publish its return rate. Quote the discovery call: its two conditions became FR-08 (every value keeps its page) and FR-17 (only a reviewer accepts). Faster review is a goal, not a measured result.
 
-Sources: Supporting Details Section 2.2 (alternatives); registers/rule_pack/RP-1.0.yaml
+Sources: Supporting Details Section 2; FPSC net-metering reports 2024 and 2025 (W15, W16); Rule 25-6.065; FPL net-metering steps
 
-SLIDE 4: Two canonical architectures, one guarded process
+SLIDE 4: A pre-check that cites, never decides
+Stakeholder value: the coordinator sees gaps and owners before submission; the reviewer sees the source next to every value. Fewer correction cycles is a goal, not a measured result. Originality: Supporting Details Table 4 compares the city checklist, FPL's own review, SolarAPP+, PowerClerk, Amazon Textract with A2I and Scoop Solar, each from its own documentation. None is a direct replacement; the combination is what is new.
+
+Sources: Supporting Details Section 2, Table 4 (alternatives with sources); registers/rule_pack/RP-1.0.yaml
+
+SLIDE 5: Two canonical architectures, one guarded process
 Point to the boxes top to bottom: people, workbench, access control, the services with their control points, the reader and the optional AI adapter, then the stores. Microservices and a serverless pipeline were considered and rejected because the readiness guard needs one transaction over documents, decisions and flags. The one documented deviation is DV-01: the domain imports the database classes.
 
-Sources: Supporting Details Section 6, Figure 3, Tables 6-9; docs/decisions.md ADR-01 to ADR-09
+Sources: Supporting Details Section 6, Figure 5, Tables 10-12; docs/decisions.md ADR-01 to ADR-09
 
-SLIDE 5: Six steps from upload to an accountable report
-This is the ACT-02 workflow, implemented. Step 5 is amber because it is the human decision point. Explain the queue: states are text, not colour alone, and come from the rules rather than being typed.
+SLIDE 6: What happens next: Blocked or Ready
+This answers what SolarPath gives back. Blocked: a fix list where every item names the rule, the page and the next action, with an owner and a due date; the flag closes only when the evidence arrives. Ready: the reviewer accepts inside one transaction and a hashed report is kept; FPL's status stays Unknown until FPL decides. Task owners must be project members, so the homeowner is reached through the coordinator.
 
-Sources: Supporting Details Section 3 (ACT-02) and 9.1; docs/demo/screens/02-queue.png
+Sources: src/solarpath/domain/rules.py (R-02 message); src/solarpath/domain/reports.py; Final report Section 3
 
-SLIDE 6: Normal path: decide with the source in view
+SLIDE 7: Normal path: decide with the source in view
 Live demo or video at 2:45. Click a value's page link: the highlight proves the value is literally on that page. Accept values per document with a reason. The accept button is enabled only when the guard's conditions hold, and the server re-checks them inside the transaction anyway.
 
-Sources: docs/demo_script.md; docs/demo/SolarPath_demo.mp4; Supporting Details Section 9.1
+Sources: docs/demo_script.md; docs/demo/SolarPath_demo.mp4; Supporting Details Section 8, Figures 6-9
 
-SLIDE 7: Exception paths are handled, not hidden
+SLIDE 8: Exception paths are handled, not hidden
 Four exception paths: missing evidence, conflicting values plus wrong arithmetic (the Assignment 2 P12 walkthrough), unsafe input, and a change after acceptance. Not visible in screens but tested in the API: a coordinator's acceptance attempt is refused and audited; two reviewers accepting at once create exactly one decision. The trace command prints the P12 reasoning in the terminal.
 
-Sources: Supporting Details Section 9.2 and 7.3; docs/demo/trace_DEMO-P12.md
+Sources: Supporting Details Section 8, Figures 10-13; docs/demo/trace_DEMO-P12.md
 
-SLIDE 8: Validation evidence, read from the test output
-Every number here is generated: JUnit XML for the tests, the coverage log, evaluation.md for the locked set (run once, never tuned), planted_bugs.md, performance.md. axe-core found 0 violations on 9 page states. Coverage shows code was exercised, not that it is correct.
+SLIDE 9: What the tests showed, and why it matters
+Read the two columns as two questions. Reading: the rules got 366 of 369 right; Gemini, run once with unchanged prompts, got 284 (77%). Its misses were mostly trimmed words like '(fictional)' plus 20 empty numbers, so on known layouts AI is the weaker reader, one reason it is off by default. On a real plan set it read 7 of 8 where the rules read none, which is why it is offered. Safety: no Gemini value pointed to the wrong page, and no project became ready by mistake even though the test used a simulated reviewer who accepted every value; the rules and the guard decide readiness, not the reader. One caveat: on a scanned page a computed total passed the source check, so a person still checks every value.
 
-Sources: docs/evidence/final_validation.md, final_junit.xml, evaluation.md, planted_bugs.md, performance.md
+Sources: docs/evidence/evaluation.md, evaluation_B.md, evaluation_B_mock.md, realformat_live.md, final_junit.xml
 
-SLIDE 9: What did not work, and what remains partial
-Do not hide the misses. Explain why the evaluation was not re-run after looking at the results. The full 18-row NFR table with evidence is in the Supporting Details.
+SLIDE 10: What did not work, and what remains partial
+Do not hide the misses. Explain why the evaluation was not re-run after looking at the results. The full 18-row NFR table with evidence is Table 17 in Section 9 of the Supporting Details.
 
-Sources: docs/evidence/evaluation_notes.md; docs/bug_log.md; Supporting Details Sections 5 and 10
+Sources: docs/evidence/evaluation_notes.md; docs/bug_log.md; Supporting Details Section 9, Table 17
 
-SLIDE 10: AI assists; people stay accountable
-Separate AI inside the product from AI used to build it. The 33-class rule-free draft was rejected but exposed two classes missing from CLS-02. The one live run used Gemini (gemini-3.5-flash-lite) on a free-tier key with a USD 2 budget: 284 of 369 values exact against 366 for the rules, no value off its cited page, no project wrongly ready. Most misses dropped a qualifier such as "(fictional)"; 20 numbers came back empty.
+SLIDE 11: AI assists; people stay accountable
+Separate AI inside the product from AI used to build it. The 33-class rule-free draft was rejected but exposed two classes missing from CLS-02. The one live run used Gemini on a free-tier key, budget USD 2.
 
 Sources: docs/ai_log.md; docs/model_card.md; docs/codepath_lessons_applied.md; tests/app/test_agents.py
 
-SLIDE 11: Planned versus implemented
-Each change either simplified the prototype without weakening a requirement, or needed something the course setting does not provide. RP-1.1 cannot be applied silently because the acceptance set was evaluated against RP-1.0.
+SLIDE 12: Planned versus implemented
+Each change either simplified the prototype without weakening a requirement, or needed something the course setting does not provide. RP-1.1 was deferred to keep the evaluated baseline: the locked test measured RP-1.0, so RP-1.1 needs its own evaluation.
 
-Sources: Supporting Details Section 11, Table 15; docs/change_log.md
+Sources: Supporting Details Section 7, Table 15; docs/change_log.md
 
-SLIDE 12: Limitations and next steps
-Next steps are ordered by risk: real users and documents first, then the stricter rules, then more AI runs. The live Gemini run is one model, six synthetic projects and three public documents. On the scanned diagram a computed module total (19) passed the source check because 19 appears in a date; the reviewer is still the control.
+SLIDE 13: Limitations and next steps
+Next steps are ordered by risk: real users and documents first, then the stricter rules, then more AI runs. The live Gemini run is one model, six synthetic projects and three public documents.
 
-Sources: Supporting Details Section 13
+Sources: Supporting Details Section 8; docs/evidence/realformat.md; docs/evidence/evaluation_B.md
 
-SLIDE 13: Run it and inspect the evidence
+SLIDE 14: Run it and inspect the evidence
 Run the setup before class and keep the recording ready as a backup. Confirm the repository is visible to the instructor.
 
 Sources: README.md; docs/demo_script.md; docs/FINAL_SUBMISSION.md

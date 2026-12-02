@@ -1035,6 +1035,22 @@ def build_html() -> str:
             f"{link('docs/evidence/realformat_live.md', 'real-document results')}.</p>")
     trace = re.sub(r"<tr>(<t[hd]>.*?</t[hd]>)(<t[hd]>.*?</t[hd]>)<t[hd]>.*?</t[hd]>(.*?)<t[hd]>[^<]*(?:<[^/][^>]*>[^<]*</[^>]+>)?[^<]*</t[hd]></tr>",
                    r"<tr>\1\2\3</tr>", tables[18])
+    techniques = table(["Course technique", "How I used it", "Evidence"], [
+        ["Requirements baseline", "9 user, 25 functional, 18 quality, 9 AI requirements and 7 constraints, with IDs "
+         "kept from Assignment 1", link("registers/requirements.yaml", "requirements.yaml")],
+        ["UML modelling", "20 models: context, interaction, class and state (the state model above); tests check the code against "
+         "the modelled transitions", link("models", "models/")],
+        ["Architecture and decisions", "Layered pattern on two canonical architectures (Document Intelligence, Case "
+         "and Workflow Intelligence); nine recorded decisions", link("docs/decisions.md", "ADR-01 to ADR-09")],
+        ["Process", "Baseline fixed first (A1, A2), then four increments; tests first for the guard, access and rules; "
+         "a one-item Kanban board", companion],
+        ["Validation", "Locked six-project acceptance set, 12 planted bugs caught, accessibility audit, CI on every "
+         "push", link("docs/evidence/final_validation.md", "validation index")],
+        ["Change control and traceability", "Every change logged with its effect and re-test; 25 requirements "
+         "mapped to tests", link("docs/traceability.csv", "traceability.csv")],
+        ["Responsible AI", "Model card, AI log of accepted, revised and rejected outputs, one live evaluation",
+         link("docs/model_card.md", "model card")],
+    ], "Course techniques used, and where to see them")
     page('', f'''
 <div class="brief-title">Checking a solar installer’s papers before they go to FPL</div>
 <p class="who"><b>Tanvir Anjum Joarder</b> · Z23981706 · CEN 4010 Principles of Software Engineering · Fall 2026 ·
@@ -1061,14 +1077,19 @@ The coordinator compares them across email, shared folders and the city portal. 
 not match can get the application returned for deficiencies [1–4].</p>
 {tables[1]}
 <p><b>Why I think this is real.</b> In September 2026 I interviewed a reviewer and trainer at the Bangladesh Rural
-Electrification Board. The problems they described were missing papers, ratings that did not match, and tracking
-versions by hand. I saw the same thing in my own IT work at a Palli Bidyut Samity. I have not yet spoken to a Florida
-coordinator, so their workflow is still an assumption. FPL’s year-end count of customer solar interconnections rose by
-11,367 in 2025 [6, 7]; that is a net increase, not a count of applications.</p>
-<p><b>What already exists.</b> SolarAPP+ speeds up permits [5], PowerClerk routes utility applications [9], Amazon
-Textract with A2I reads documents and sends doubtful ones to a person [10], and Scoop Solar manages installer projects
-[11]. None of them checks one package across its documents against written rules before a named reviewer
-decides, which is the part SolarPath does.</p>
+Electrification Board, who checks net-metering files before a connection is authorized. I asked seven questions; each
+answer became a requirement or a rule (Table 2). I saw the same problems in my own IT work at a Palli Bidyut Samity.
+FPL’s year-end count of customer solar interconnections rose by 11,367 in 2025 [6, 7], a net increase rather than a
+count of applications.</p>
+{tables[2]}
+<p>I have not yet spoken to a Florida coordinator. Table 3 keeps what the evidence confirms apart from what I still
+assume.</p>
+{tables[3]}
+<p><b>What already exists.</b> I read the documentation of six alternatives (Table 4). Each covers part of the job.
+None checks one package across its documents against written rules before a named reviewer decides. SolarPath combines
+values cited to their page, cross-document rules, a guarded human decision and re-review after any change, at the one
+step where a missed detail is still cheap to fix.</p>
+{tables[4]}
 <h3>2. What it has to do</h3>
 <p>I kept the requirement IDs from Assignment 1. The scope is one checkpoint: after the city inspection and before the
 FPL submission, for Boca Raton and FPL Tier 1 systems.</p>
@@ -1079,6 +1100,7 @@ FPL submission, for Boca Raton and FPL Tier 1 systems.</p>
 it. Every value keeps the page it came from. The rules then run, and each missing document, wrong sum or conflict
 becomes a flag that someone owns. A reviewer looks at each value next to its page and accepts the package when nothing
 blocking is left. If a document changes after that, the project goes back to review.</p>
+{figures[3].replace('<figure class="svg half">', '<figure class="svg state">', 1)}
 <p><b>What comes back.</b> If something is wrong, the project is Blocked and the coordinator sees a fix list. Each
 item says what is wrong in plain words, which page it is on, and what to do next, for example “R-02: no current PMT
 document. Next action: obtain it from the installer.” The coordinator gives it an owner and a due date, and overdue
@@ -1093,8 +1115,9 @@ are Python code inside a versioned rule pack (RP-1.0, 14 rules), so changing a r
 new tests. (3) AI sits outside the core. It has no tools, it can only propose a value,
 and that value must be printed on the page it cites or it is marked Unsupported.</p>
 <p><b>Implementation.</b> Python 3.12, FastAPI and SQLite: {E['src_loc']:,} lines of application code and
-{E['test_loc']:,} lines of tests, built over more than {E['commits'] // 10 * 10} commits. The four UML views from Assignment 2 (context,
-interaction, structure, behaviour) are in the {companion} and in {link('models', 'models/')}.</p>''')
+{E['test_loc']:,} lines of tests, built over more than {E['commits'] // 10 * 10} commits. The next table shows where
+the course techniques appear in the work.</p>
+{techniques}''')
 
     page('4. What it looks like', f'''
 <p>The recorded demo goes through one normal path and several things that go wrong. The screens below come from that
@@ -1170,6 +1193,8 @@ figure.hero svg { width: 92%; height: auto; border-radius: 10px; }
 .inshort { border-left: 4px solid var(--brand); background: var(--tint); border-radius: 0 10px 10px 0; padding: 10px 14px 4px; }
 .inshort p { font-size: 10.6pt; margin-bottom: 7px; }
 figure.arch svg { width: 74%; }
+figure.state svg { width: 46%; }
+.submission-page + .submission-page { break-before: auto; margin-top: 22px; }
 .one figure img { max-width: 44% !important; }
 .wide figure img { max-width: 88% !important; }
 .submission-page td, .submission-page th { padding-top: 4px; padding-bottom: 4px; }

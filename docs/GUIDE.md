@@ -135,7 +135,7 @@ open tasks soonest-due first, with overdue and same-day warnings.
 To re-record the walkthrough (screenshots, video, sample report and trace), run
 `PYTHONPATH=src .venv/bin/python tools/record_demo.py`.
 
-The submission report is 6 pages and opens with the one-picture summary. [Supporting details](report/out/SolarPath_Supporting_Details.pdf) keep the discovery record, the UML views, architecture/process worksheets, the API table and the full requirement-to-test appendix.
+The submission report is 8 pages and opens with the one-picture summary. [Supporting details](report/out/SolarPath_Supporting_Details.pdf) keep the discovery record, the UML views, architecture/process worksheets, the API table and the full requirement-to-test appendix.
 
 ## Test and evaluate
 

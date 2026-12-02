@@ -217,11 +217,24 @@ def build(anim: bool | str) -> str:
             f'<rect width="{W}" height="{H}" fill="#fbfaf6"/>' + "".join(g) + "</svg>")
 
 
+def export_png(svg: Path, png: Path, scale: float = 2.5) -> None:
+    """A sharp PNG of the still, for PowerPoint (which cannot read SVG text reliably)."""
+    from playwright.sync_api import sync_playwright
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch(channel="chrome", headless=True)
+        page = browser.new_page(viewport={"width": W, "height": H}, device_scale_factor=scale)
+        page.goto(svg.resolve().as_uri())
+        page.screenshot(path=str(png))
+        browser.close()
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "solarpath_at_a_glance.svg").write_text(build(anim=False))
     (OUT / "solarpath_explainer.svg").write_text(build(anim=True))
-    print("Wrote docs/figures/solarpath_at_a_glance.svg and solarpath_explainer.svg")
+    export_png(OUT / "solarpath_at_a_glance.svg", OUT / "solarpath_at_a_glance.png")
+    print("Wrote docs/figures/solarpath_at_a_glance.svg, .png and solarpath_explainer.svg")
 
 
 if __name__ == "__main__":

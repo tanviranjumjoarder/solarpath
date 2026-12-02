@@ -75,7 +75,11 @@ def text(slide, x, y, w, h, runs, size=16, color=INK, font=BODY, bold=False, ali
     return tb
 
 
+TITLES = {}
+
+
 def title(slide, t, sub=None, dark=False):
+    TITLES[slide.slide_id] = t
     text(slide, 0.6, 0.45, W - 1.2, 0.8, t, size=34, font=HEAD, bold=True, color=WHITE if dark else DARK)
     if sub:
         text(slide, 0.6, 1.22, W - 1.2, 0.5, sub, size=16, color=RGBColor(0xC8, 0xE0, 0xD6) if dark else MUTED)
@@ -135,7 +139,8 @@ def notes(slide, body, sources):
     slide.notes_slide.notes_text_frame.text = body + "\n\nSources: " + sources
 
 
-def footer(slide, n, dark=False):
+def footer(slide, n=None, dark=False):
+    n = list(prs.slides).index(slide) + 1  # numbered by position, so inserting a slide never breaks the count
     text(slide, 0.6, 7.02, 8, 0.3, "SolarPath · CEN 4010 Final Project · Tanvir Anjum Joarder", size=10,
          color=RGBColor(0x9F, 0xC2, 0xB5) if dark else MUTED)
     text(slide, W - 1.6, 7.02, 1.0, 0.3, str(n), size=10, align=PP_ALIGN.RIGHT,
@@ -167,6 +172,20 @@ notes(s, "Introduce the coordinator's task: decide, before the final FPL submiss
          "synthetic, and utility approval stays outside the application.",
       "Final report page 1; README.md")
 
+# ----------------------------------------------------------------------------------------------- one picture
+s = new()
+title(s, "SolarPath in one picture", "Top: the problem and what it checks. Middle: what happens next. Bottom: how "
+                                     "it is built")
+fig = ROOT / "docs" / "figures" / "solarpath_at_a_glance.png"
+picture(s, fig, (W - 5.35 * 1200 / 930) / 2, 1.72, h=5.35, border=False)
+footer(s)
+notes(s, "Start here; the rest of the talk zooms into this picture. Five papers must agree before the final FPL "
+         "submission. SolarPath reads every value with its page and runs 14 written rules. If something is wrong the "
+         "project is Blocked and the coordinator gets a fix list; if everything agrees a reviewer accepts and a "
+         "sealed report is kept. AI is optional and off by default. The same picture opens the report, the README "
+         "and the video.",
+      "docs/figures/solarpath_at_a_glance.svg; Final report Figure 1")
+
 # ----------------------------------------------------------------------------------------------- 2 problem
 s = new()
 title(s, "Missed details come back as deficiency returns", "Before FPL step 5, a coordinator cross-checks the package by hand")
@@ -185,7 +204,7 @@ text(s, 0.95, 5.12, 11.4, 1.5, [[("Discovery call. ", {"bold": True}),
                                  "returned applications. A pre-check helps only if it shows where each value came from "
                                  "and never approves or rejects anything. Seven questions, September 2026; full record "
                                  "in Supporting Details Table 2. No Florida installer interviewed yet."]], size=16, color=INK)
-footer(s, 2)
+footer(s)
 notes(s, "Walk through the real workflow: the city posts the final inspection, the coordinator gathers five or more "
          "documents and compares values by eye. Each miss becomes an FPL return for deficiencies. Scale: FPL went from "
          "113,082 to 124,449 customer solar systems during 2025, about 45 new packages every working day. FPL does not "
@@ -210,7 +229,7 @@ for i, (n, h, d) in enumerate(cards):
     badge(s, x + 0.3, y + 0.3, n)
     text(s, x + 1.05, y + 0.3, 4.6, 0.5, h, size=20, font=HEAD, bold=True, color=DARK)
     text(s, x + 1.05, y + 0.85, 4.6, 1.2, d, size=15, color=INK)
-footer(s, 3)
+footer(s)
 notes(s, "Stakeholder value: the coordinator sees gaps and owners before submission; the reviewer sees the source "
          "next to every value. Fewer correction cycles is a goal, not a measured result. Originality: Supporting Details Table 4 "
          "compares the city checklist, FPL's own review, SolarAPP+, PowerClerk, Amazon Textract with A2I and Scoop "
@@ -228,29 +247,45 @@ text(s, 9.35, 1.95, 3.4, 4.9, [
     [("AI is optional ", {"bold": True}), "and off by default; it only proposes candidates."],
     [("Business rules live in one layer. ", {"bold": True}), "A test fails if a screen starts deciding."]],
      size=15, spacing=10)
-footer(s, 4)
+footer(s)
 notes(s, "Point to the boxes top to bottom: people, workbench, access control, the services with their control "
          "points, the reader and the optional AI adapter, then the stores. Microservices and a serverless pipeline were "
          "considered and rejected because the readiness guard needs one transaction over documents, decisions and flags. "
          "The one documented deviation is DV-01: the domain imports the database classes.",
       "Supporting Details Section 6, Figure 5, Tables 10-12; docs/decisions.md ADR-01 to ADR-09")
 
-# ----------------------------------------------------------------------------------------------- 5 workflow
+# ----------------------------------------------------------------------------------------------- outcomes
 s = new()
-title(s, "Six steps from upload to an accountable report", "Each step keeps the evidence the next decision needs")
-picture(s, IMG / "workflow.png", 0.6, 1.9, w=6.3)
-picture(s, ROOT / "docs/demo/screens/detail-queue-table.png", 7.15, 1.9, w=5.55)
-text(s, 0.6, 5.0, 6.2, 1.8, [
-    [("Closing a task never closes a flag. ", {"bold": True}), "Only new evidence or a reviewer decision does."],
-    [("A later change makes readiness Stale ", {"bold": True}), "and sends the project back to the reviewer."]],
-     size=15, spacing=10)
-text(s, 7.15, 4.85, 5.55, 1.5, [[("The queue shows what needs attention. ", {"bold": True}),
-                                 "State, open flags and next action come from the rules, not from someone typing them."]],
-     size=15)
-footer(s, 5)
-notes(s, "This is the ACT-02 workflow, implemented. Step 5 is amber because it is the human decision point. Explain "
-         "the queue: states are text, not colour alone, and come from the rules rather than being typed.",
-      "Supporting Details Section 5, Figure 2; docs/demo/screens/02-queue.png")
+title(s, "What happens next: Blocked or Ready", "The rules decide the state; a person always makes the final call")
+GOOD = RGBColor(0x1D, 0x7A, 0x4C)
+for x, head, color, soft, items, quote_head, quote in [
+        (0.6, "Something is wrong: Blocked", RED, RGBColor(0xFD, 0xF1, 0xEF),
+         ["A fix list: each problem in plain words, with its page", "Each item gets an owner and a due date; "
+          "overdue items rise to the top", "The coordinator asks the crew, the city or the homeowner",
+          "The new paper arrives and is checked again automatically"],
+         "What the coordinator sees", "“R-02: no current PMT document. Next action: obtain it from the installer.”"),
+        (6.75, "Everything agrees: Ready", GOOD, TINT,
+         ["A reviewer checks each value against its page and accepts", "SolarPath seals a report: every value, its "
+          "page, every rule", "The coordinator submits it to FPL; SolarPath never does",
+          "A later change makes it Stale and sends it back to review"],
+         "What the sealed report says", "“Accepted by reviewer1 · Rule pack RP-1.0 · Open items: None · FPL "
+                                        "approval: Unknown”")]:
+    rect(s, x, 1.95, 5.95, 4.45, WHITE, line=color)
+    badge(s, x + 0.3, 2.2, "✕" if color == RED else "✓", fill=color, size=0.55, fsize=18)
+    text(s, x + 1.0, 2.2, 4.8, 0.55, head, size=21, font=HEAD, bold=True, color=color, anchor=MSO_ANCHOR.MIDDLE)
+    text(s, x + 0.35, 2.95, 5.3, 2.2, [[("•  ", {"bold": True, "color": color}), it] for it in items], size=15,
+         spacing=7)
+    rect(s, x + 0.3, 5.15, 5.35, 1.05, soft)
+    text(s, x + 0.5, 5.22, 5.0, 0.95, [[(quote_head, {"bold": True, "color": color})], quote], size=13, spacing=3)
+text(s, 0.6, 6.5, 12.1, 0.45, "The homeowner never logs in: requests reach them through the installer’s "
+                              "coordinator, who can pass on the plain-language explanation of each flag.",
+     size=14, bold=True, color=MUTED, align=PP_ALIGN.CENTER)
+footer(s)
+notes(s, "This answers what SolarPath gives back. Blocked: a fix list where every item names the rule, the page and "
+         "the next action, with an owner and a due date; the flag closes only when the evidence arrives. Ready: the "
+         "reviewer accepts inside one transaction and a hashed report is kept; FPL's status stays Unknown until FPL "
+         "decides. Task owners must be project members, so the homeowner is reached through the coordinator.",
+      "src/solarpath/domain/rules.py (R-02 message); src/solarpath/domain/reports.py; Final report Section 3")
 
 # ----------------------------------------------------------------------------------------------- 6 normal path
 s = new()
@@ -262,7 +297,7 @@ caption(s, 6.75, 5.5, 5.95, "Accepted by reviewer1; flags closed; hashed interna
 text(s, 0.6, 6.05, 12.1, 0.8, "36 required values reviewed with a reason · NeedsConfirmation acknowledged · guard "
                               "re-checks versions, rule pack, reviews and flags at commit · FPL status stays Unknown",
      size=14, color=DARK, bold=True)
-footer(s, 6)
+footer(s)
 notes(s, "Live demo or video at 2:45. Click a value's page link: the highlight proves the value is literally on that "
          "page. Accept values per document with a reason. The accept button is enabled only when the guard's "
          "conditions hold, and the server re-checks them inside the transaction anyway.",
@@ -283,33 +318,62 @@ for i, (name, box, cap) in enumerate(grid):
     w = min(5.95, 2.15 / ratio)
     picture(s, path, x, y, w=w)
     caption(s, x, y + w * ratio + 0.06, 5.95, cap)
-footer(s, 7)
+footer(s)
 notes(s, "Four exception paths: missing evidence, conflicting values plus wrong arithmetic (the Assignment 2 P12 "
          "walkthrough), unsafe input, and a change after acceptance. Not visible in screens but tested in the API: a "
          "coordinator's acceptance attempt is refused and audited; two reviewers accepting at once create exactly one "
          "decision. The trace command prints the P12 reasoning in the terminal.",
       "Supporting Details Section 8, Figures 10-13; docs/demo/trace_DEMO-P12.md")
 
-# ----------------------------------------------------------------------------------------------- 8 validation
+# ----------------------------------------------------------------------------------------------- results
+EV = ROOT / "docs" / "evidence"
+
+
+def _ev(name):
+    import json
+
+    return json.loads((EV / name).read_text())
+
+
+A, B, M = (_ev(n)["summary"] for n in ("evaluation_A.json", "evaluation_B.json", "evaluation_B_mock.json"))
+RF1 = next(r for r in _ev("realformat_live.json")["results"] if r.get("id") == "RF1")["score"]
+_junit = (EV / "final_junit.xml").read_text()
+TESTS = int(_junit.split('tests="', 1)[1].split('"', 1)[0]) - int(_junit.split('skipped="', 1)[1].split('"', 1)[0])
+fa, fb = A["field_exact_match"], B["field_exact_match"]
 s = new()
-title(s, "Validation evidence, read from the test output", "Final run, 1 Dec 2026, macOS + Chrome; Linux CI run 46727804900 passed")
-stats = [("421", "tests passed", "2 skipped (source cache), 0 failed"),
-         ("96.8%", "domain coverage", "80% gate"),
-         ("99.2%", "field agreement", "366 of 369 values, synthetic test data"),
-         ("0", "false-ready outcomes", "across 6 synthetic test projects"),
-         ("12/12", "planted bugs caught", "guard, access, rules, states"),
-         ("0.09 s", "p95 upload → candidates", "target 5 s, 30 runs")]
-for i, (big, mid, small) in enumerate(stats):
-    x, y = 0.6 + (i % 3) * 4.1, 1.95 + (i // 3) * 2.45
-    rect(s, x, y, 3.8, 2.15, TINT)
-    text(s, x + 0.3, y + 0.18, 3.3, 0.95, big, size=44, font=HEAD, bold=True, color=GREEN)
-    text(s, x + 0.3, y + 1.15, 3.3, 0.4, mid, size=17, bold=True, color=INK)
-    text(s, x + 0.3, y + 1.55, 3.3, 0.5, small, size=13, color=MUTED)
-footer(s, 8)
-notes(s, "Every number here is generated: JUnit XML for the tests, the coverage log, evaluation.md for the locked "
-         "set (run once, never tuned), planted_bugs.md, performance.md. axe-core found 0 violations on 9 page states. "
-         "Coverage shows code was exercised, not that it is correct.",
-      "docs/evidence/final_validation.md, final_junit.xml, evaluation.md, planted_bugs.md, performance.md")
+title(s, "What the tests showed, and why it matters", "Six test projects held back from tuning, three public "
+      "documents, one live Gemini run · Linux CI run 46727804900 passed")
+for x, head, rows in [
+        (0.6, "How well does it read?", [
+            (f"{fa[0]}/{fa[1]}", "Rule-based reader", "near-perfect on layouts it knows"),
+            (f"{fb[0]}/{fb[1]}", "Google Gemini, live", "less exact here: mostly trimmed words, 20 empty numbers"),
+            (f"{RF1['correct']}/{len(RF1['fields'])}", "Real public plan set", "Gemini; the rules read 0. Why AI "
+                                                                              "is offered")]),
+        (6.75, "Is it safe?", [
+            (f"{B['not_on_cited_page']}", "Gemini values off their page", "the source check holds with a real "
+                                                                         "model"),
+            (f"{A['false_ready']}/6", "Projects wrongly ready", "either reader, even with a reviewer who accepted "
+                                                                "everything"),
+            (f"{M['not_on_cited_page']}/{M['not_on_cited_page']}", "Planted made-up values caught",
+             f"{TESTS} tests pass, 96.8% domain coverage")])]:
+    text(s, x, 1.9, 5.95, 0.5, head, size=21, font=HEAD, bold=True, color=DARK)
+    for k, (big, mid, small) in enumerate(rows):
+        y = 2.5 + k * 1.45
+        rect(s, x, y, 5.95, 1.3, TINT)
+        text(s, x + 0.25, y + 0.15, 2.0, 1.0, big, size=32, font=HEAD, bold=True, color=GREEN,
+             anchor=MSO_ANCHOR.MIDDLE)
+        text(s, x + 2.3, y + 0.17, 3.5, 0.45, mid, size=16, bold=True, color=INK)
+        text(s, x + 2.3, y + 0.6, 3.5, 0.65, small, size=13, color=MUTED)
+footer(s)
+notes(s, f"Read the two columns as two questions. Reading: the rules got {fa[0]} of {fa[1]} right; Gemini, run once "
+         f"with unchanged prompts, got {fb[0]} ({fb[0] / fb[1]:.0%}). Its misses were mostly trimmed words like "
+         "'(fictional)' plus 20 empty numbers, so on known layouts AI is the weaker reader, one reason it is off by "
+         "default. On a real plan set it read 7 of 8 where the rules read none, which is why it is offered. Safety: "
+         "no Gemini value pointed to the wrong page, and no project became ready by mistake even though the test "
+         "used a simulated reviewer who accepted every value; the rules and the guard decide readiness, not the "
+         "reader. One caveat: on a scanned page a computed total passed the source check, so a person still checks "
+         "every value.",
+      "docs/evidence/evaluation.md, evaluation_B.md, evaluation_B_mock.md, realformat_live.md, final_junit.xml")
 
 # ----------------------------------------------------------------------------------------------- 9 honest
 s = new()
@@ -331,7 +395,7 @@ text(s, 7.5, 2.75, 5.0, 2.7, [
     [("NFR-14: ", {"bold": True}), "prompt and model changes logged by hand"],
     [("NFR-18: ", {"bold": True}), "Dockerfile provided, not executed"],
     ["The other 13 are met within the tested prototype scope."]], size=15, spacing=10)
-footer(s, 9)
+footer(s)
 notes(s, "Do not hide the misses. Explain why the evaluation was not re-run after looking at the results. The full "
          "18-row NFR table with evidence is Table 17 in Section 9 of the Supporting Details.",
       "docs/evidence/evaluation_notes.md; docs/bug_log.md; Supporting Details Section 9, Table 17")
@@ -346,8 +410,8 @@ text(s, 0.95, 2.75, 5.3, 3.9, [
     "Anthropic, Gemini or OpenAI-compatible (incl. local); off until switch + key",
     "One document per call, no tools, untrusted-data framing",
     "Output must pass schema and literal-support checks",
-    "Unknown price stops the call; USD 2.00 cap",
-    "Live Gemini: 284 of 369 exact, 0 off-page, 0 false-ready"],
+    "Off by default: customer papers stay private; rules are more exact on known layouts",
+    "Worth turning on for unfamiliar layouts (Gemini 7 of 8 where the rules read 0)"],
     size=15, spacing=8)
 rect(s, 6.75, 1.95, 5.95, 4.75, TINT)
 text(s, 7.1, 2.15, 5.3, 0.5, "In development", size=20, font=HEAD, bold=True, color=DARK)
@@ -358,7 +422,7 @@ text(s, 7.1, 2.75, 5.3, 3.9, [
     "Rejected: a 12 kW threshold, landscape pages, a 33-class model",
     "CodePath AI110 practice applied: planted bugs, decision trace, model card, offline evaluation"],
      size=15, spacing=8)
-footer(s, 10)
+footer(s)
 notes(s, "Separate AI inside the product from AI used to build it. The 33-class rule-free draft was rejected but "
          "exposed two classes missing from CLS-02. The one live run used Gemini on a free-tier key, budget USD 2.",
       "docs/ai_log.md; docs/model_card.md; docs/codepath_lessons_applied.md; tests/app/test_agents.py")
@@ -390,7 +454,7 @@ for i in range(len(rows) + 1):
                 r.font.size, r.font.name = Pt(15), BODY
                 r.font.bold = i == 0
                 r.font.color.rgb = WHITE if i == 0 else INK
-footer(s, 11)
+footer(s)
 notes(s, "Each change either simplified the prototype without weakening a requirement, or needed something the "
          "course setting does not provide. RP-1.1 was deferred to keep the evaluated baseline: the locked test measured "
          "RP-1.0, so RP-1.1 needs its own evaluation.",
@@ -413,7 +477,7 @@ for i, step in enumerate(["Trial with two US installers on authorized documents;
     y = 1.95 + i * 1.18
     badge(s, 7.0, y + 0.08, str(i + 1), fill=AMBER)
     text(s, 7.75, y + 0.1, 5.0, 1.0, step, size=16, color=INK)
-footer(s, 12)
+footer(s)
 notes(s, "Next steps are ordered by risk: real users and documents first, then the stricter rules, then more AI runs. "
          "The live Gemini run is one model, six synthetic projects and three public documents.",
       "Supporting Details Section 8; docs/evidence/realformat.md; docs/evidence/evaluation_B.md")
@@ -436,11 +500,15 @@ text(s, 7.3, 2.0, 5.4, 4.7, [
 text(s, 0.6, 5.0, 6.3, 1.5, "Demo passwords are generated locally in var/demo/demo_users.txt. All data is synthetic. "
                            "SolarPath never submits, signs or approves anything.", size=14,
      color=RGBColor(0xC8, 0xE0, 0xD6))
-footer(s, 13, dark=True)
+footer(s, dark=True)
 notes(s, "Run the setup before class and keep the recording ready as a backup. Confirm the repository is visible "
          "to the instructor.",
       "README.md; docs/demo_script.md; docs/FINAL_SUBMISSION.md")
 
+lines = []
+for n, sl in enumerate(prs.slides, 1):
+    lines += [f"SLIDE {n}: {TITLES.get(sl.slide_id, 'SolarPath')}", sl.notes_slide.notes_text_frame.text, ""]
+(OUT.parent / "SPEAKER_NOTES.txt").write_text("\n".join(lines))
 prs.core_properties.title = "SolarPath - Final Presentation"
 prs.core_properties.author = "Tanvir Anjum Joarder"
 prs.save(OUT)
