@@ -360,6 +360,9 @@ def build() -> None:
           [1.6, 1.1, 3.8], "Normal and exception paths in the recorded demonstration")
 
     heading("7. Validation Results")
+    para("Supporting evidence for Table 6 (test logs, evaluation results and the CI run): [[validation index|" + REPO
+         + "/blob/main/docs/evidence/final_validation.md]] · [[CI run " + CI_RUN + "|" + REPO + "/actions/runs/"
+         + CI_RUN + "]].", align=WD_ALIGN_PARAGRAPH.LEFT, after=4)
     table(["Measure", "Result", "What it means"],
           [["Automated tests", f"Local (macOS): {TESTS - SKIPPED} passed, {SKIPPED} skipped, {COV}% domain "
             f"coverage. Linux CI run {CI_RUN}: {CI_PASSED} passed, {CI_SKIPPED} skipped, {CI_COV}%",
@@ -372,7 +375,8 @@ def build() -> None:
             f"their page; flags: {B['missed_flags']} of {B['expected_flags']} expected missed, {B['false_flags']} "
             f"false; {B['false_ready']} of 6 wrongly ready",
             f"{MISS['trimmed']} misses trimmed words, {MISS['empty']} left a number empty. The false flags add review "
-            "work, but readiness stayed safe even with a simulated reviewer who accepted every value"],
+            "work, but no false-ready outcome occurred in these six synthetic projects, even with a simulated "
+            "reviewer who accepted every value"],
            ["Three public real-format documents", f"Gemini: plan set {RF1['correct']} of {len(RF1['fields'])}, "
             f"scanned diagram {RF2['correct']} of {len(RF2['fields'])}. Rule-based reader: {RF_DET_CORRECT} of "
             f"{RF_DET_LABELLED} overall",
