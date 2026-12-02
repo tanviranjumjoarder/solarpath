@@ -226,9 +226,10 @@ def build_story() -> str:
            t(40, 52, "From a homeowner’s request to a complete FPL package", 28, 800, DEEP)]
 
     def card(cx, cy, icon, title, sub, ring):
+        heads = title.split("\n")  # a long step title may wrap onto two lines
         out.append(f'<circle cx="{cx}" cy="{cy}" r="46" fill="#fff" stroke="{ring}" stroke-width="3"/>' + icon
-                   + t(cx, cy + 82, title, 18, 700, INK, "middle")
-                   + "".join(t(cx, cy + 106 + i * 20, line, 15, 400, MUTED, "middle")
+                   + "".join(t(cx, cy + 82 + k * 22, h, 18, 700, INK, "middle") for k, h in enumerate(heads))
+                   + "".join(t(cx, cy + 106 + (len(heads) - 1) * 22 + i * 20, line, 15, 400, MUTED, "middle")
                              for i, line in enumerate(sub)))
 
     def arrow(x1, x2, y, color=INK):
@@ -319,7 +320,7 @@ def build_story() -> str:
               (rules, "3. Check 14 rules", ["missing papers,", "sums, conflicts"]),
               (fixlist, "4. Fix list if wrong", ["owner and due date", "for each problem"]),
               (stamp, "5. A person accepts", ["sealed report:", "every value, every page"]),
-              (send, "6. Send to FPL", ["complete and", "consistent"])]
+              (send, "6. Coordinator\nsubmits externally", ["complete and", "consistent"])]
     for x, (icon, title, sub) in zip(xs2, steps2, strict=True):
         card(x, 500, icon(x, 500), title, sub, GREEN_LINE)
     for a, b in zip(xs2, xs2[1:], strict=False):
