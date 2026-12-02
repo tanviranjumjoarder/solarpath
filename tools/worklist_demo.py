@@ -1,4 +1,4 @@
-"""Reproduce the README's work-list sample output.
+"""Reproduce the work-list sample output shown in docs/GUIDE.md.
 
 Loads the five demo projects into a temporary folder, assigns three tasks with fixed due dates, and
 prints `python -m solarpath worklist` with the clock fixed at 29 Oct 2026, so the output is the same on

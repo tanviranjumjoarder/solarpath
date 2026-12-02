@@ -2,8 +2,9 @@
 
     .venv/bin/python tools/build_explainer_video.py --ffmpeg /path/to/ffmpeg
 
-The "camera" zooms into each panel of docs/figures (the problem, what SolarPath does, who decides), pulls back to
-the architecture, then shows five real screens from the recorded walkthrough and the measured results. Numbers are
+The "camera" zooms into each part of docs/figures (the problem, what SolarPath checks, then both outcomes: Blocked
+with a fix list, Ready with a sealed report), pulls back to the architecture, then shows the real fix list, an AI
+explanation draft, a source page and the sealed report, and finally the measured results. Numbers are
 read from docs/evidence/. Writes docs/demo/SolarPath_demo.mp4.
 """
 from __future__ import annotations
@@ -31,38 +32,47 @@ STAGE_H = 672  # the caption strip uses the rest
 
 # (start second, camera (cx, cy, zoom) or None, groups to reveal, caption)
 FIGURE_SCENES = [
-    (6.0, (210, 300, 1.4), ["head", "p1"], "Before a Florida installer sends a finished solar job to FPL, "
-                                             "five papers must agree."),
+    (6.0, (290, 246, 1.6), ["head", "p1"], "Before a Florida installer sends a finished solar job to FPL, "
+                                           "five papers must agree."),
     (8.0, None, ["p1docs"], None),
     (11.0, None, ["p1bad"], "Here the equipment summary says 22 × 400 W, the system sheet says 8.00 kW, "
                             "and the permit record is missing."),
-    (16.0, None, ["p1text"], "Miss one, and FPL can send the application back. Today a coordinator "
-                             "checks all of this by hand."),
-    (21.5, (635, 300, 1.4), ["a1", "p2", "p2a"], "SolarPath reads every value and keeps the exact page "
-                                                  "it came from."),
-    (27.0, None, ["p2b"], None),
-    (28.5, None, ["p2flags"], "It checks 14 written rules. A missing paper or a wrong sum becomes a flag "
-                              "with an owner and a due date."),
-    (35.0, None, ["p2c"], "AI is optional. Gemini or Claude may suggest a value, but it must be printed "
-                          "on the page it cites."),
-    (42.0, (1025, 300, 1.4), ["a2", "p3"], "A person makes the decision: the reviewer checks the sources "
-                                           "and accepts."),
-    (45.0, None, ["p3stamp"], None),
-    (47.5, None, ["p3text"], "SolarPath keeps a sealed report and never submits anything to FPL. "
-                             "If a paper changes later, the project goes back to review."),
-    (54.5, (600, 360, 0.92), ["band"], "Under the hood: one FastAPI app, a source check, versioned rules "
-                                       "and a guarded review step."),
+    (16.0, None, ["p1text"], "Miss one, and FPL can send the application back. Today a coordinator checks "
+                             "every page by hand."),
+    (21.0, (880, 246, 1.6), ["a1", "p2", "p2a"], "SolarPath reads every value and keeps the exact page it "
+                                                 "came from."),
+    (25.5, None, ["p2b"], None),
+    (27.0, None, ["p2flags"], "Then it checks 14 written rules. A missing paper, a wrong sum or two different "
+                              "addresses each becomes a flag."),
+    (33.0, None, ["p2c"], "AI can help read unfamiliar layouts. It is off by default so customer papers stay "
+                          "private, and anything it reads must be printed on its page."),
+    (42.0, (600, 600, 1.12), ["a2", "p3"], "What happens next depends on what the rules found. A person always "
+                                           "makes the final call."),
+    (46.0, (322, 600, 1.85), ["p3bad"], "If something is wrong, the project is Blocked. The coordinator gets a "
+                                        "fix list: each problem in plain words, with its page."),
+    (52.5, None, [], "Each problem gets an owner and a due date. The coordinator asks the crew, the city or the "
+                     "homeowner, and the new paper is checked again."),
+    (59.5, (877, 600, 1.85), ["p3good"], "If everything agrees, a reviewer checks each value against its page "
+                                         "and accepts."),
+    (64.5, None, [], "SolarPath seals a report with every value, its page and every rule. The coordinator "
+                     "submits it to FPL; SolarPath never does."),
+    (70.5, (600, 465, 0.7), ["p3note", "band"], "The homeowner never logs in; requests reach them through the "
+                                                "coordinator. Underneath: one app, a source check, versioned "
+                                                "rules and a guarded review."),
 ]
-SHOTS = [  # (start, screenshot from the recorded walkthrough, crop box in pixels or None, caption)
-    (62.0, "02-queue.png", None, "The coordinator’s queue. Every project’s state comes from the rules."),
-    (68.5, "07-p12-count-and-dc-conflict.png", None, "A real flag on DEMO-P12: 22 × 400 W = 8.8 kW, "
-                                                     "but the system sheet states 8.00 kW."),
-    (75.0, "10-source-viewer.png", None, "Every value links to its page, with the printed text highlighted."),
-    (81.5, "ai-gemini-values.png", (0, 0, 2132, 1330), "Live Gemini run: 13 values read and cited. None counts until "
-                                         "a person accepts it."),
-    (88.0, "12-p01-accepted.png", None, "Accepted by a person, with a sealed report. FPL status stays Unknown."),
+SHOTS = [  # (start, screenshot or PDF, crop box in pixels or None, caption)
+    (78.5, "04-p05-task-done-flag-open.png", None, "Blocked, for real: DEMO-P05’s fix list names the missing "
+                                                   "permit, the next action, an owner and a due date."),
+    (84.5, "ai-explanation-draft.png", (0, 0, 2132, 1010), "DEMO-P12: the wrong sum and the module count. "
+                                                           "Gemini drafted the plain-language explanation; it "
+                                                           "stays a draft until the reviewer approves it."),
+    (91.0, "10-source-viewer.png", None, "The reviewer checks each value on its page, with the printed text "
+                                         "highlighted."),
+    (96.0, "sample_internal_report_DEMO-P01.pdf", (0, 0, 1224, 980), "Ready: the sealed report for DEMO-P01, "
+                                                                      "accepted by a person. FPL status stays "
+                                                                      "Unknown."),
 ]
-RESULTS_AT, END_AT, TOTAL = 94.5, 104.5, 111.0
+RESULTS_AT, END_AT, TOTAL = 102.0, 111.0, 117.0
 
 
 def results() -> list[tuple[str, str]]:
@@ -91,10 +101,14 @@ def page_html(work: Path) -> str:
     svg = build_figures.build("video")
     srcs = []
     for _, name, box, _ in SHOTS:
-        src = SCREENS / name
-        if box:  # show only the readable part of a tall screenshot
-            src = work / name
-            Image.open(SCREENS / name).crop(box).save(src)
+        if name.endswith(".pdf"):  # the sealed report: render its first page
+            import pypdfium2
+
+            img = pypdfium2.PdfDocument(str(SCREENS.parent / name))[0].render(scale=2).to_pil()
+        else:
+            img = Image.open(SCREENS / name)
+        src = work / (Path(name).stem + ".png")
+        (img.crop(box) if box else img).save(src)
         srcs.append(src)
     shots = "".join(f'<div class="shot" id="s{i}"><img src="{src.as_uri()}" alt=""></div>'
                     for i, src in enumerate(srcs))
@@ -111,9 +125,9 @@ def page_html(work: Path) -> str:
 *{{box-sizing:border-box;margin:0}} body{{width:1366px;height:768px;overflow:hidden;background:#fbfaf6;
   font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:#18211f}}
 .layer{{position:absolute;inset:0 0 96px 0;opacity:0;transition:opacity .8s ease-out}} .layer.on{{opacity:1}}
-#fig{{position:absolute;left:0;top:0;width:1200px;height:720px;transform-origin:0 0;
+#fig{{position:absolute;left:0;top:0;width:1200px;height:930px;transform-origin:0 0;
   transition:transform 1.6s cubic-bezier(.33,0,.2,1)}}
-#fig svg{{width:1200px;height:720px}}
+#fig svg{{width:1200px;height:930px}}
 .shot{{position:absolute;inset:0 0 96px 0;opacity:0;transition:opacity .8s ease-out;display:flex;
   align-items:center;justify-content:center;background:#e9efec}}
 .shot.on{{opacity:1}} .shot img{{max-width:1240px;max-height:620px;border-radius:12px;
@@ -151,7 +165,7 @@ const T = {json.dumps(timeline)};
 const fig = document.getElementById('fig'), cap = document.getElementById('cap');
 function camera(c) {{ const [cx, cy, z] = c;
   fig.style.transform = `translate(${{683 - z * cx}}px, ${{{STAGE_H / 2} - z * cy}}px) scale(${{z}})`; }}
-camera([210, 300, 1.4]); fig.style.transition = 'none'; requestAnimationFrame(() => fig.style.transition = '');
+camera([290, 246, 1.6]); fig.style.transition = 'none'; requestAnimationFrame(() => fig.style.transition = '');
 function setCap(text) {{ cap.style.opacity = 0;
   setTimeout(() => {{ cap.textContent = text; cap.style.opacity = 1; }}, 250); }}
 function show(id, on) {{ document.getElementById(id).classList.toggle('on', on); }}

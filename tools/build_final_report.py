@@ -985,7 +985,8 @@ def build_html() -> str:
     pages = []
 
     def page(title: str, content: str):
-        pages.append(f'<section class="submission-page"><h2>{title}</h2>{content}</section>')
+        head = f'<h2>{title}</h2>' if title else ''
+        pages.append(f'<section class="submission-page">{head}{content}</section>')
 
     def link(path: str, label: str) -> str:
         kind = 'tree' if (ROOT / path).is_dir() else 'blob'
@@ -1002,8 +1003,8 @@ def build_html() -> str:
 
     L = LIVE
     a_sum = json.loads((EV / "evaluation_A.json").read_text())["summary"]
-    hero = svg_fig(build_figures.build(False), "SolarPath in one picture. Left: what goes wrong today. Middle: what "
-                   "SolarPath does. Right: who decides. Bottom: how it is built.", cls="hero")
+    hero = svg_fig(build_figures.build(False), "SolarPath in one picture. Top: the problem and what SolarPath checks. "
+                   "Middle: what happens when the papers are wrong or right. Bottom: how it is built.", cls="hero")
     live_line = (f"In one live run, Google’s {L['model']} read {L['field_exact_match'][0]} of "
                  f"{L['field_exact_match'][1]}, and none of its values pointed to the wrong page."
                  if L else "")
@@ -1029,21 +1030,22 @@ def build_html() -> str:
             f"{link('docs/evidence/realformat_live.md', 'real-document results')}.</p>")
     trace = re.sub(r"<tr>(<t[hd]>.*?</t[hd]>)(<t[hd]>.*?</t[hd]>)<t[hd]>.*?</t[hd]>(.*?)<t[hd]>[^<]*(?:<[^/][^>]*>[^<]*</[^>]+>)?[^<]*</t[hd]></tr>",
                    r"<tr>\1\2\3</tr>", tables[18])
-    page('SolarPath', f'''
+    page('', f'''
 <div class="brief-title">Checking a solar installer’s papers before they go to FPL</div>
 <p class="who"><b>Tanvir Anjum Joarder</b> · Z23981706 · CEN 4010 Principles of Software Engineering · Fall 2026 ·
 Dr Fernando Koch<br>Code: <a href="{REPO}">github.com/tanviranjumjoarder/solarpath</a> · Video:
-<a href="{VIDEO}">2-minute explainer</a> · Run: {code('make setup && make demo-setup && make demo-run')}</p>
+<a href="{VIDEO}">2-minute explainer</a>, {link('docs/demo/SolarPath_full_walkthrough.mp4',
+'full walkthrough with live Gemini')} · Run: {code('make setup && make demo-setup && make demo-run')}</p>
 {hero}
 <div class="inshort">
 <p><b>The problem.</b> Before a Florida installer sends a finished rooftop system to FPL, five documents have to be
 complete and agree with each other. If one is missing or two disagree, FPL can send the application back [1–4].
 Today a coordinator checks this by hand.</p>
-<p><b>What I built.</b> A web app that reads each document, ties every value to the page it came from, runs 14
-written rules, gives each problem an owner and a due date, and leaves the final decision to a reviewer.</p>
+<p><b>What I built.</b> A web app that reads each document, ties every value to the page it came from and runs 14
+written rules. Problems go on a fix list with an owner and a due date; when nothing is left, a reviewer accepts and a
+sealed report is kept. It never submits, signs or approves anything itself.</p>
 <p><b>What I found.</b> On six test projects I held back from tuning, it read {a_sum['field_exact_match'][0]} of
-{a_sum['field_exact_match'][1]} values correctly and never marked a project ready by mistake. {live_line}</p>
-<p><b>What it is not.</b> It does not submit, sign or approve anything, and every test project is synthetic.</p>
+{a_sum['field_exact_match'][1]} values correctly and never marked a project ready by mistake. {live_line} All test projects are synthetic.</p>
 </div>''')
 
     page('1. The problem and who it is for', f'''
@@ -1072,6 +1074,13 @@ FPL submission, for Boca Raton and FPL Tier 1 systems.</p>
 it. Every value keeps the page it came from. The rules then run, and each missing document, wrong sum or conflict
 becomes a flag that someone owns. A reviewer looks at each value next to its page and accepts the package when nothing
 blocking is left. If a document changes after that, the project goes back to review.</p>
+<p><b>What comes back.</b> If something is wrong, the project is Blocked and the coordinator sees a fix list. Each
+item says what is wrong in plain words, which page it is on, and what to do next, for example “R-02: no current PMT
+document. Next action: obtain it from the installer.” The coordinator gives it an owner and a due date, and overdue
+items rise to the top of the queue. A reviewer can also add a short plain-language explanation, written from a template
+or drafted by AI, which the coordinator can pass on. If everything agrees, the reviewer accepts and SolarPath seals a
+report listing every value with its page, every rule result and who accepted it; FPL’s status stays “Unknown” until
+FPL decides. The homeowner never logs in. Requests reach them through the coordinator.</p>
 {figures[4].replace('<figure class="svg">', '<figure class="svg arch">', 1)}
 <p><b>Three design choices.</b> (1) One application, not microservices: accepting a package has to re-check
 everything in a single database transaction, which is simple in one process and hard across services. (2) The rules
@@ -1079,20 +1088,18 @@ are Python code inside a versioned rule pack (RP-1.0, 14 rules), so changing a r
 new tests. (3) AI sits outside the core. It has no tools, it can only propose a value,
 and that value must be printed on the page it cites or it is marked Unsupported.</p>
 <p>The four UML views from Assignment 2 (context, interaction, structure, behaviour) are in the {companion} and in
-{link('models', 'models/')}. Table 3 lists where the build differs from the Assignment 2 plan.</p>
-{tables[15]}''')
+{link('models', 'models/')}.</p>''')
 
     page('4. What it looks like', f'''
 <p>The recorded demo goes through one normal path and several things that go wrong. The screens below come from that
 recording. All projects are synthetic.</p>
-{figures[10]}
-<div class="pair">{figures[7]}{figures[12]}</div>
+<div class="wide">{figures[10]}</div>
+<div class="one">{figures[7]}</div>
 <p><b>Normal path.</b> DEMO-P01 is reviewed value by value and accepted; a sealed report is exported and FPL’s status
 stays Unknown. <b>Exception paths.</b> DEMO-P05 is missing its permit, and closing the task does not clear the flag;
 only the document does. DEMO-P09 has two addresses, and both are kept. DEMO-P12 states 8.00 kW for 22 × 400 W panels.
 A file that is not a real PDF is refused. DEMO-P15 changes after acceptance and goes back to review.</p>
-<p>The {link('docs/demo/SolarPath_full_walkthrough.mp4', 'full 9-minute walkthrough')} also shows Gemini reading an
-equipment summary live: 13 values, each cited to page 1, none counted until the reviewer accepts them.</p>''')
+{tables[15]}''')
 
     page('5. Did it work?', f'''
 {tables[16]}
@@ -1104,10 +1111,14 @@ Thirteen of the 18 quality requirements are met within this prototype’s scope 
 in the {companion}.</p>''')
 
     page('6. AI, limits and next steps', f'''
-<p><b>AI in the product.</b> Optional helpers propose values, suggest which slot a document belongs to, and draft a
-plain explanation of a flag. They work with Anthropic, Google Gemini or any OpenAI-compatible model, and they are off
-unless a switch and a key are both set. A planted test put 32 made-up values into the AI path; all 32 were marked
-Unsupported, and no project was marked ready.</p>
+<p><b>AI in the product.</b> Optional helpers propose values, suggest a document’s slot and draft plain explanations
+of flags, using Anthropic, Google Gemini or any OpenAI-compatible model. In a planted test all 32 made-up values sent
+through the AI path were marked Unsupported.</p>
+<p><b>Why AI is off by default.</b> Turning it on sends customer papers, with names, addresses and account numbers, to
+an outside company, and that should be the installer’s choice. On layouts it knows, the rule-based reader was also
+more accurate (366 of 369 against Gemini’s 284) and needs no internet or fees. On unfamiliar layouts AI is the better
+reader (7 of 8 values on the public plan set against none), so an installer who gets papers from many sources should
+turn it on. The source check and the reviewer still apply.</p>
 <p><b>AI in building it.</b> I used Claude Code and ChatGPT to draft code, tests, diagrams and text, and I reviewed
 what they produced. I rejected some of it, including a 12 kW threshold where the source says 10 kW AC. Every material
 use is in {link('docs/ai_log.md', 'the AI log')}.</p>
@@ -1149,10 +1160,15 @@ Run the AI reader on more models and real packages. Add hosting and login only i
 .brief-title { font-size: 19pt; }
 p.who { font-size: 9.6pt; color: var(--muted); margin-bottom: 10px; }
 figure.hero { border: 0; padding: 0; margin: 4px 0 10px; }
-figure.hero svg { width: 100%; height: auto; border-radius: 10px; }
+figure.hero svg { width: 92%; height: auto; border-radius: 10px; }
 .inshort { border-left: 4px solid var(--brand); background: var(--tint); border-radius: 0 10px 10px 0; padding: 10px 14px 4px; }
 .inshort p { font-size: 10.6pt; margin-bottom: 7px; }
-figure.arch svg { width: 84%; }
+figure.arch svg { width: 74%; }
+.one figure img { max-width: 44% !important; }
+.wide figure img { max-width: 88% !important; }
+.submission-page td, .submission-page th { padding-top: 4px; padding-bottom: 4px; }
+.submission-page ol.refs { font-size: 8.4pt; line-height: 1.35; }
+.submission-page table { font-size: 8.6pt; }
 h3 .sub { font-weight: 400; font-size: 9pt; color: var(--muted); }
 </style>'''
     return PAGE.replace('{{BODY}}',body).replace('</head>',css+'</head>')

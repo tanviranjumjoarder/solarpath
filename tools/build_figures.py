@@ -2,9 +2,10 @@
 
     python tools/build_figures.py          # writes docs/figures/solarpath_at_a_glance.svg and solarpath_explainer.svg
 
-Three panels read left to right: the problem, what SolarPath does, who decides. The band underneath is the
-architecture. Every claim matches the report: five document types, RP-1.0 with 14 rules, the P12 arithmetic
-example, AI that only suggests, a reviewer who accepts, a hashed report, nothing sent to FPL.
+Top row: the problem, then what SolarPath checks. Middle: what happens next, with both outcomes (Blocked, with a
+fix list; Ready, with a sealed report). Bottom: the architecture. Every claim matches the code and the report: five
+document types, RP-1.0 with 14 rules, the P12 arithmetic example, AI off by default, task owners who are project
+members, a hashed report, nothing sent to FPL or to the homeowner.
 """
 from __future__ import annotations
 
@@ -13,7 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs" / "figures"
-W, H = 1200, 720
+W, H = 1200, 930
 INK, MUTED, DEEP, BRAND = "#18211f", "#56635f", "#0c3a30", "#0f5c4a"
 RED, RED_SOFT, RED_LINE = "#b8372b", "#fdf1ef", "#efc8c1"
 GREEN_SOFT, GREEN_LINE = "#eef6f2", "#cde2d8"
@@ -21,10 +22,10 @@ AMBER, AMBER_SOFT, AMBER_LINE = "#b45a07", "#fff6ea", "#f0d6b0"
 FONT = "Helvetica Neue, Helvetica, Arial, sans-serif"
 
 # Reveal order for the animated version: (group id, second it appears)
-STEPS = [("head", 0.0), ("p1", 0.6), ("p1docs", 1.2), ("p1bad", 2.4), ("p1text", 3.2), ("a1", 4.6), ("p2", 4.8),
-         ("p2a", 5.4), ("p2b", 6.6), ("p2flags", 7.4), ("p2c", 8.8), ("a2", 10.0), ("p3", 10.2), ("p3stamp", 11.0),
-         ("p3text", 11.8), ("band", 13.2)]
-LOOP = 22.0
+STEPS = [("head", 0.0), ("p1", 0.6), ("p1docs", 1.2), ("p1bad", 2.4), ("p1text", 3.2), ("a1", 4.8), ("p2", 5.0),
+         ("p2a", 5.6), ("p2b", 6.8), ("p2flags", 7.6), ("p2c", 9.0), ("a2", 10.6), ("p3", 10.8), ("p3bad", 11.6),
+         ("p3good", 14.0), ("p3note", 16.2), ("band", 17.6)]
+LOOP = 27.0
 
 
 def t(x, y, s, size=15, weight=400, fill=INK, anchor="start", extra=""):
@@ -70,98 +71,128 @@ def group(gid, body, anim):
     return f'<g id="{gid}"{cls}>{body}</g>'
 
 
+def arrow_down(x, y):
+    return (f'<circle cx="{x}" cy="{y}" r="17" fill="#fff" stroke="{GREEN_LINE}" stroke-width="2"/>'
+            f'<path d="M{x - 7} {y - 4} l7 8 l7 -8" fill="none" stroke="{BRAND}" stroke-width="3" '
+            'stroke-linecap="round" stroke-linejoin="round"/>')
+
+
+def bullets(x, y, lines, color=MUTED, size=15, step=23, dot=INK):
+    out = []
+    for i, s in enumerate(lines):
+        out.append(f'<circle cx="{x + 4}" cy="{y + i * step - 5}" r="3.2" fill="{dot}"/>'
+                   + t(x + 16, y + i * step, s, size, 400, color))
+    return "".join(out)
+
+
 def build(anim: bool | str) -> str:
     g = []
-    # header
     g.append(group("head", t(40, 50, "SolarPath", 32, 800, DEEP)
                    + t(212, 50, "checks a solar installer’s papers before they go to FPL", 19, 400, MUTED), anim))
 
-    # 1 the problem
-    p1 = [f'<rect x="30" y="80" width="360" height="460" rx="18" fill="{RED_SOFT}" stroke="{RED_LINE}" '
-          'stroke-width="1.5"/>', badge(60, 114, "1", RED), t(85, 120, "The problem", 21, 700, INK)]
-    g.append(group("p1", "".join(p1), anim))
-    docs = [page(52, 150, label="Application"), page(160, 150, label="Equipment", lines=2),
-            page(268, 150, label="System sheet"), page(106, 296, label="Handoff"),
-            page(214, 296, stroke=RED, fill="#fff8f6", dashed=True, label="Permit", lines=0)]
+    # 1 the problem (top left)
+    g.append(group("p1", f'<rect x="30" y="76" width="520" height="340" rx="18" fill="{RED_SOFT}" '
+                   f'stroke="{RED_LINE}" stroke-width="1.5"/>' + badge(60, 108, "1", RED)
+                   + t(85, 114, "The problem", 21, 700, INK), anim))
+    xs = [52, 152, 252, 352, 452]
+    docs = [page(xs[0], 136, w=78, h=98, label="Application"), page(xs[1], 136, w=78, h=98, label="Equipment", lines=2),
+            page(xs[2], 136, w=78, h=98, label="System sheet"), page(xs[3], 136, w=78, h=98, label="Handoff"),
+            page(xs[4], 136, w=78, h=98, stroke=RED, fill="#fff8f6", dashed=True, label="Permit", lines=0)]
     g.append(group("p1docs", "".join(docs), anim))
-    bad = [t(203, 206, "22 × 400 W", 13, 700, RED, "middle"), t(311, 206, "8.00 kW", 13, 700, RED, "middle"),
-           f'<circle cx="257" cy="232" r="14" fill="{RED}"/>' + t(257, 238.5, "≠", 19, 700, "#fff", "middle"),
-           t(257, 365, "?", 40, 700, RED, "middle"), t(257, 386, "missing", 12, 700, RED, "middle")]
+    bad = [t(xs[1] + 39, 190, "22 × 400 W", 12.5, 700, RED, "middle"), t(xs[2] + 39, 190, "8.00 kW", 12.5, 700, RED,
+                                                                           "middle"),
+           f'<circle cx="{xs[2] - 11}" cy="214" r="13" fill="{RED}"/>'
+           + t(xs[2] - 11, 220, "≠", 18, 700, "#fff", "middle"),
+           t(xs[4] + 39, 196, "?", 38, 700, RED, "middle"), t(xs[4] + 39, 216, "missing", 12, 700, RED, "middle")]
     g.append(group("p1bad", "".join(bad), anim))
-    g.append(group("p1text", t(52, 455, "Five papers must agree.", 17, 700, INK)
-                   + t(52, 480, "One missing, or two that disagree, and", 14.5, 400, MUTED)
-                   + t(52, 501, "FPL can send the application back.", 14.5, 400, MUTED)
-                   + t(52, 522, "Today a coordinator checks it by hand.", 14.5, 400, MUTED), anim))
-    g.append(group("a1", arrow(390, 420, 310), anim))
+    g.append(group("p1text", t(52, 310, "Five papers must agree.", 18, 700, INK)
+                   + t(52, 336, "If one is missing, or two disagree, FPL can send the", 15, 400, MUTED)
+                   + t(52, 358, "application back, and the job goes round again.", 15, 400, MUTED)
+                   + t(52, 388, "Today a coordinator checks every page by hand.", 15, 600, RED), anim))
+    g.append(group("a1", arrow(550, 590, 246), anim))
 
-    # 2 what SolarPath does
-    p2 = [f'<rect x="420" y="80" width="430" height="460" rx="18" fill="{GREEN_SOFT}" stroke="{GREEN_LINE}" '
-          'stroke-width="1.5"/>', badge(450, 114, "2", BRAND), t(475, 120, "What SolarPath does", 21, 700, INK)]
-    g.append(group("p2", "".join(p2), anim))
-    read = [page(444, 152, w=58, h=72, lines=3),
-            '<rect x="452" y="186" width="34" height="8" rx="3" fill="#f6d77a"/>',
-            f'<circle cx="497" cy="210" r="15" fill="none" stroke="{BRAND}" stroke-width="4"/>',
-            f'<path d="M507 221 l12 12" stroke="{BRAND}" stroke-width="5" stroke-linecap="round"/>',
-            t(538, 178, "Reads every value", 17, 700, INK),
-            t(538, 200, "and keeps the page it came from", 14.5, 400, MUTED)]
+    # 2 what SolarPath does (top right)
+    g.append(group("p2", f'<rect x="590" y="76" width="580" height="340" rx="18" fill="{GREEN_SOFT}" '
+                   f'stroke="{GREEN_LINE}" stroke-width="1.5"/>' + badge(620, 108, "2", BRAND)
+                   + t(645, 114, "What SolarPath checks", 21, 700, INK), anim))
+    read = [page(612, 136, w=50, h=62, lines=2), '<rect x="619" y="166" width="30" height="7" rx="3" fill="#f6d77a"/>',
+            f'<circle cx="657" cy="184" r="13" fill="none" stroke="{BRAND}" stroke-width="3.5"/>',
+            f'<path d="M666 194 l10 10" stroke="{BRAND}" stroke-width="4.5" stroke-linecap="round"/>',
+            t(700, 158, "Reads every value", 17, 700, INK),
+            t(700, 180, "and keeps the page it came from", 14.5, 400, MUTED)]
     g.append(group("p2a", "".join(read), anim))
-    rules = [f'<rect x="446" y="262" width="56" height="70" rx="8" fill="#fff" stroke="{BRAND}" stroke-width="2.5"/>',
-             f'<rect x="462" y="255" width="24" height="12" rx="4" fill="{BRAND}"/>']
+    rules = [f'<rect x="614" y="228" width="50" height="62" rx="8" fill="#fff" stroke="{BRAND}" stroke-width="2.5"/>',
+             f'<rect x="628" y="222" width="22" height="11" rx="4" fill="{BRAND}"/>']
     for i in range(3):
-        rules.append(f'<path d="M455 {284 + i * 16} l5 5 l9 -9" fill="none" stroke="{BRAND}" stroke-width="3" '
+        rules.append(f'<path d="M622 {248 + i * 14} l5 5 l8 -8" fill="none" stroke="{BRAND}" stroke-width="2.8" '
                      'stroke-linecap="round" stroke-linejoin="round"/>'
-                     f'<rect x="474" y="{283 + i * 16}" width="20" height="5" rx="2.5" fill="#cfdcd6"/>')
-    rules += [t(538, 278, "Checks 14 written rules (RP-1.0)", 17, 700, INK)]
+                     f'<rect x="640" y="{247 + i * 14}" width="17" height="5" rx="2.5" fill="#cfdcd6"/>')
+    rules.append(t(700, 236, "Checks 14 written rules (RP-1.0)", 17, 700, INK))
     g.append(group("p2b", "".join(rules), anim))
-    g.append(group("p2flags", chip(538, 292, "Permit missing", RED, "#fff")
-                   + chip(538, 322, "22 × 400 W = 8.8 kW, not 8.00", RED, "#fff")
-                   + chip(538, 352, "Two addresses: keeps both", AMBER, "#fff"), anim))
-    ai = ['<rect x="446" y="410" width="56" height="56" rx="14" fill="#fff" stroke="#6d4bd1" stroke-width="2.5"/>',
-          t(474, 445, "AI", 19, 800, "#6d4bd1", "middle"),
-          t(538, 426, "Optional AI only suggests", 17, 700, INK),
-          t(538, 448, "Gemini or Claude may propose a value;", 14.5, 400, MUTED),
-          t(538, 469, "it must be printed on the page it cites.", 14.5, 400, MUTED),
-          t(538, 498, "Every gap gets an owner and a due date.", 14.5, 600, BRAND)]
+    g.append(group("p2flags", chip(700, 248, "Permit missing", RED, "#fff")
+                   + chip(838, 248, "22 × 400 W = 8.8 kW, not 8.00", RED, "#fff")
+                   + chip(700, 278, "Two different addresses: both kept", AMBER, "#fff"), anim))
+    ai = ['<rect x="614" y="324" width="50" height="50" rx="13" fill="#fff" stroke="#6d4bd1" stroke-width="2.5"/>',
+          t(639, 356, "AI", 18, 800, "#6d4bd1", "middle"),
+          t(700, 334, "AI can help read unfamiliar layouts", 17, 700, INK),
+          t(700, 356, "Off by default, so customer papers stay private.", 14.5, 400, MUTED),
+          t(700, 377, "Anything it reads must be printed on the page it cites.", 14.5, 400, MUTED)]
     g.append(group("p2c", "".join(ai), anim))
-    g.append(group("a2", arrow(850, 880, 310), anim))
+    g.append(group("a2", arrow_down(600, 432), anim))
 
-    # 3 who decides
-    p3 = [f'<rect x="880" y="80" width="290" height="460" rx="18" fill="{AMBER_SOFT}" stroke="{AMBER_LINE}" '
-          'stroke-width="1.5"/>', badge(910, 114, "3", AMBER), t(935, 120, "A person decides", 21, 700, INK),
-          f'<circle cx="952" cy="196" r="22" fill="{AMBER}"/>',
-          f'<path d="M914 290 q0 -58 38 -58 q38 0 38 58 z" fill="{AMBER}"/>',
-          page(1032, 166, w=96, h=122, lines=5)]
-    g.append(group("p3", "".join(p3), anim))
-    g.append(group("p3stamp", '<g transform="rotate(-12 1080 244)"><rect x="1036" y="226" width="90" height="34" '
-                   'rx="6" fill="#fff" stroke="#1d7a4c" stroke-width="3"/>'
-                   + t(1081, 250, "READY", 18, 800, "#1d7a4c", "middle") + "</g>"
-                   + t(1080, 316, "sealed #a3f9…", 12, 600, MUTED, "middle"), anim))
-    g.append(group("p3text", t(902, 360, "A reviewer checks the", 17, 700, INK)
-                   + t(902, 382, "sources and accepts.", 17, 700, INK)
-                   + t(902, 412, "SolarPath keeps a sealed", 14.5, 400, MUTED)
-                   + t(902, 433, "report and never submits", 14.5, 400, MUTED)
-                   + t(902, 454, "anything to FPL.", 14.5, 400, MUTED)
-                   + t(902, 488, "If a paper changes later,", 14.5, 600, AMBER)
-                   + t(902, 509, "the project goes back to review.", 14.5, 600, AMBER), anim))
+    # 3 what happens next (full width)
+    g.append(group("p3", f'<rect x="30" y="450" width="1140" height="300" rx="18" fill="#fbf6ee" '
+                   f'stroke="{AMBER_LINE}" stroke-width="1.5"/>' + badge(60, 482, "3", AMBER)
+                   + t(85, 488, "What happens next", 21, 700, INK)
+                   + t(1150, 488, "a person always makes the call", 14.5, 600, AMBER, "end"), anim))
+    no = [f'<rect x="50" y="506" width="545" height="196" rx="14" fill="#fff" stroke="{RED}" stroke-width="2"/>',
+          f'<circle cx="80" cy="534" r="15" fill="{RED}"/>',
+          '<path d="M74 528 l12 12 M86 528 l-12 12" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/>',
+          t(104, 541, "Something is wrong: Blocked", 18, 700, RED),
+          bullets(70, 570, ["A fix list: each problem in plain words, with its page",
+                            "Each item gets an owner and a due date",
+                            "Coordinator asks the crew, the city or the homeowner",
+                            "The new paper arrives and is checked again"], dot=RED),
+          '<rect x="66" y="654" width="513" height="40" rx="8" fill="#fdf1ef"/>',
+          t(78, 670, "What the coordinator sees:", 11.5, 700, RED),
+          t(78, 687, "“R-02: no current PMT document. Next action: obtain it from the installer.”", 12, 400, INK)]
+    g.append(group("p3bad", "".join(no), anim))
+    yes = ['<rect x="605" y="506" width="545" height="196" rx="14" fill="#fff" stroke="#1d7a4c" stroke-width="2"/>',
+           '<circle cx="635" cy="534" r="15" fill="#1d7a4c"/>',
+           '<path d="M627 534 l6 6 l11 -12" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" '
+           'stroke-linejoin="round"/>',
+           t(659, 541, "Everything agrees: Ready", 18, 700, "#1d7a4c"),
+           bullets(625, 570, ["A reviewer checks each value and accepts",
+                              "Sealed report: every value, its page, every rule",
+                              "The coordinator submits it to FPL",
+                              "A later change sends it back to review"], dot="#1d7a4c"),
+           '<rect x="621" y="654" width="513" height="40" rx="8" fill="#eef6f2"/>',
+           t(633, 670, "What the sealed report says:", 11.5, 700, "#1d7a4c"),
+           t(633, 687, "“Accepted by reviewer1 · Rule pack RP-1.0 · Open items: None · FPL approval: Unknown”",
+             12, 400, INK)]
+    g.append(group("p3good", "".join(yes), anim))
+    g.append(group("p3note", t(600, 730, "The homeowner never logs in. Requests reach them through the installer’s "
+                                         "coordinator, and SolarPath never submits anything itself.", 14, 600, MUTED,
+                               "middle"), anim))
 
     # architecture band
-    band = [f'<rect x="30" y="562" width="1140" height="146" rx="18" fill="{DEEP}"/>',
-            t(56, 592, "How it is built", 16, 700, "#ffffff")]
-    boxes = [("Upload", "PDF checked, hashed"), ("Reader", "rules or optional AI"),
+    band = [f'<rect x="30" y="768" width="1140" height="142" rx="18" fill="{DEEP}"/>',
+            t(56, 797, "How it is built", 16, 700, "#ffffff")]
+    boxes = [("Upload", "PDF checked, hashed"), ("Reader", "rules, or AI if on"),
              ("Source check", "value is on its page"), ("Rules RP-1.0", "14 sourced checks"),
              ("Review + guard", "a person accepts"), ("Sealed report", "hashed PDF, kept")]
     bw, gap = 160, 25
     x = (W - 6 * bw - 5 * gap) / 2
     for i, (a, b) in enumerate(boxes):
         bx = x + i * (bw + gap)
-        band.append(f'<rect x="{bx}" y="606" width="{bw}" height="56" rx="10" fill="#14493d" stroke="#3f7d69" '
-                    'stroke-width="1.5"/>' + t(bx + bw / 2, 629, a, 15, 700, "#ffffff", "middle")
-                    + t(bx + bw / 2, 649, b, 12, 400, "#b6dccd", "middle"))
+        band.append(f'<rect x="{bx}" y="810" width="{bw}" height="56" rx="10" fill="#14493d" stroke="#3f7d69" '
+                    'stroke-width="1.5"/>' + t(bx + bw / 2, 833, a, 15, 700, "#ffffff", "middle")
+                    + t(bx + bw / 2, 853, b, 12, 400, "#b6dccd", "middle"))
         if i:
             ax = bx - gap
-            band.append(f'<path d="M{ax + 6} 634 h{gap - 12} m-6 -6 l6 6 l-6 6" fill="none" stroke="#b6dccd" '
+            band.append(f'<path d="M{ax + 6} 838 h{gap - 12} m-6 -6 l6 6 l-6 6" fill="none" stroke="#b6dccd" '
                         'stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>')
-    band.append(t(600, 690, "One FastAPI app · SQLite · write-once files · not connected to FPL or the city · "
+    band.append(t(600, 893, "One FastAPI app · SQLite · write-once files · not connected to FPL or the city · "
                   "demo data is synthetic", 12.5, 400, "#b6dccd", "middle"))
     g.append(group("band", "".join(band), anim))
 
@@ -175,11 +206,12 @@ def build(anim: bool | str) -> str:
             a = start / LOOP * 100
             b = (start + 0.7) / LOOP * 100
             rules_css.append(f"@keyframes k{gid}{{0%,{a:.2f}%{{opacity:0;transform:translateY(10px)}}"
-                             f"{b:.2f}%,94%{{opacity:1;transform:none}}100%{{opacity:0}}}}"
+                             f"{b:.2f}%,95%{{opacity:1;transform:none}}100%{{opacity:0}}}}"
                              f".{gid}{{animation:k{gid} {LOOP}s ease-out infinite}}")
         style = ("<style>.a{opacity:0}" + "".join(rules_css)
                  + "@media (prefers-reduced-motion: reduce){.a{animation:none;opacity:1}}</style>")
-    title = "SolarPath at a glance: the problem, what SolarPath does, who decides, and how it is built"
+    title = ("SolarPath at a glance: the problem, what SolarPath checks, what happens when papers are wrong or right, "
+             "and how it is built")
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" '
             f'font-family="{FONT}" role="img" aria-label="{title}"><title>{title}</title>{style}'
             f'<rect width="{W}" height="{H}" fill="#fbfaf6"/>' + "".join(g) + "</svg>")
