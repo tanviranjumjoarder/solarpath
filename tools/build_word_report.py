@@ -45,7 +45,7 @@ PERF = {r[0]: r[1] for r in re.findall(r"\| (NFR-0[78]) \| [^|]+\| [\d.]+ s \| (
                                          (EV / "performance.md").read_text())}
 A11Y = load("final_accessibility.json")
 A11Y_V = sum(len(r["violations"]) for r in A11Y["results"])
-CI_RUN = "46804421371"
+CI_RUN, CI_PASSED, CI_SKIPPED, CI_COV = "46804421371", 423, 3, "96.71"  # from the CI log of that run
 FA, FB = A["field_exact_match"], B["field_exact_match"]
 MISS = {"trimmed": 0, "empty": 0, "other": 0}
 for _p in load("evaluation_B.json")["projects"]:
@@ -57,13 +57,9 @@ for _p in load("evaluation_B.json")["projects"]:
             MISS["trimmed"] += 1
         else:
             MISS["other"] += 1
-RF1 = RF["RF1"]["score"]
+RF1, RF2 = RF["RF1"]["score"], RF["RF2"]["score"]
 RF_DET_CORRECT = sum(r["score"]["correct"] for r in RF_DET)
 RF_DET_LABELLED = sum(len(r["score"]["fields"]) for r in RF_DET)
-
-
-def loc(path: str) -> int:
-    return sum(len(p.read_text().splitlines()) for p in (ROOT / path).rglob("*.py"))
 
 
 # ----------------------------------------------------------------------------------------------- document helpers
@@ -300,7 +296,7 @@ def build() -> None:
     heading("2. Discovery and Requirements")
     para("In September 2026 I interviewed a net-metering reviewer and trainer at the Bangladesh Rural Electrification "
          "Board, who checks files before a connection is authorized. Each finding became a rule or a requirement.")
-    para("The requirement baseline from Assignment 1 is unchanged: 9 user, 25 functional, 18 quality and 9 AI "
+    para("The requirement baseline from Assignment 1 [8] is unchanged: 9 user, 25 functional, 18 quality and 9 AI "
          "requirements, and 7 constraints. The scope is one checkpoint, after the city inspection and before the FPL "
          "submission.")
     table(["What I heard (paraphrased)", "What it became"],
@@ -341,9 +337,9 @@ def build() -> None:
            "UML state machine for project readiness (from SM-01). Only the reviewer moves a project from Eligible "
            "to Accepted; any later change makes it Stale")
     heading("5. Implementation")
-    para(f"SolarPath is written in Python 3.12 with FastAPI and SQLite: {loc('src/solarpath'):,} lines of "
-         f"application code and {loc('tests'):,} lines of tests. Work followed the Assignment 1 and 2 baseline, then "
-         f"four increments, with tests written first for the guard, access and rules, and a one-item Kanban board.")
+    para("SolarPath is written in Python 3.12 with FastAPI and SQLite. Work followed the Assignment 1 and 2 baseline, "
+         "then four increments, with tests written first for the guard, access and rules, and a one-item Kanban "
+         "board.")
     table(["Assignment 2 plan", "What I built", "Why"],
           [["HTMX page updates", "Plain forms and one small script", "Fewer parts; works with the keyboard"],
            ["Separate deadline service", "Overdue items computed when the queue loads", "Same result on one machine"],
@@ -365,36 +361,47 @@ def build() -> None:
 
     heading("7. Validation Results")
     table(["Measure", "Result", "What it means"],
-          [["Automated tests", f"{TESTS - SKIPPED} passed, {SKIPPED} skipped; {COV}% domain coverage",
-            f"CI run {CI_RUN} passed on Linux and also built and ran the Docker image"],
-           ["Rule-based reader, 6 locked projects", f"{FA[0]} of {FA[1]} values; {A['false_ready']} of 6 wrongly "
-            "ready", "Near-perfect on layouts it knows"],
+          [["Automated tests", f"Local (macOS): {TESTS - SKIPPED} passed, {SKIPPED} skipped, {COV}% domain "
+            f"coverage. Linux CI run {CI_RUN}: {CI_PASSED} passed, {CI_SKIPPED} skipped, {CI_COV}%",
+            "The extra CI skip is the real-format test, whose public documents are not stored on GitHub. CI also "
+            "built and ran the Docker image"],
+           ["Rule-based reader, 6 locked projects", f"{FA[0]} of {FA[1]} values; flags: {A['missed_flags']} of "
+            f"{A['expected_flags']} expected missed, {A['false_flags']} false; {A['false_ready']} of 6 wrongly ready",
+            "Near-perfect on layouts it knows"],
            ["Google Gemini, same projects, run once", f"{FB[0]} of {FB[1]} values; {B['not_on_cited_page']} off "
-            f"their page; {B['false_ready']} of 6 wrongly ready",
-            f"{MISS['trimmed']} misses trimmed words, {MISS['empty']} left a number empty. Readiness stayed safe "
-            "even with a simulated reviewer who accepted every value"],
-           ["Real public plan set", f"Gemini {RF1['correct']} of {len(RF1['fields'])}; rules "
-            f"{RF_DET_CORRECT} of {RF_DET_LABELLED} on three documents",
-            "AI reads unfamiliar layouts better; this is why it is offered"],
+            f"their page; flags: {B['missed_flags']} of {B['expected_flags']} expected missed, {B['false_flags']} "
+            f"false; {B['false_ready']} of 6 wrongly ready",
+            f"{MISS['trimmed']} misses trimmed words, {MISS['empty']} left a number empty. The false flags add review "
+            "work, but readiness stayed safe even with a simulated reviewer who accepted every value"],
+           ["Three public real-format documents", f"Gemini: plan set {RF1['correct']} of {len(RF1['fields'])}, "
+            f"scanned diagram {RF2['correct']} of {len(RF2['fields'])}. Rule-based reader: {RF_DET_CORRECT} of "
+            f"{RF_DET_LABELLED} overall",
+            "Gemini read the one unfamiliar plan set; neither reader handled the scan. Three documents are too few "
+            "to generalise"],
            ["Planted made-up values", f"{M['not_on_cited_page']} of {M['not_on_cited_page']} marked Unsupported",
-            "The source check stops invented values"],
+            "The source check stopped every planted value"],
            ["Speed and accessibility", f"p95 {PERF.get('NFR-07', '?')} s upload to values; {A11Y_V} violations on "
             f"{len(A11Y['results'])} page states", "Within the 5-second target; keyboard and contrast checks pass"],
            ["Quality requirements", "15 of 18 met; 3 partial", "Partial: AI speed on a free-tier key, accuracy on "
             "real documents, one citation difference on P20"]],
           [1.7, 2.1, 2.7], "Validation results and what they mean")
+    para("The source check matches printed text, not meaning. On the scanned diagram Gemini gave a module total of "
+         "19, added up from two strings, and it passed because “19” appears in a date on that page. A reviewer "
+         "still confirms every value against its page.")
     para("Two results differ from my answer key: on P08 the page prints 9.88 kW where the key has 9.875 kW, and on "
          "P20 one flag cites one document instead of two. The rules were not changed after the run, because the test "
          "projects were locked.")
 
     heading("8. Use of AI")
-    para("In the product, optional helpers propose values, suggest a document’s type and draft plain explanations of "
+    ai_para = para("In the product, optional helpers propose values, suggest a document’s type and draft plain "
+                   "explanations of "
          "flags, using Anthropic, Google Gemini or an OpenAI-compatible model. They are off by default: turning them "
          "on sends customer papers to an outside company, and on known layouts the rules were more accurate. A change "
          "register fails the build if a prompt, schema, price table or rule pack changes without a new version and "
          "a logged change. In development I used Claude Code and ChatGPT to draft code, tests, diagrams and text, "
          "reviewed every output, and logged material use in the [[AI log|" + REPO + "/blob/main/docs/ai_log.md]], "
          "including rejected drafts such as a 12 kW threshold where the source says 10 kW AC.")
+    ai_para.paragraph_format.keep_together = True  # never split this paragraph across pages
 
     heading("9. Traceability")
     table(["Goal", "Requirements", "Code", "Test evidence"],
@@ -429,8 +436,7 @@ def build() -> None:
         "Florida Public Service Commission. Same report, year ending 31 December 2025.",
         "T. A. Joarder. SolarPath Assignment 1 and Assignment 2 reports. CEN 5035-001 / CEN 4010-001, Fall 2026.",
         "Clean Power Research. PowerClerk product page. cleanpower.com/powerclerk.",
-        "Amazon Web Services. Using Amazon Augmented AI for Human Review.",
-        "Scoop Solar. Product home page. scoop.solar."]
+        "Amazon Web Services. Using Amazon Augmented AI for Human Review."]
     for i, ref in enumerate(refs, 1):
         p = para(f"[{i}] {ref}", align=WD_ALIGN_PARAGRAPH.LEFT, size=10, after=1)
         p.paragraph_format.left_indent = Inches(0.3)
