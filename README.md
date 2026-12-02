@@ -59,7 +59,7 @@ Sign-in names and passwords are in `var/demo/demo_users.txt`. Settings are envir
 
 | | |
 |---|---|
-| Report (8 pages) | [SolarPath_Final_Solution_Design_Report.pdf](docs/report/out/SolarPath_Final_Solution_Design_Report.pdf) |
+| Report (Word, 6 pages) | [SolarPath_Final_Report.pdf](docs/report/out/SolarPath_Final_Report.pdf) · [docx](docs/report/out/SolarPath_Final_Report.docx) · [web-style version, 8 pages](docs/report/out/SolarPath_Final_Solution_Design_Report.pdf) |
 | 2-minute video | [SolarPath_demo.mp4](docs/demo/SolarPath_demo.mp4) (1 min 59 s, 1080p) · [full 9-minute walkthrough](docs/demo/SolarPath_full_walkthrough.mp4) |
 | Presentation | [pptx](docs/presentation/SolarPath_Final_Presentation.pptx) · [pdf](docs/presentation/SolarPath_Final_Presentation.pdf) |
 | Setup, configuration, architecture, evidence | [docs/GUIDE.md](docs/GUIDE.md) · [supporting details](docs/report/out/SolarPath_Supporting_Details.pdf) |
