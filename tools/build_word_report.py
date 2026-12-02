@@ -84,9 +84,9 @@ def setup() -> None:
             fonts.set(qn(attr), FONT)
     normal = doc.styles["Normal"]
     normal.font.size = Pt(BODY_PT)
-    normal.paragraph_format.space_after = Pt(6)
+    normal.paragraph_format.space_after = Pt(5)
     normal.paragraph_format.line_spacing = 1.08
-    for name, size, before in (("Heading 1", 12.5, 12), ("Heading 2", 11, 8)):
+    for name, size, before in (("Heading 1", 12.5, 9), ("Heading 2", 11, 8)):
         h = doc.styles[name]
         h.font.size, h.font.bold = Pt(size), True
         h.paragraph_format.space_before, h.paragraph_format.space_after = Pt(before), Pt(4)
@@ -189,6 +189,7 @@ def figure(path: Path, width: float, text: str):
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p.paragraph_format.keep_with_next = True
     p.paragraph_format.space_after = Pt(0)
+    p.paragraph_format.line_spacing = 1.0  # an image line takes exactly the image's height
     p.add_run().add_picture(str(path), width=Inches(width))
     return caption("fig", text)
 
@@ -233,7 +234,8 @@ def table(head: list[str], rows: list[list[str]], widths: list[float], text: str
                 for run in p.runs:
                     run.font.size = Pt(SMALL_PT)
                     run.font.name = FONT
-    doc.add_paragraph().paragraph_format.space_after = Pt(2)
+    gap = doc.add_paragraph().paragraph_format  # a small, fixed gap after each table
+    gap.space_after, gap.line_spacing = Pt(0), Pt(6)
     return n
 
 
@@ -286,6 +288,8 @@ def build() -> None:
          "them. The installer’s coordinator compares them by hand across email, shared folders and the city portal, "
          "and a missing permit or a size that does not add up can get the application returned for deficiencies "
          "[1–4]. FPL’s count of customer solar interconnections grew by 11,367 in 2025 [6, 7].")
+    figure(ROOT / "docs/figures/story_flow.png", 6.4,
+           "The problem today and SolarPath’s steps, from a homeowner’s request to a complete FPL package")
     table(["Stakeholder", "Role", "What only they decide"],
           [["Coordinator", "Collects documents, fixes gaps, assigns follow-up", "Sending the package to FPL"],
            ["Reviewer", "Checks each value against its source page", "Each value, and whether the package is ready"],
@@ -330,10 +334,10 @@ def build() -> None:
             "checks"]],
           [2.3, 4.2], "Alternatives I compared, and why SolarPath is different")
 
-    figure(ROOT / "docs/presentation/img/architecture.png", 5.2,
+    figure(ROOT / "docs/presentation/img/architecture.png", 4.8,
            "Layered architecture. Every request passes the access check before it reaches the rules; the optional AI "
            "model sits outside the core")
-    figure(ROOT / "docs/figures/state_model.png", 5.0,
+    figure(ROOT / "docs/figures/state_model.png", 4.2,
            "UML state machine for project readiness (from SM-01). Only the reviewer moves a project from Eligible "
            "to Accepted; any later change makes it Stale")
     heading("5. Implementation")
@@ -442,7 +446,7 @@ def build() -> None:
         "Clean Power Research. PowerClerk product page. cleanpower.com/powerclerk.",
         "Amazon Web Services. Using Amazon Augmented AI for Human Review."]
     for i, ref in enumerate(refs, 1):
-        p = para(f"[{i}] {ref}", align=WD_ALIGN_PARAGRAPH.LEFT, size=10, after=1)
+        p = para(f"[{i}] {ref}", align=WD_ALIGN_PARAGRAPH.LEFT, size=9.5, after=0)
         p.paragraph_format.left_indent = Inches(0.3)
         p.paragraph_format.first_line_indent = Inches(-0.3)
     doc.core_properties.title = TITLE
