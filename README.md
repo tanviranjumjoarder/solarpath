@@ -36,9 +36,9 @@ the interconnection (Rule 25-6.065, F.A.C.). Before the final submission, the in
 numbers, addresses, permit fields and equipment values across five or more documents by hand. Anything missed comes back
 as an FPL "return for deficiencies" and another correction cycle while the customer waits. FPL's count of customer solar
 interconnections rose by 11,367 during 2025 (Florida PSC year-end net-metering reports), a net increase of about 45 per
-working day. A discovery call with a
-utility net-metering reviewer confirmed that missing and mismatched documents are the main cause of returned files, and
-that a pre-check is only useful if it shows where every value came from and never approves anything itself.
+working day. In a September 2026 interview, a reviewer and trainer at the Bangladesh Rural Electrification Board
+described the same problems: missing papers, ratings that do not match, and versions tracked by hand. No Florida
+coordinator has been interviewed yet, so the Florida workflow is still an assumption.
 
 ## What the prototype does
 
@@ -161,7 +161,7 @@ open tasks soonest-due first, with overdue and same-day warnings.
 To re-record the walkthrough (screenshots, video, sample report and trace), run
 `PYTHONPATH=src .venv/bin/python tools/record_demo.py`.
 
-The concise submission report preserves all 13 figures. [Supporting details](docs/report/out/SolarPath_Supporting_Details.pdf) retain the discovery record, architecture/process worksheets, API table and full requirement-to-test appendix.
+The submission report is 6 pages and opens with the one-picture summary. [Supporting details](docs/report/out/SolarPath_Supporting_Details.pdf) keep the discovery record, the UML views, architecture/process worksheets, the API table and the full requirement-to-test appendix.
 
 ## Test and evaluate
 
