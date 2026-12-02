@@ -217,6 +217,127 @@ def build(anim: bool | str) -> str:
             f'<rect width="{W}" height="{H}" fill="#fbfaf6"/>' + "".join(g) + "</svg>")
 
 
+def build_story() -> str:
+    """The story for the README: what goes wrong today, then SolarPath step by step (eli5: big pictures, few words)."""
+    sw, sh = 1360, 800
+    out = [f'<defs><marker id="sa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" '
+           f'orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="{INK}"/></marker></defs>',
+           f'<rect width="{sw}" height="{sh}" fill="#fbfaf6"/>',
+           t(40, 52, "From a homeowner’s request to a complete FPL package", 28, 800, DEEP)]
+
+    def card(cx, cy, icon, title, sub, ring):
+        out.append(f'<circle cx="{cx}" cy="{cy}" r="46" fill="#fff" stroke="{ring}" stroke-width="3"/>' + icon
+                   + t(cx, cy + 82, title, 18, 700, INK, "middle")
+                   + "".join(t(cx, cy + 106 + i * 20, line, 15, 400, MUTED, "middle")
+                             for i, line in enumerate(sub)))
+
+    def arrow(x1, x2, y, color=INK):
+        out.append(f'<path d="M{x1} {y} H{x2}" stroke="{color}" stroke-width="2.5" marker-end="url(#sa)"/>')
+
+    def house(cx, cy):
+        return (f'<path d="M{cx - 24} {cy + 2} L{cx} {cy - 22} L{cx + 24} {cy + 2}" fill="none" stroke="{INK}" '
+                f'stroke-width="3" stroke-linejoin="round"/><rect x="{cx - 17}" y="{cy}" width="34" height="22" '
+                f'fill="none" stroke="{INK}" stroke-width="3"/><rect x="{cx - 14}" y="{cy - 12}" width="16" height="7" '
+                f'transform="rotate(-42 {cx - 6} {cy - 9})" fill="#2f6fb0"/>'
+                f'<circle cx="{cx + 20}" cy="{cy - 22}" r="7" fill="#f2b705"/>')
+
+    def docs(cx, cy, color=INK):
+        return "".join(f'<rect x="{cx - 16 + k * 7}" y="{cy - 22 + k * 5}" width="28" height="36" rx="3" fill="#fff" '
+                       f'stroke="{color}" stroke-width="2.5"/>' for k in range(3))
+
+    def warn(cx, cy):
+        return (f'<path d="M{cx} {cy - 26} L{cx + 28} {cy + 22} H{cx - 28} z" fill="{RED}"/>'
+                + t(cx, cy + 15, "!", 30, 800, "#fff", "middle"))
+
+    def back(cx, cy):
+        return (f'<path d="M{cx + 20} {cy + 14} A22 22 0 1 0 {cx - 22} {cy + 2}" fill="none" stroke="{RED}" '
+                f'stroke-width="4"/><path d="M{cx - 32} {cy - 4} l10 12 l10 -12" fill="none" stroke="{RED}" '
+                f'stroke-width="4" stroke-linejoin="round"/>')
+
+    def clock(cx, cy):
+        return (f'<circle cx="{cx}" cy="{cy}" r="24" fill="none" stroke="{AMBER}" stroke-width="4"/>'
+                f'<path d="M{cx} {cy - 14} V{cy} H{cx + 12}" fill="none" stroke="{AMBER}" stroke-width="4" '
+                'stroke-linecap="round"/>')
+
+    def upload(cx, cy):
+        return (docs(cx - 4, cy + 4, BRAND) + f'<path d="M{cx + 22} {cy + 8} V{cy - 22} m-10 10 l10 -10 l10 10" '
+                f'fill="none" stroke="{BRAND}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>')
+
+    def magnify(cx, cy):
+        return (f'<rect x="{cx - 24}" y="{cy - 24}" width="34" height="42" rx="3" fill="#fff" stroke="{BRAND}" '
+                f'stroke-width="2.5"/><rect x="{cx - 19}" y="{cy - 6}" width="24" height="6" fill="#f6d77a"/>'
+                f'<circle cx="{cx + 10}" cy="{cy + 6}" r="12" fill="none" stroke="{BRAND}" stroke-width="4"/>'
+                f'<path d="M{cx + 19} {cy + 15} l10 10" stroke="{BRAND}" stroke-width="5" stroke-linecap="round"/>')
+
+    def rules(cx, cy):
+        r = [f'<rect x="{cx - 20}" y="{cy - 24}" width="40" height="50" rx="5" fill="#fff" stroke="{BRAND}" '
+             'stroke-width="2.5"/>']
+        for k in range(3):
+            r.append(f'<path d="M{cx - 13} {cy - 9 + k * 13} l4 4 l7 -7" fill="none" stroke="{BRAND}" '
+                     f'stroke-width="2.6" stroke-linecap="round"/><rect x="{cx}" y="{cy - 9 + k * 13}" width="12" '
+                     'height="4" rx="2" fill="#cfdcd6"/>')
+        return "".join(r)
+
+    def fixlist(cx, cy):
+        r = [f'<rect x="{cx - 22}" y="{cy - 24}" width="44" height="50" rx="5" fill="#fff" stroke="{RED}" '
+             'stroke-width="2.5"/>']
+        for k in range(3):
+            r.append(f'<circle cx="{cx - 12}" cy="{cy - 11 + k * 13}" r="3.5" fill="{RED}"/><rect x="{cx - 4}" '
+                     f'y="{cy - 13 + k * 13}" width="18" height="4" rx="2" fill="#e8c9c4"/>')
+        return "".join(r)
+
+    def stamp(cx, cy):
+        return (f'<g transform="rotate(-10 {cx} {cy})"><rect x="{cx - 30}" y="{cy - 13}" width="60" height="26" '
+                f'rx="5" fill="#fff" stroke="#1d7a4c" stroke-width="3"/>' + t(cx, cy + 6, "READY", 14, 800,
+                                                                               "#1d7a4c", "middle") + "</g>")
+
+    def send(cx, cy):
+        return (f'<path d="M{cx - 24} {cy + 2} L{cx + 26} {cy - 20} L{cx + 8} {cy + 24} L{cx} {cy + 6} z" '
+                f'fill="#fff" stroke="{BRAND}" stroke-width="3" stroke-linejoin="round"/>'
+                f'<path d="M{cx} {cy + 6} L{cx + 26} {cy - 20}" stroke="{BRAND}" stroke-width="2.5"/>')
+
+    # row 1: today
+    out.append(f'<rect x="24" y="80" width="{sw - 48}" height="290" rx="20" fill="{RED_SOFT}" stroke="{RED_LINE}"/>'
+               + t(48, 116, "Today, without a check", 20, 700, RED))
+    xs1 = [150, 415, 680, 945, 1210]
+    steps1 = [(house, "Homeowner wants solar", ["panels installed", "and inspected"]),
+              (docs, "Installer gathers papers", ["five documents", "for FPL"]),
+              (warn, "Something slips through", ["a missing permit,", "a wrong kW sum"]),
+              (back, "FPL sends it back", ["for deficiencies;", "another review round"]),
+              (clock, "The homeowner waits", ["not connected", "until it is fixed"])]
+    for x, (icon, title, sub) in zip(xs1, steps1, strict=True):
+        card(x, 190, icon(x, 190), title, sub, RED_LINE)
+    for a, b in zip(xs1, xs1[1:], strict=False):
+        arrow(a + 58, b - 58, 190)
+
+    # row 2: with SolarPath
+    out.append(f'<rect x="24" y="392" width="{sw - 48}" height="340" rx="20" fill="{GREEN_SOFT}" '
+               f'stroke="{GREEN_LINE}"/>' + t(48, 428, "With SolarPath, step by step", 20, 700, BRAND))
+    xs2 = [130, 352, 574, 796, 1018, 1240]
+    steps2 = [(upload, "1. Upload the papers", ["checked, hashed,", "versioned"]),
+              (magnify, "2. Read every value", ["and keep the page", "it came from"]),
+              (rules, "3. Check 14 rules", ["missing papers,", "sums, conflicts"]),
+              (fixlist, "4. Fix list if wrong", ["owner and due date", "for each problem"]),
+              (stamp, "5. A person accepts", ["sealed report:", "every value, every page"]),
+              (send, "6. Send to FPL", ["complete and", "consistent"])]
+    for x, (icon, title, sub) in zip(xs2, steps2, strict=True):
+        card(x, 500, icon(x, 500), title, sub, GREEN_LINE)
+    for a, b in zip(xs2, xs2[1:], strict=False):
+        arrow(a + 58, b - 58, 500)
+    out.append(t((xs2[3] + xs2[4]) / 2, 488, "all clear", 13, 700, "#1d7a4c", "middle"))
+    out.append(t((xs2[2] + xs2[3]) / 2, 488, "if wrong", 13, 700, RED, "middle"))
+    loop_y = 672
+    out.append(f'<path d="M{xs2[3]} 640 V{loop_y} H{xs2[1]} V646" fill="none" stroke="{RED}" stroke-width="2.5" '
+               'stroke-dasharray="7 5" marker-end="url(#sa)"/>'
+               + t((xs2[1] + xs2[3]) / 2, loop_y + 22, "the new paper is read and checked again", 15, 600, RED,
+                   "middle"))
+    out.append(t(sw / 2, 772, "SolarPath never submits or approves anything. A person accepts the package; "
+                              "FPL decides on the connection.", 16, 600, MUTED, "middle"))
+    title = "SolarPath story: what goes wrong today, and how SolarPath checks the package step by step"
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {sw} {sh}" width="{sw}" height="{sh}" '
+            f'font-family="{FONT}" role="img" aria-label="{title}"><title>{title}</title>' + "".join(out) + "</svg>")
+
+
 def build_state() -> str:
     """UML state machine for project readiness (SM-01), drawn cleanly for the Word report."""
     sw, sh = 900, 660
@@ -282,9 +403,12 @@ def main() -> None:
     (OUT / "solarpath_at_a_glance.svg").write_text(build(anim=False))
     (OUT / "solarpath_explainer.svg").write_text(build(anim=True))
     export_png(OUT / "solarpath_at_a_glance.svg", OUT / "solarpath_at_a_glance.png")
+    (OUT / "story_flow.svg").write_text(build_story())
+    export_png(OUT / "story_flow.svg", OUT / "story_flow.png", 2, (1360, 800))
     (OUT / "state_model.svg").write_text(build_state())
     export_png(OUT / "state_model.svg", OUT / "state_model.png", 3, (900, 660))
-    print("Wrote docs/figures/: solarpath_at_a_glance (svg, png), solarpath_explainer.svg, state_model (svg, png)")
+    print("Wrote docs/figures/: solarpath_at_a_glance (svg, png), solarpath_explainer.svg, story_flow (svg, png), "
+          "state_model (svg, png)")
 
 
 if __name__ == "__main__":

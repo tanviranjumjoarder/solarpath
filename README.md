@@ -9,6 +9,8 @@ A person always makes the final call.**
 
 ![SolarPath in one picture: the problem, what SolarPath checks, what happens when the papers are wrong or right, and how it is built](docs/figures/solarpath_explainer.svg)
 
+![The story: today a missing permit or a wrong sum sends the application back and the homeowner waits; with SolarPath the papers are uploaded, read with their pages, checked against 14 rules, fixed through a fix list, accepted by a person and sent to FPL complete](docs/figures/story_flow.png)
+
 ## How it works, step by step
 
 1. **Upload.** The coordinator uploads the five papers for one solar job: application, equipment summary, system sheet,
