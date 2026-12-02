@@ -1,0 +1,46 @@
+# NFR-14 / AIR-07 change register. tests/app/test_change_control.py recomputes every hash from the code.
+# To change an item: bump its version in the code, append an entry here with the new hash, log the change in
+# docs/change_log.md and re-run the validation it names. Old entries stay as history.
+items:
+  prompt:extract:
+    - version: extract-1.0
+      sha256: f7895cc5157fd313191815e4289702fd87563a7bfe7c48d18a6d69e48a51d929
+      change_record: IMPL-GUI
+      validation: docs/evidence/evaluation_B.md
+      note: "Extraction system prompt; measured live once with Gemini on the six locked projects"
+  prompt:slot:
+    - version: slot-1.0
+      sha256: cb33a50707355c466c507479a6aca8f56c8f3c45db2dab2d05a12cfb667d43c3
+      change_record: IMPL-GUI
+      validation: tests/app/test_agents.py
+      note: "Slot-check system prompt; contract-tested with a fake client"
+  prompt:explain:
+    - version: explain-1.0
+      sha256: 7095e2e77937c690f5862612b368ef17d130a3848192243375cb8695c3cfb7c1
+      change_record: IMPL-GUI
+      validation: tests/app/test_agents.py
+      note: "Flag-explanation system prompt; unsupported numbers fall back to a template"
+  schema:extract:
+    - version: extract-1.0
+      sha256: 818a288671fe8439304f20dc91ce08bbfcd4b928c3acdba10a603f2959a29984
+      change_record: IMPL-GUI
+      validation: docs/evidence/evaluation_B.md
+      note: "JSON schema sent with the extraction prompt"
+  prices:anthropic:
+    - version: prices-anthropic-1
+      sha256: 43865d9fbb10f002ea11e0e3befa7a9da4cfbf669e9bdde8ddf47d81c437783a
+      change_record: FINAL-6
+      validation: tests/app/test_agents.py
+      note: "USD per million tokens; a model missing here is never called (NFR-12)"
+  prices:gemini:
+    - version: prices-gemini-1
+      sha256: a9fddf33120a034a29077317cddc0f2fda0b0801bf7f323f12743aeb799b1921
+      change_record: FINAL-10
+      validation: tests/app/test_gemini.py
+      note: "USD per million tokens for gemini-3.5-flash-lite"
+  rulepack:
+    - version: RP-1.0
+      sha256: 26d194dfe34deef81d6dd301cdb720151e22f3d6d2f5492c87775427e31126e3
+      change_record: IMPL-C
+      validation: docs/evidence/evaluation.md
+      note: "Rule pack RP-1.0; activation needs a maintainer and a different administrator (FR-23)"
