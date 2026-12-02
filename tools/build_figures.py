@@ -319,8 +319,8 @@ def build_story() -> str:
               (magnify, "2. Read every value", ["and keep the page", "it came from"]),
               (rules, "3. Check 14 rules", ["missing papers,", "sums, conflicts"]),
               (fixlist, "4. Fix list if wrong", ["owner and due date", "for each problem"]),
-              (stamp, "5. A person accepts", ["sealed report:", "every value, every page"]),
-              (send, "6. Coordinator\nsubmits externally", ["complete and", "consistent"])]
+              (stamp, "5. Reviewer accepts", ["sealed report:", "every value, every page"]),
+              (send, "6. Coordinator\nsubmits to FPL", ["outside SolarPath;", "FPL decides"])]
     for x, (icon, title, sub) in zip(xs2, steps2, strict=True):
         card(x, 500, icon(x, 500), title, sub, GREEN_LINE)
     for a, b in zip(xs2, xs2[1:], strict=False):
@@ -332,8 +332,9 @@ def build_story() -> str:
                'stroke-dasharray="7 5" marker-end="url(#sa)"/>'
                + t((xs2[1] + xs2[3]) / 2, loop_y + 22, "the new paper is read and checked again", 15, 600, RED,
                    "middle"))
-    out.append(t(sw / 2, 772, "SolarPath never submits or approves anything. A person accepts the package; "
-                              "FPL decides on the connection.", 16, 600, MUTED, "middle"))
+    out.append(t(sw / 2, 772, "SolarPath never submits or approves anything. The reviewer accepts the package "
+                              "internally; the coordinator submits it to FPL; FPL decides on the connection.",
+                 15, 600, MUTED, "middle"))
     title = "SolarPath story: what goes wrong today, and how SolarPath checks the package step by step"
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {sw} {sh}" width="{sw}" height="{sh}" '
             f'font-family="{FONT}" role="img" aria-label="{title}"><title>{title}</title>' + "".join(out) + "</svg>")
