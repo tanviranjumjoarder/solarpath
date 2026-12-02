@@ -217,13 +217,61 @@ def build(anim: bool | str) -> str:
             f'<rect width="{W}" height="{H}" fill="#fbfaf6"/>' + "".join(g) + "</svg>")
 
 
-def export_png(svg: Path, png: Path, scale: float = 2.5) -> None:
-    """A sharp PNG of the still, for PowerPoint (which cannot read SVG text reliably)."""
+def build_state() -> str:
+    """UML state machine for project readiness (SM-01), drawn cleanly for the Word report."""
+    sw, sh = 900, 660
+    out = ['<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" '
+           'orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#33413c"/></marker></defs>',
+           f'<rect width="{sw}" height="{sh}" fill="#ffffff"/>']
+
+    def state(x, y, w, label, fill, stroke):
+        out.append(f'<rect x="{x}" y="{y}" width="{w}" height="46" rx="16" fill="{fill}" stroke="{stroke}" '
+                   'stroke-width="2"/>' + t(x + w / 2, y + 30, label, 20, 700, INK, "middle"))
+
+    def line(d, label="", lx=0, ly=0, anchor="start", dashed=False):
+        dash = ' stroke-dasharray="6 5"' if dashed else ""
+        out.append(f'<path d="{d}" fill="none" stroke="#33413c" stroke-width="1.8"{dash} marker-end="url(#ah)"/>')
+        for i, part in enumerate(label.split("\n") if label else []):
+            out.append(t(lx, ly + i * 19, part, 16, 400, "#33413c", anchor))
+
+    cx, cw = 320, 200  # centre column
+    out.append(f'<circle cx="{cx + cw / 2}" cy="26" r="9" fill="#18211f"/>')
+    line(f"M{cx + cw / 2} 35 V62")
+    state(cx, 64, cw, "Collecting", "#eef3f1", "#5a6b65")
+    state(cx, 164, cw, "Processing", "#eef3f1", "#5a6b65")
+    state(cx, 264, cw, "Under review", "#eef3f1", "#5a6b65")
+    state(cx, 384, cw, "Eligible", "#e3f1e8", "#1d7a4c")
+    state(cx, 504, cw, "Accepted", "#d4ecdd", "#1d7a4c")
+    state(20, 264, 150, "Blocked", RED_SOFT, RED)
+    state(700, 264, 170, "Out of scope", "#f1f1f1", "#7a7a7a")
+    state(700, 504, 170, "Stale", AMBER_SOFT, AMBER)
+    m = cx + cw / 2
+    line(f"M{m} 110 V162", "context complete", m + 10, 141)
+    line(f"M{m} 210 V262", "jobs finished, rules run", m + 10, 238)
+    line(f"M{m} 310 V382", "all values reviewed,\nno blocking flag open", m + 10, 336)
+    line(f"M{m} 430 V502", "reviewer accepts\n[guard re-checks all]", m + 10, 456)
+    line(f"M{cx} 276 H172", "blocking flag open", 245, 260, "middle")
+    line(f"M172 300 H{cx - 2}", "evidence closes flag", 245, 330, "middle")
+    line(f"M{cx + cw} 278 H698", "R-01 or R-05", 610, 266, "middle")
+    line("M785 262 V87 H522", "context corrected", 777, 175, "end")
+    line(f"M{cx + cw} 527 H698", "a version\nchanges", 610, 498, "middle")
+    line("M785 502 V430 H650 V300 H522", "re-review\ntask opened", 793, 462)
+    out.append('<path d="M20 566 h316 l14 14 v68 h-330 z" fill="#fffbea" stroke="#c9b458" stroke-width="1.2"/>'
+               + t(34, 593, "Internal readiness only. City permit and", 15, 400, INK)
+               + t(34, 614, "FPL approval are separate records that", 15, 400, INK)
+               + t(34, 635, "SolarPath never sets.", 15, 400, INK))
+    title = "UML state machine for project readiness (SM-01)"
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {sw} {sh}" width="{sw}" height="{sh}" '
+            f'font-family="{FONT}" role="img" aria-label="{title}"><title>{title}</title>' + "".join(out) + "</svg>")
+
+
+def export_png(svg: Path, png: Path, scale: float = 2.5, size: tuple[int, int] = (W, H)) -> None:
+    """A sharp PNG of an SVG, for PowerPoint and Word (which do not read SVG text reliably)."""
     from playwright.sync_api import sync_playwright
 
     with sync_playwright() as p:
         browser = p.chromium.launch(channel="chrome", headless=True)
-        page = browser.new_page(viewport={"width": W, "height": H}, device_scale_factor=scale)
+        page = browser.new_page(viewport={"width": size[0], "height": size[1]}, device_scale_factor=scale)
         page.goto(svg.resolve().as_uri())
         page.screenshot(path=str(png))
         browser.close()
@@ -234,7 +282,9 @@ def main() -> None:
     (OUT / "solarpath_at_a_glance.svg").write_text(build(anim=False))
     (OUT / "solarpath_explainer.svg").write_text(build(anim=True))
     export_png(OUT / "solarpath_at_a_glance.svg", OUT / "solarpath_at_a_glance.png")
-    print("Wrote docs/figures/solarpath_at_a_glance.svg, .png and solarpath_explainer.svg")
+    (OUT / "state_model.svg").write_text(build_state())
+    export_png(OUT / "state_model.svg", OUT / "state_model.png", 3, (900, 660))
+    print("Wrote docs/figures/: solarpath_at_a_glance (svg, png), solarpath_explainer.svg, state_model (svg, png)")
 
 
 if __name__ == "__main__":

@@ -342,9 +342,9 @@ def build() -> None:
             "checks"]],
           [2.3, 4.2], "Alternatives I compared, and why SolarPath is different")
 
-    figure(ROOT / "models/exports/SM-01.png", 3.7,
-           "UML state machine SM-01: only the reviewer moves a project from Eligible to Accepted; any later change "
-           "makes it Stale")
+    figure(ROOT / "docs/figures/state_model.png", 5.9,
+           "UML state machine for project readiness (from SM-01). Only the reviewer moves a project from Eligible "
+           "to Accepted; any later change makes it Stale")
     heading("5. Implementation")
     para(f"SolarPath is written in Python 3.12 with FastAPI and SQLite: {loc('src/solarpath'):,} lines of "
          f"application code and {loc('tests'):,} lines of tests. Work followed the Assignment 1 and 2 baseline, then "
