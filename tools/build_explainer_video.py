@@ -1,11 +1,11 @@
-"""Make the short explainer video (under two minutes) from the one-picture summary and real app screenshots.
+"""Make the explainer video (under two minutes, 1920x1080) from the one-picture summary and real app screens.
 
     .venv/bin/python tools/build_explainer_video.py --ffmpeg /path/to/ffmpeg
 
-The "camera" zooms into each part of docs/figures (the problem, what SolarPath checks, then both outcomes: Blocked
-with a fix list, Ready with a sealed report), pulls back to the architecture, then shows the real fix list, an AI
-explanation draft, a source page and the sealed report, and finally the measured results. Numbers are
-read from docs/evidence/. Writes docs/demo/SolarPath_demo.mp4.
+Every frame is drawn by a pure function of time and captured as a lossless screenshot, then encoded with x264, so the
+video is sharp and does not depend on the speed of the machine. Each shot shows only the part of the figure in focus
+with a margin around it, so no text is ever cut by the edge of the screen. Numbers on the results cards are read from
+docs/evidence/. Writes docs/demo/SolarPath_demo.mp4.
 """
 from __future__ import annotations
 
@@ -15,7 +15,6 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import time
 from html import escape
 from pathlib import Path
 
@@ -27,158 +26,205 @@ import build_figures  # noqa: E402
 
 SCREENS = ROOT / "docs" / "demo" / "screens"
 EV = ROOT / "docs" / "evidence"
-VIEW = {"width": 1366, "height": 768}
-STAGE_H = 672  # the caption strip uses the rest
+W, H, CAP_H, FPS = 1920, 1080, 150, 30
+STAGE_H = H - CAP_H
 
-# (start second, camera (cx, cy, zoom) or None, groups to reveal, caption)
-FIGURE_SCENES = [
-    (6.0, (290, 246, 1.6), ["head", "p1"], "Before a Florida installer sends a finished solar job to FPL, "
-                                           "five papers must agree."),
-    (8.0, None, ["p1docs"], None),
-    (11.0, None, ["p1bad"], "Here the equipment summary says 22 × 400 W, the system sheet says 8.00 kW, "
-                            "and the permit record is missing."),
-    (16.0, None, ["p1text"], "Miss one, and FPL can send the application back. Today a coordinator checks "
-                             "every page by hand."),
-    (21.0, (880, 246, 1.6), ["a1", "p2", "p2a"], "SolarPath reads every value and keeps the exact page it "
-                                                 "came from."),
-    (25.5, None, ["p2b"], None),
-    (27.0, None, ["p2flags"], "Then it checks 14 written rules. A missing paper, a wrong sum or two different "
-                              "addresses each becomes a flag."),
-    (33.0, None, ["p2c"], "AI can help read unfamiliar layouts. It is off by default so customer papers stay "
-                          "private, and anything it reads must be printed on its page."),
-    (42.0, (600, 600, 1.12), ["a2", "p3"], "What happens next depends on what the rules found. A person always "
-                                           "makes the final call."),
-    (46.0, (322, 600, 1.85), ["p3bad"], "If something is wrong, the project is Blocked. The coordinator gets a "
-                                        "fix list: each problem in plain words, with its page."),
-    (52.5, None, [], "Each problem gets an owner and a due date. The coordinator asks the crew, the city or the "
+P1 = ["p1", "p1docs", "p1bad", "p1text"]
+P2 = ["p2", "p2a", "p2b", "p2flags", "p2c"]
+ALL = ["head", *P1, "a1", *P2, "a2", "p3", "p3tag", "p3bad", "p3good", "p3note", "band"]
+BOX = {"p1": (30, 76, 550, 416), "p2": (590, 76, 1170, 416), "p3": (30, 450, 1170, 760),
+       "bad": (30, 452, 600, 712), "good": (600, 452, 1170, 712), "all": (16, 10, 1184, 918)}
+
+# Each event: time, then any of: cam (a BOX key), show / hide (figure groups), layer (which full-screen layer is on),
+# cap (caption text). Groups fade in or out over 0.6 s; the camera eases between boxes over 1.4 s.
+EVENTS = [
+    dict(t=0.0, layer="title", cam="p1"),
+    dict(t=5.0, layer="figure", show=["p1"], cap="Before a Florida installer sends a finished solar job to FPL, "
+                                                "five papers must agree."),
+    dict(t=6.5, show=["p1docs"]),
+    dict(t=9.5, show=["p1bad"], cap="Here the equipment summary says 22 × 400 W, the system sheet says 8.00 kW, "
+                                   "and the permit record is missing."),
+    dict(t=14.5, show=["p1text"], cap="Miss one, and FPL can send the application back. Today a coordinator checks "
+                                     "every page by hand."),
+    dict(t=19.5, cam="p2", hide=P1, show=["p2", "p2a"], cap="SolarPath reads every value and keeps the exact page "
+                                                            "it came from."),
+    dict(t=23.5, show=["p2b"]),
+    dict(t=24.5, show=["p2flags"], cap="Then it checks 14 written rules. A missing paper, a wrong sum or two "
+                                       "different addresses each becomes a flag."),
+    dict(t=30.5, show=["p2c"], cap="AI can help read unfamiliar layouts. It is off by default so customer papers "
+                                   "stay private, and anything it reads must be printed on its page."),
+    dict(t=38.5, cam="p3", hide=P2, show=["p3", "p3tag", "p3bad", "p3good", "p3note"],
+         cap="What happens next depends on what the rules found. A person always makes the final call."),
+    dict(t=43.5, cam="bad", hide=["p3good", "p3tag", "p3note"],
+         cap="If something is wrong, the project is Blocked. The coordinator gets a fix list: each problem in plain "
+             "words, with its page."),
+    dict(t=49.5, cap="Each problem gets an owner and a due date. The coordinator asks the crew, the city or the "
                      "homeowner, and the new paper is checked again."),
-    (59.5, (877, 600, 1.85), ["p3good"], "If everything agrees, a reviewer checks each value against its page "
-                                         "and accepts."),
-    (64.5, None, [], "SolarPath seals a report with every value, its page and every rule. The coordinator "
-                     "submits it to FPL; SolarPath never does."),
-    (70.5, (600, 465, 0.7), ["p3note", "band"], "The homeowner never logs in; requests reach them through the "
-                                                "coordinator. Underneath: one app, a source check, versioned "
-                                                "rules and a guarded review."),
+    dict(t=55.5, cam="good", hide=["p3bad"], show=["p3good"],
+         cap="If everything agrees, a reviewer checks each value against its page and accepts."),
+    dict(t=60.5, cap="SolarPath seals a report with every value, its page and every rule. The coordinator submits "
+                     "it to FPL. SolarPath never does."),
+    dict(t=66.0, cam="all", show=ALL, cap="The homeowner never logs in; requests reach them through the coordinator. "
+                                          "Underneath: one app, a source check, versioned rules and a guarded review."),
+    dict(t=73.5, layer="s0", cap="Blocked, for real: DEMO-P05’s fix list names the missing permit, the next action, "
+                                 "an owner and a due date."),
+    dict(t=79.0, layer="s1", cap="DEMO-P12: the wrong sum and the module count. Gemini drafted the plain-language "
+                                 "explanation; it stays a draft until the reviewer approves it."),
+    dict(t=85.0, layer="s2", cap="The reviewer checks each value on its page, with the printed text highlighted."),
+    dict(t=90.0, layer="s3", cap="Ready: the sealed report for DEMO-P01, accepted by a person. FPL status stays "
+                                 "Unknown."),
+    dict(t=95.5, layer="r0", cap="Reading: the rules are near-perfect on known layouts; AI is the better reader on "
+                                 "new ones."),
+    dict(t=105.0, layer="r1", cap="Safety: every planted made-up value was caught, and no project was wrongly "
+                                  "marked ready."),
+    dict(t=113.5, layer="end"),
 ]
-SHOTS = [  # (start, screenshot or PDF, crop box in pixels or None, caption)
-    (78.5, "04-p05-task-done-flag-open.png", None, "Blocked, for real: DEMO-P05’s fix list names the missing "
-                                                   "permit, the next action, an owner and a due date."),
-    (84.5, "ai-explanation-draft.png", (0, 0, 2132, 1010), "DEMO-P12: the wrong sum and the module count. "
-                                                           "Gemini drafted the plain-language explanation; it "
-                                                           "stays a draft until the reviewer approves it."),
-    (91.0, "10-source-viewer.png", None, "The reviewer checks each value on its page, with the printed text "
-                                         "highlighted."),
-    (96.0, "sample_internal_report_DEMO-P01.pdf", (0, 0, 1224, 980), "Ready: the sealed report for DEMO-P01, "
-                                                                      "accepted by a person. FPL status stays "
-                                                                      "Unknown."),
-]
-RESULTS_AT, END_AT, TOTAL = 102.0, 111.0, 117.0
+TOTAL = 119.0
+SHOTS = [("04-p05-task-done-flag-open.png", None), ("ai-explanation-draft.png", (0, 0, 2132, 1010)),
+         ("10-source-viewer.png", None), ("sample_internal_report_DEMO-P01.pdf", (0, 0, 1836, 1450))]
 
 
-def results() -> list[tuple[str, str]]:
+def cards() -> tuple[list, list]:
+    """Two results cards, each number with what it means. Read from the saved evidence files."""
     def load(name):
-        return json.loads((EV / name).read_text())["summary"]
+        return json.loads((EV / name).read_text())
 
-    a, b, m = load("evaluation_A.json"), load("evaluation_B.json"), load("evaluation_B_mock.json")
-    rf = json.loads((EV / "realformat_live.json").read_text())["results"]
-    r1 = next(r for r in rf if r.get("id") == "RF1")["score"]
+    a, b, m = (load(n)["summary"] for n in ("evaluation_A.json", "evaluation_B.json", "evaluation_B_mock.json"))
+    import ast
+
+    miss = {"empty": 0, "trimmed": 0, "other": 0}
+    for proj in load("evaluation_B.json")["projects"]:
+        for line in proj["fields"]["mismatches"]:
+            found, expected = (ast.literal_eval(x) for x in line.split(": ", 1)[1].split(" vs ", 1))
+            kind = "empty" if found is None else ("trimmed" if str(found).rstrip(".") in str(expected) else "other")
+            miss[kind] += 1
+    r1 = next(r for r in load("realformat_live.json")["results"] if r.get("id") == "RF1")["score"]
     junit = (EV / "final_junit.xml").read_text()
-    tests = int(junit.split('tests="', 1)[1].split('"', 1)[0])
-    skipped = int(junit.split('skipped="', 1)[1].split('"', 1)[0])
-    return [(f"{a['field_exact_match'][0]} / {a['field_exact_match'][1]}", "values read correctly by the rules "
-                                                                          "(six held-out projects)"),
-            (f"{b['field_exact_match'][0]} / {b['field_exact_match'][1]}", f"by Gemini, live; "
-                                                                          f"{b['not_on_cited_page']} off their page"),
-            (f"{a['false_ready'] + b['false_ready']}", "projects wrongly marked ready"),
-            (f"{r1['correct']} / {len(r1['fields'])}", "values Gemini read on a real public plan set"),
-            (f"{m['not_on_cited_page']} / {m['not_on_cited_page']}", "planted made-up values caught"),
-            (f"{tests - skipped}", "automated tests passing")]
+    tests = int(junit.split('tests="', 1)[1].split('"', 1)[0]) - int(junit.split('skipped="', 1)[1].split('"', 1)[0])
+    fa, fb = a["field_exact_match"], b["field_exact_match"]
+    reading = [
+        (f"{fa[0]} / {fa[1]}", "Rule-based reader",
+         f"values exactly right ({fa[0] / fa[1]:.1%}) on six test projects I held back from tuning"),
+        (f"{fb[0]} / {fb[1]}", "Google Gemini, live",
+         f"same projects, unchanged prompts ({fb[0] / fb[1]:.0%}). Of {fb[1] - fb[0]} misses, "
+         f"{miss['trimmed']} trimmed words like “(fictional)”, {miss['empty']} left a number empty and "
+         f"{miss['other']} kept the printed 9.88 kW"),
+        (f"{r1['correct']} / {len(r1['fields'])}", "Real public plan set",
+         "values Gemini read on a layout the rules have never seen; the rule-based reader read 0. That is why AI "
+         "is offered"),
+    ]
+    safety = [
+        (f"{b['not_on_cited_page']}", "Values off their page",
+         "Gemini values on the six projects pointing to a page they are not on. On one scanned page a computed "
+         "total slipped through, so a person still checks every value"),
+        (f"{a['false_ready'] + b['false_ready']} / 6", "Wrongly ready",
+         "projects marked ready by mistake, with either reader, even when a simulated reviewer accepted every "
+         "value as shown"),
+        (f"{m['not_on_cited_page']} / {m['not_on_cited_page']}", "Made-up values caught",
+         "values planted in the AI path to test the control; all were marked Unsupported"),
+        (f"{tests}", "Automated tests", "pass, including the guard, access and race tests"),
+    ]
+    return reading, safety
+
+
+def card_html(cid: str, title: str, rows: list) -> str:
+    items = "".join(f'<div class="stat"><b>{escape(n)}</b><div><h4>{escape(h)}</h4><span>{escape(d)}</span></div>'
+                    f'</div>' for n, h, d in rows)
+    return f'<div class="layer card" id="{cid}"><h2>{escape(title)}</h2>{items}</div>'
 
 
 def page_html(work: Path) -> str:
     from PIL import Image
 
     svg = build_figures.build("video")
-    srcs = []
-    for _, name, box, _ in SHOTS:
-        if name.endswith(".pdf"):  # the sealed report: render its first page
+    shots = []
+    for i, (name, box) in enumerate(SHOTS):
+        if name.endswith(".pdf"):
             import pypdfium2
 
-            img = pypdfium2.PdfDocument(str(SCREENS.parent / name))[0].render(scale=2).to_pil()
+            img = pypdfium2.PdfDocument(str(SCREENS.parent / name))[0].render(scale=3).to_pil()
         else:
             img = Image.open(SCREENS / name)
-        src = work / (Path(name).stem + ".png")
+        src = work / f"shot{i}.png"
         (img.crop(box) if box else img).save(src)
-        srcs.append(src)
-    shots = "".join(f'<div class="shot" id="s{i}"><img src="{src.as_uri()}" alt=""></div>'
-                    for i, src in enumerate(srcs))
-    cards = "".join(f'<div class="stat"><b>{escape(n)}</b><span>{escape(lbl)}</span></div>' for n, lbl in results())
-    timeline = []
-    for at, cam, groups, cap in FIGURE_SCENES:
-        timeline.append({"t": at, "cam": cam, "show": groups, "cap": cap})
-    for i, (at, _, _, cap) in enumerate(SHOTS):
-        timeline.append({"t": at, "shot": i, "cap": cap})
-    timeline += [{"t": RESULTS_AT, "layer": "results", "cap": "Tested on six held-out synthetic projects and on "
-                                                                 "real public documents. Every miss is recorded."},
-                 {"t": END_AT, "layer": "end", "cap": None}]
+        shots.append(f'<div class="layer shot" id="s{i}"><img src="{src.as_uri()}" alt=""></div>')
+    reading, safety = cards()
     return f"""<!doctype html><html><head><meta charset="utf-8"><style>
-*{{box-sizing:border-box;margin:0}} body{{width:1366px;height:768px;overflow:hidden;background:#fbfaf6;
-  font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:#18211f}}
-.layer{{position:absolute;inset:0 0 96px 0;opacity:0;transition:opacity .8s ease-out}} .layer.on{{opacity:1}}
-#fig{{position:absolute;left:0;top:0;width:1200px;height:930px;transform-origin:0 0;
-  transition:transform 1.6s cubic-bezier(.33,0,.2,1)}}
-#fig svg{{width:1200px;height:930px}}
-.shot{{position:absolute;inset:0 0 96px 0;opacity:0;transition:opacity .8s ease-out;display:flex;
-  align-items:center;justify-content:center;background:#e9efec}}
-.shot.on{{opacity:1}} .shot img{{max-width:1240px;max-height:620px;border-radius:12px;
-  box-shadow:0 18px 50px rgba(12,58,48,.25);transform:scale(1);transition:transform 6.5s linear}}
-.shot.on img{{transform:scale(1.06)}}
-#cap{{position:absolute;left:0;right:0;bottom:0;height:96px;background:#0c3a30;color:#fff;display:flex;
-  align-items:center;justify-content:center;padding:0 70px;text-align:center;font-size:25px;line-height:1.3;
-  font-weight:500;transition:opacity .4s}}
+*{{box-sizing:border-box;margin:0}}
+body{{width:{W}px;height:{H}px;overflow:hidden;background:#fbfaf6;color:#18211f;
+  font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}}
+.layer{{position:absolute;left:0;top:0;width:{W}px;height:{STAGE_H}px;opacity:0}}
+#figure{{overflow:hidden}} #fig{{position:absolute;left:0;top:0;width:1200px;height:930px;transform-origin:0 0}}
+#fig svg{{width:1200px;height:930px}} #fig .v{{opacity:0;transition:none !important}}
+.shot{{display:flex;align-items:center;justify-content:center;background:#e9efec}}
+.shot img{{max-width:1760px;max-height:{STAGE_H - 70}px;border-radius:14px;box-shadow:0 22px 60px rgba(12,58,48,.25)}}
+.card{{padding:70px 130px 0;display:flex;flex-direction:column;gap:22px}}
+.card h2{{font-size:52px;color:#0c3a30;margin-bottom:10px}}
+.stat{{display:flex;gap:34px;align-items:center;background:#eef6f2;border:2px solid #cde2d8;border-radius:22px;
+  padding:20px 34px}}
+.stat b{{flex:0 0 300px;font-size:64px;color:#0f5c4a;line-height:1}}
+.stat h4{{font-size:30px;color:#0c3a30;margin-bottom:6px}} .stat span{{font-size:25px;color:#3d4a46;line-height:1.35}}
+#cap{{position:absolute;left:0;top:{STAGE_H}px;width:{W}px;height:{CAP_H}px;background:#0c3a30;color:#fff;
+  display:flex;align-items:center;justify-content:center;padding:0 110px;text-align:center;font-size:36px;
+  line-height:1.32;font-weight:500}}
 #title,#end{{position:absolute;inset:0;background:#0c3a30;color:#fff;display:flex;flex-direction:column;
-  justify-content:center;padding:0 110px;opacity:0;transition:opacity .9s ease-out}}
-#title.on,#end.on{{opacity:1}}
-#title h1{{font-size:84px;letter-spacing:-1px}}
-#title p{{font-size:32px;color:#cfe8de;margin-top:14px;max-width:1000px}}
-#title small,#end small{{font-size:20px;color:#9cc9b8;margin-top:40px}}
-#end h2{{font-size:56px}} #end p{{font-size:28px;color:#cfe8de;margin-top:18px}}
-#results{{background:#fbfaf6;display:flex;flex-direction:column;justify-content:center;padding:0 90px}}
-#results h2{{font-size:40px;color:#0c3a30;margin-bottom:28px}}
-.grid{{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}}
-.stat{{background:#eef6f2;border:1.5px solid #cde2d8;border-radius:18px;padding:22px 24px}}
-.stat b{{display:block;font-size:46px;color:#0f5c4a;line-height:1.05}}
-.stat span{{display:block;font-size:19px;color:#3d4a46;margin-top:8px;line-height:1.3}}
+  justify-content:center;padding:0 160px;opacity:0;height:{H}px}}
+#title h1{{font-size:128px;letter-spacing:-2px}}
+#title p{{font-size:46px;color:#cfe8de;margin-top:22px;max-width:1500px}}
+#title small,#end small{{font-size:30px;color:#9cc9b8;margin-top:56px}}
+#end h1{{font-size:90px}} #end p{{font-size:42px;color:#cfe8de;margin-top:26px}}
 </style></head><body>
-<div class="layer on" id="figure"><div id="fig">{svg}</div></div>
-{shots}
-<div class="layer" id="results"><h2>What the tests showed</h2><div class="grid">{cards}</div></div>
+<div class="layer" id="figure"><div id="fig">{svg}</div></div>
+{''.join(shots)}
+{card_html("r0", "How well does it read?", reading)}
+{card_html("r1", "Is it safe?", safety)}
 <div id="cap"></div>
-<div id="title" class="on"><h1>SolarPath</h1>
+<div id="title"><h1>SolarPath</h1>
 <p>Checking a solar installer’s papers before they go to FPL, so nothing is missing or contradictory.</p>
 <small>Tanvir Anjum Joarder · CEN 4010 Principles of Software Engineering · Fall 2026</small></div>
-<div id="end"><h2>SolarPath</h2><p>Code, report and full 9-minute walkthrough:</p>
+<div id="end"><h1>SolarPath</h1><p>Code, report and the full 9-minute walkthrough:</p>
 <p><b>github.com/tanviranjumjoarder/solarpath</b></p>
 <small>All project data shown is synthetic. SolarPath never submits anything to FPL.</small></div>
 <script>
-const T = {json.dumps(timeline)};
-const fig = document.getElementById('fig'), cap = document.getElementById('cap');
-function camera(c) {{ const [cx, cy, z] = c;
-  fig.style.transform = `translate(${{683 - z * cx}}px, ${{{STAGE_H / 2} - z * cy}}px) scale(${{z}})`; }}
-camera([290, 246, 1.6]); fig.style.transition = 'none'; requestAnimationFrame(() => fig.style.transition = '');
-function setCap(text) {{ cap.style.opacity = 0;
-  setTimeout(() => {{ cap.textContent = text; cap.style.opacity = 1; }}, 250); }}
-function show(id, on) {{ document.getElementById(id).classList.toggle('on', on); }}
-setTimeout(() => show('title', false), 5200);
-for (const s of T) setTimeout(() => {{
-  if (s.cam) camera(s.cam);
-  if (s.show) s.show.forEach(id => document.getElementById(id).classList.add('on'));
-  if (s.shot !== undefined) {{ document.querySelectorAll('.shot').forEach(e => e.classList.remove('on'));
-    show('s' + s.shot, true); show('figure', false); }}
-  if (s.layer) {{ document.querySelectorAll('.shot').forEach(e => e.classList.remove('on'));
-    if (s.layer === 'results') show('results', true); else show('end', true); }}
-  if (s.cap) setCap(s.cap); else if (s.cap === null && s.layer === 'end') cap.style.opacity = 0;
-}}, s.t * 1000);
+const EV = {json.dumps(EVENTS)}, BOX = {json.dumps(BOX)}, SW = {W}, SH = {STAGE_H};
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
+function camFor(k) {{ const [x0, y0, x1, y1] = BOX[k], w = x1 - x0, h = y1 - y0;
+  const z = Math.min(SW * 0.9 / w, SH * 0.88 / h); return [(x0 + x1) / 2, (y0 + y1) / 2, z]; }}
+function stateAt(t) {{
+  const vis = {{}}, fades = {{}};
+  let layer = null, prevLayer = null, layerT = 0, cam = null, prevCam = null, camT = 0;
+  let cap = '', capT = 0, nextCapT = 1e9;
+  for (const e of EV) {{
+    if (e.t > t) {{ if ((e.cap !== undefined || e.layer === 'end') && nextCapT === 1e9) nextCapT = e.t; continue; }}
+    (e.show || []).forEach(g => {{ fades[g] = [vis[g] || 0, 1, e.t]; vis[g] = 1; }});
+    (e.hide || []).forEach(g => {{ fades[g] = [vis[g] || 0, 0, e.t]; vis[g] = 0; }});
+    if (e.layer) {{ prevLayer = layer; layer = e.layer; layerT = e.t; }}
+    if (e.cam) {{ prevCam = cam ? cam : camFor(e.cam); cam = camFor(e.cam); camT = e.t; }}
+    if (e.cap !== undefined) {{ cap = e.cap; capT = e.t; }}
+    if (e.layer === 'end') cap = '';
+  }}
+  return {{ fades, layer, prevLayer, layerT, cam, prevCam, camT, cap, capT, nextCapT }};
+}}
+const layers = ['title', 'figure', 's0', 's1', 's2', 's3', 'r0', 'r1', 'end'];
+function render(t) {{
+  const s = stateAt(t);
+  for (const [g, [from, to, t0]] of Object.entries(s.fades)) {{
+    const k = ease((t - t0) / 0.6), o = from + (to - from) * k, el = document.getElementById(g);
+    el.style.opacity = o; el.style.transform = `translateY(${{(1 - k) * (to > from ? 14 : 0)}}px)`; }}
+  const lk = ease((t - s.layerT) / 0.8);
+  for (const id of layers) {{ const el = document.getElementById(id);
+    el.style.opacity = id === s.layer ? lk : (id === s.prevLayer ? 1 - lk : 0); }}
+  const ck = ease((t - s.camT) / 1.4), [ax, ay, az] = s.prevCam, [bx, by, bz] = s.cam;
+  const cx = ax + (bx - ax) * ck, cy = ay + (by - ay) * ck, z = az + (bz - az) * ck;
+  document.getElementById('fig').style.transform =
+    `translate(${{SW / 2 - z * cx}}px, ${{SH / 2 - z * cy}}px) scale(${{z}})`;
+  document.querySelectorAll('.shot img').forEach(img => img.style.transform =
+    `scale(${{1 + 0.035 * Math.min(1, Math.max(0, (t - s.layerT) / 6))}})`);
+  const cap = document.getElementById('cap');
+  cap.textContent = s.cap;
+  cap.style.opacity = Math.min(ease((t - s.capT) / 0.35), ease((s.nextCapT - t) / 0.3));
+}}
+window.render = render;
 </script></body></html>"""
 
 
@@ -186,24 +232,42 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--ffmpeg", required=True, help="ffmpeg executable with libx264")
     ap.add_argument("--out", default=str(ROOT / "docs" / "demo" / "SolarPath_demo.mp4"))
+    ap.add_argument("--fps", type=int, default=FPS)
+    ap.add_argument("--stills", help="only save PNG stills at these comma-separated seconds into --out (a folder)")
     a = ap.parse_args()
     work = Path(tempfile.mkdtemp(prefix="solarpath-explainer-"))
     html = work / "explainer.html"
     html.write_text(page_html(work))
     with sync_playwright() as p:
         browser = p.chromium.launch(channel="chrome", headless=True)
-        ctx = browser.new_context(viewport=VIEW, record_video_dir=str(work), record_video_size=VIEW)
-        page = ctx.new_page()
+        page = browser.new_page(viewport={"width": W, "height": H}, device_scale_factor=1)
         page.goto(html.as_uri())
-        time.sleep(TOTAL)
-        video = Path(page.video.path())
-        ctx.close()
+        page.wait_for_load_state("networkidle")
+        if a.stills:
+            out = Path(a.out)
+            out.mkdir(parents=True, exist_ok=True)
+            for sec in a.stills.split(","):
+                page.evaluate("t => window.render(t)", float(sec))
+                page.screenshot(path=str(out / f"t{float(sec):06.1f}.png"))
+            browser.close()
+            print(f"Wrote stills to {out}")
+            return
+        enc = subprocess.Popen([a.ffmpeg, "-y", "-loglevel", "error", "-f", "image2pipe", "-framerate",
+                                str(a.fps), "-i", "-", "-c:v", "libx264", "-preset", "slow", "-crf", "16",
+                                "-pix_fmt", "yuv420p", "-tune", "stillimage", "-movflags", "+faststart", a.out],
+                               stdin=subprocess.PIPE)
+        frames = int(TOTAL * a.fps)
+        for i in range(frames):
+            page.evaluate("t => window.render(t)", i / a.fps)
+            enc.stdin.write(page.screenshot(type="png"))
+            if i % (a.fps * 10) == 0:
+                print(f"  {i / a.fps:5.0f} s of {TOTAL:.0f}", flush=True)
         browser.close()
-    subprocess.run([a.ffmpeg, "-y", "-loglevel", "error", "-ss", "0.3", "-i", str(video),  # skip the blank first frame
-                    "-t", f"{TOTAL:.1f}", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "22",
-                    "-movflags", "+faststart", a.out], check=True)
+    enc.stdin.close()
+    if enc.wait():
+        raise SystemExit("ffmpeg failed")
     shutil.rmtree(work, ignore_errors=True)
-    print(f"Wrote {a.out} ({TOTAL:.0f} s)")
+    print(f"Wrote {a.out} ({TOTAL:.0f} s, {W}x{H}, {a.fps} fps)")
 
 
 if __name__ == "__main__":

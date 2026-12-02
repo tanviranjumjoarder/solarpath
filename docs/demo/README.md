@@ -1,9 +1,10 @@
 # Recorded demonstration
 
-- `SolarPath_demo.mp4`: the explainer (1 min 57 s), made by `tools/build_explainer_video.py` from the one-picture
+- `SolarPath_demo.mp4`: the explainer (1 min 59 s, 1920×1080, 30 fps), drawn frame by frame by
+  `tools/build_explainer_video.py` from the one-picture
   summary in `docs/figures/`. It shows the problem, what SolarPath checks, both outcomes (Blocked with a fix list,
   Ready with a sealed report), the architecture, then the real fix list, an AI explanation draft, a source page, the
-  sealed report and the measured results; numbers are read from `docs/evidence/`.
+  sealed report and two results cards that say what each number means; numbers are read from `docs/evidence/`.
 - `SolarPath_full_walkthrough.mp4`: the captioned walkthrough (8 min 46 s), recorded by `tools/record_demo.py --ai` in headless
   Chrome against a fresh throwaway workspace on 1 December 2026. Chapter cards explain each part; captions stay up long
   enough to read. It covers the normal path (DEMO-P01), the exception paths (DEMO-P05 missing evidence, DEMO-P09 and

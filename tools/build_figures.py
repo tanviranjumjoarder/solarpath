@@ -23,8 +23,8 @@ FONT = "Helvetica Neue, Helvetica, Arial, sans-serif"
 
 # Reveal order for the animated version: (group id, second it appears)
 STEPS = [("head", 0.0), ("p1", 0.6), ("p1docs", 1.2), ("p1bad", 2.4), ("p1text", 3.2), ("a1", 4.8), ("p2", 5.0),
-         ("p2a", 5.6), ("p2b", 6.8), ("p2flags", 7.6), ("p2c", 9.0), ("a2", 10.6), ("p3", 10.8), ("p3bad", 11.6),
-         ("p3good", 14.0), ("p3note", 16.2), ("band", 17.6)]
+         ("p2a", 5.6), ("p2b", 6.8), ("p2flags", 7.6), ("p2c", 9.0), ("a2", 10.6), ("p3", 10.8), ("p3tag", 11.0),
+         ("p3bad", 11.6), ("p3good", 14.0), ("p3note", 16.2), ("band", 17.6)]
 LOOP = 27.0
 
 
@@ -143,8 +143,8 @@ def build(anim: bool | str) -> str:
     # 3 what happens next (full width)
     g.append(group("p3", f'<rect x="30" y="450" width="1140" height="300" rx="18" fill="#fbf6ee" '
                    f'stroke="{AMBER_LINE}" stroke-width="1.5"/>' + badge(60, 482, "3", AMBER)
-                   + t(85, 488, "What happens next", 21, 700, INK)
-                   + t(1150, 488, "a person always makes the call", 14.5, 600, AMBER, "end"), anim))
+                   + t(85, 488, "What happens next", 21, 700, INK), anim))
+    g.append(group("p3tag", t(1150, 488, "a person always makes the call", 14.5, 600, AMBER, "end"), anim))
     no = [f'<rect x="50" y="506" width="545" height="196" rx="14" fill="#fff" stroke="{RED}" stroke-width="2"/>',
           f'<circle cx="80" cy="534" r="15" fill="{RED}"/>',
           '<path d="M74 528 l12 12 M86 528 l-12 12" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/>',

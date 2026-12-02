@@ -1018,7 +1018,12 @@ def build_html() -> str:
             f"{L['field_exact_match'][1]} values exactly right; the rule-based reader got {a_sum['field_exact_match'][0]}. "
             f"Most misses were trimming, such as “SYNMOD” for “SYNMOD (fictional)”, but {k['empty']} numbers came back "
             "empty. No value pointed to a page it was not on, and no project was marked ready by mistake. It ran on "
-            f"the free tier; at list price it would have cost about USD {float(L['cost_usd']):.2f}.</p>")
+            f"the free tier; at list price it would have cost about USD {float(L['cost_usd']):.2f}.</p>"
+            "<p><b>What that means.</b> On layouts the rules already know, AI is the less exact reader, which is one "
+            "reason it is off by default. The safety result matters more: the run used a simulated reviewer who "
+            "accepted every value as shown, and still no project became ready by mistake, because the rules and the "
+            "acceptance guard decide readiness, not the reader. An empty value shows up as Missing and blocks; a "
+            "trimmed one sits next to its page for the reviewer.</p>")
     if R and rf1:
         ai_results += (
             f"<p><b>Real documents.</b> I also tried {say(R['docs'])} public documents with real layouts. The "
@@ -1087,8 +1092,9 @@ everything in a single database transaction, which is simple in one process and 
 are Python code inside a versioned rule pack (RP-1.0, 14 rules), so changing a rule means a reviewed release and
 new tests. (3) AI sits outside the core. It has no tools, it can only propose a value,
 and that value must be printed on the page it cites or it is marked Unsupported.</p>
-<p>The four UML views from Assignment 2 (context, interaction, structure, behaviour) are in the {companion} and in
-{link('models', 'models/')}.</p>''')
+<p><b>Implementation.</b> Python 3.12, FastAPI and SQLite: {E['src_loc']:,} lines of application code and
+{E['test_loc']:,} lines of tests, built over more than {E['commits'] // 10 * 10} commits. The four UML views from Assignment 2 (context,
+interaction, structure, behaviour) are in the {companion} and in {link('models', 'models/')}.</p>''')
 
     page('4. What it looks like', f'''
 <p>The recorded demo goes through one normal path and several things that go wrong. The screens below come from that

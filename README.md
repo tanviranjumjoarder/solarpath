@@ -27,7 +27,8 @@ default so customer papers stay private, and anything it reads must be printed o
 ## Try it
 
 ```bash
-make setup        # Python 3.12; installs pinned dependencies
+git clone https://github.com/tanviranjumjoarder/solarpath.git && cd solarpath
+make setup        # needs Python 3.12 and make; installs pinned dependencies
 make demo-setup   # six synthetic demo projects
 make demo-run     # open http://127.0.0.1:8000/ui
 make check        # lint + all tests
@@ -37,18 +38,29 @@ Sign-in names and passwords are in `var/demo/demo_users.txt`. Settings are envir
 [.env.example](.env.example); `SOLARPATH_AI=on` plus a provider key turns AI on. Windows, ports and every setting:
 [full guide](docs/GUIDE.md).
 
-## What the tests showed
+**Data.** Use only the synthetic projects in `data/`. Do not upload real customer papers or commit keys.
 
-- 366 of 369 values read correctly on six held-out test projects. No project was wrongly marked ready.
-- Google Gemini, run live once: 284 of 369 values, none pointing to the wrong page.
-- 421 automated tests pass. All test projects are synthetic.
+## What the tests showed, and why it matters
+
+- **Rules, 366 of 369 values right** on six test projects held back from tuning. Near-perfect on layouts it knows.
+- **Google Gemini, 284 of 369**, run live once on the same projects. Most misses were trimmed words such as
+  "(fictional)"; 20 numbers came back empty. Less exact than the rules here, which is one reason AI is off by default.
+- **But on a real public plan set** Gemini read 7 of 8 values and the rules read none. That is why AI is offered.
+- **Safety held with a real model.** No Gemini value pointed to the wrong page, and no project was wrongly marked
+  ready, even with a simulated reviewer who accepted everything.
+- **421 automated tests pass.**
+
+## Limits
+
+- All test projects are synthetic, from one generator; real installer accuracy is not yet known.
+- No Florida installer has used it yet. No production login, and not tested in Docker.
 
 ## More
 
 | | |
 |---|---|
 | Report (6 pages) | [SolarPath_Final_Solution_Design_Report.pdf](docs/report/out/SolarPath_Final_Solution_Design_Report.pdf) |
-| 2-minute video | [SolarPath_demo.mp4](docs/demo/SolarPath_demo.mp4) (1 min 57 s) · [full 9-minute walkthrough](docs/demo/SolarPath_full_walkthrough.mp4) |
+| 2-minute video | [SolarPath_demo.mp4](docs/demo/SolarPath_demo.mp4) (1 min 59 s, 1080p) · [full 9-minute walkthrough](docs/demo/SolarPath_full_walkthrough.mp4) |
 | Presentation | [pptx](docs/presentation/SolarPath_Final_Presentation.pptx) · [pdf](docs/presentation/SolarPath_Final_Presentation.pdf) |
 | Setup, configuration, architecture, evidence | [docs/GUIDE.md](docs/GUIDE.md) · [supporting details](docs/report/out/SolarPath_Supporting_Details.pdf) |
 | How the AI behaves and fails | [model card](docs/model_card.md) · [live Gemini results](docs/evidence/evaluation_B.md) |
