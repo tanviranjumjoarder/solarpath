@@ -197,7 +197,7 @@ def figure(path: Path, width: float, text: str):
     return caption("fig", text)
 
 
-def table(head: list[str], rows: list[list[str]], widths: list[float], text: str):
+def table(head: list[str], rows: list[list[str]], widths: list[float], text: str, keep: bool = True):
     n = caption("tab", text)
     t = doc.add_table(rows=1, cols=len(head))
     t.style = "Table Grid"
@@ -227,7 +227,8 @@ def table(head: list[str], rows: list[list[str]], widths: list[float], text: str
     tblw.set(qn("w:type"), "dxa")
     last = len(t.rows) - 1
     for k, row in enumerate(t.rows):
-        if len(t.rows) <= 9 and k < last:  # keep short tables on one page
+        row._tr.get_or_add_trPr().append(OxmlElement("w:cantSplit"))  # never break a row across pages
+        if keep and k < last:  # keep short tables on one page; others may break between rows
             for cell in row.cells:
                 for p in cell.paragraphs:
                     p.paragraph_format.keep_with_next = True
@@ -247,35 +248,43 @@ def table(head: list[str], rows: list[list[str]], widths: list[float], text: str
 def build() -> None:
     setup()
     t = doc.add_paragraph(style="Title")
-    t.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    t.paragraph_format.space_after = Pt(4)
+    t.alignment = WD_ALIGN_PARAGRAPH.LEFT
+    t.paragraph_format.space_after = Pt(2)
     r = t.add_run(TITLE)
     r.font.size, r.bold = Pt(16), True
-    t.paragraph_format.keep_with_next = True
-    for line, size, bold in (("Final Project: Solution Design Report", 12, False),
-                             ("Tanvir Anjum Joarder (Z23981706)", 11, True),
-                             ("CEN 4010 Principles of Software Engineering, Fall 2026 · Dr Fernando Koch", 11, False),
-                             ("December 2026", 11, False)):
-        p = para(align=WD_ALIGN_PARAGRAPH.CENTER, after=0)
-        run = p.add_run(line)
-        run.font.size, run.bold = Pt(size), bold
-    p = para(align=WD_ALIGN_PARAGRAPH.CENTER, after=10)
-    for i, (label, url) in enumerate((("GitHub repository", REPO),
-                                      ("2-minute video", f"{REPO}/blob/main/docs/demo/SolarPath_demo.mp4"),
-                                      ("Supporting details", f"{REPO}/blob/main/docs/report/out/"
-                                                              "SolarPath_Supporting_Details.pdf"))):
-        if i:
-            p.add_run("  ·  ")
-        link(p, label, url)
-
-    para(f"Before a home solar system can connect to the grid, the utility must approve a package of documents. If "
-         f"one is missing or two disagree, the application comes back and the job waits for another round. "
-         f"SolarPath is a web application that checks the package first. It reads each value with the page it came "
-         f"from, runs 14 written rules, gives every problem an owner and a due date, and leaves the decision to a "
-         f"human reviewer. I built it for one concrete context, Boca Raton and Florida Power & Light (FPL) Tier 1. On "
-         f"six test projects held back from tuning it read {FA[0]} of {FA[1]} values correctly and never marked a "
-         f"project ready by mistake. All test data is synthetic, and SolarPath never submits anything to the utility.",
-         bold_lead="Abstract.")
+    sub = para("CEN 4010 Final Project: Solution Design Report", align=WD_ALIGN_PARAGRAPH.LEFT, after=8)
+    sub.runs[0].font.size = Pt(12)
+    details = [("Student", "Tanvir Anjum Joarder (Z23981706)"),
+               ("Course", "CEN 4010 Principles of Software Engineering, Fall 2026"),
+               ("Instructor", "Dr Fernando Koch"),
+               ("Date", "December 2026"),
+               ("Repository", f"[[github.com/tanviranjumjoarder/solarpath|{REPO}]]"),
+               ("Demonstration", f"[[2-minute video|{REPO}/blob/main/docs/demo/SolarPath_demo.mp4]] · "
+                                 f"[[full walkthrough|{REPO}/blob/main/docs/demo/SolarPath_full_walkthrough.mp4]]"),
+               ("Run locally", "make setup, make demo-setup, make demo-run; open http://127.0.0.1:8000/ui")]
+    info = doc.add_table(rows=0, cols=2)
+    for label, value in details:
+        row = info.add_row().cells
+        row[0].width, row[1].width = Inches(1.3), Inches(5.2)
+        lp = row[0].paragraphs[0]
+        lr = lp.add_run(label)
+        lr.bold, lr.font.size = True, Pt(10.5)
+        vp = row[1].paragraphs[0]
+        for part in re.split(r"(\[\[.+?\|.+?\]\])", value):
+            m = re.match(r"\[\[(.+?)\|(.+?)\]\]", part)
+            if m:
+                link(vp, m.group(1), m.group(2))
+            elif part:
+                vp.add_run(part).font.size = Pt(10.5)
+        for c in row:
+            c.paragraphs[0].paragraph_format.space_after = Pt(1)
+    rule = para(after=6)
+    bdr = OxmlElement("w:pBdr")
+    bottom = OxmlElement("w:bottom")
+    for k, v in (("w:val", "single"), ("w:sz", "6"), ("w:space", "1"), ("w:color", "000000")):
+        bottom.set(qn(k), v)
+    bdr.append(bottom)
+    rule._p.get_or_add_pPr().append(bdr)
 
     heading("1. Problem and Stakeholders")
     para("Wherever a utility must approve a home solar system before it connects, someone checks that the papers are "
@@ -294,14 +303,10 @@ def build() -> None:
 
     heading("2. Discovery and Requirements")
     para("In September 2026 I interviewed a net-metering reviewer and trainer at the Bangladesh Rural Electrification "
-         "Board, who checks files before a connection is authorized. Each answer became a rule or a requirement "
-         "(Table 2). The reviewer confirmed that the same document review exists wherever net metering needs utility "
-         "approval, so the design keeps one engine and a separate rule pack per utility.")
-    para("The baseline from Assignment 1 is unchanged: 9 user requirements, 25 functional, 18 quality, 9 AI "
-         "requirements and 7 constraints. For example, FR-08 says a value must appear on the page it cites or it is "
-         "marked Unsupported, and CON-04 limits the system to internal review. The scope is one checkpoint: after "
-         "the city inspection and before the FPL submission.")
-
+         "Board, who checks files before a connection is authorized. Each finding became a rule or a requirement.")
+    para("The requirement baseline from Assignment 1 is unchanged: 9 user, 25 functional, 18 quality and 9 AI "
+         "requirements, and 7 constraints. The scope is one checkpoint, after the city inspection and before the FPL "
+         "submission.")
     table(["What I heard (paraphrased)", "What it became"],
           [["Files come back for missing papers and for values that disagree: capacity, counts, ratings",
             "Rules R-02 (required documents), R-04 (DC arithmetic), R-11 (cross-document consistency)"],
@@ -311,28 +316,19 @@ def build() -> None:
             "Versions, owners, due dates and a re-check on every new version (FR-06, FR-15, FR-16, FR-19)"],
            ["A pre-check helps only if it shows where each value came from, and must never approve",
             "Every value cites its page (FR-08); only a reviewer accepts (FR-17)"]],
-          [3.2, 3.3], "Discovery findings and the requirements they produced")
+          [3.2, 3.3], "Discovery findings and the requirements they produced", keep=False)
     heading("3. Solution Overview")
     figure(ROOT / "docs/figures/solarpath_at_a_glance.png", 6.3,
            "SolarPath in one picture: the problem, what it checks, what happens when the papers are wrong or right, "
            "and how it is built")
-    para("If something is wrong, the project is Blocked and the coordinator gets a fix list. Each item names the "
-         "problem, its page and the next action, for example “R-02: no current PMT document. Next action: obtain it "
-         "from the installer.” When the missing paper arrives it is read and checked again. If everything agrees, a "
-         "reviewer accepts and SolarPath seals a report with every value, its page and every rule result; FPL’s "
-         "status stays Unknown until FPL decides. The homeowner never logs in; requests reach them through the "
-         "coordinator.")
+    para("FPL’s status stays Unknown until FPL decides; SolarPath records internal readiness only.")
 
     heading("4. Architecture and Design")
-    figure(ROOT / "docs/presentation/img/architecture.png", 5.6,
-           "Layered architecture. Every request passes the access check before it reaches the rules; the optional AI "
-           "model sits outside the core")
     para("I chose a layered monolith over microservices, because accepting a package must re-check every condition "
          "in one database transaction. The rules are Python code inside a versioned rule pack (RP-1.0, 14 rules), so "
          "changing a rule needs a reviewed release by a maintainer and a different administrator. AI has no tools "
          "and can only propose a value, which must be printed on the page it cites. Nine architecture decisions are "
-         "recorded as ADR-01 to ADR-09. Table 3 shows why existing tools do not cover this check, and Figure 3 is the "
-         "UML state machine for a project’s readiness.")
+         "recorded as ADR-01 to ADR-09.")
     table(["Alternative", "Where it stops for this check"],
           [["Permit checklist or spreadsheet [4]", "A person ticks items; nothing links a value to its page"],
            ["FPL’s own review [1, 3]", "Runs after submission, so a gap already costs a deficiency round"],
@@ -342,14 +338,16 @@ def build() -> None:
             "checks"]],
           [2.3, 4.2], "Alternatives I compared, and why SolarPath is different")
 
-    figure(ROOT / "docs/figures/state_model.png", 5.9,
+    figure(ROOT / "docs/presentation/img/architecture.png", 5.2,
+           "Layered architecture. Every request passes the access check before it reaches the rules; the optional AI "
+           "model sits outside the core")
+    figure(ROOT / "docs/figures/state_model.png", 5.0,
            "UML state machine for project readiness (from SM-01). Only the reviewer moves a project from Eligible "
            "to Accepted; any later change makes it Stale")
     heading("5. Implementation")
     para(f"SolarPath is written in Python 3.12 with FastAPI and SQLite: {loc('src/solarpath'):,} lines of "
          f"application code and {loc('tests'):,} lines of tests. Work followed the Assignment 1 and 2 baseline, then "
-         f"four increments, with tests written first for the guard, access and rules, and a one-item Kanban board. "
-         f"Table 4 lists where the build differs from the Assignment 2 plan.")
+         f"four increments, with tests written first for the guard, access and rules, and a one-item Kanban board.")
     table(["Assignment 2 plan", "What I built", "Why"],
           [["HTMX page updates", "Plain forms and one small script", "Fewer parts; works with the keyboard"],
            ["Separate deadline service", "Overdue items computed when the queue loads", "Same result on one machine"],
@@ -359,8 +357,6 @@ def build() -> None:
           [1.9, 2.3, 2.3], "Planned versus built")
 
     heading("6. Demonstration: Normal and Exception Paths")
-    para("A 2-minute explainer and a 9-minute walkthrough show the six synthetic demo projects; the app runs locally "
-         "with make setup, make demo-setup and make demo-run.")
     table(["Path", "Demo project", "What SolarPath does"],
           [["Normal", "DEMO-P01", "Values reviewed against their pages; reviewer accepts; sealed report exported"],
            ["Missing evidence", "DEMO-P05", "R-02 blocks; closing the task does not clear the flag; the late permit "
@@ -376,7 +372,7 @@ def build() -> None:
           [["Automated tests", f"{TESTS - SKIPPED} passed, {SKIPPED} skipped; {COV}% domain coverage",
             f"CI run {CI_RUN} passed on Linux and also built and ran the Docker image"],
            ["Rule-based reader, 6 locked projects", f"{FA[0]} of {FA[1]} values; {A['false_ready']} of 6 wrongly "
-            "ready", "Near-perfect on known layouts; the projects were locked before the run"],
+            "ready", "Near-perfect on layouts it knows"],
            ["Google Gemini, same projects, run once", f"{FB[0]} of {FB[1]} values; {B['not_on_cited_page']} off "
             f"their page; {B['false_ready']} of 6 wrongly ready",
             f"{MISS['trimmed']} misses trimmed words, {MISS['empty']} left a number empty. Readiness stayed safe "
@@ -391,9 +387,9 @@ def build() -> None:
            ["Quality requirements", "15 of 18 met; 3 partial", "Partial: AI speed on a free-tier key, accuracy on "
             "real documents, one citation difference on P20"]],
           [1.7, 2.1, 2.7], "Validation results and what they mean")
-    para("Two results did not match my answer key. On P08 the page says 9.88 kW and the key says 9.875 kW; the reader "
-         "keeps what is printed. On P20 one flag cited one document instead of two. I did not change the rules after "
-         "seeing the results, because the six test projects were locked.")
+    para("Two results differ from my answer key: on P08 the page prints 9.88 kW where the key has 9.875 kW, and on "
+         "P20 one flag cites one document instead of two. The rules were not changed after the run, because the test "
+         "projects were locked.")
 
     heading("8. Use of AI")
     para("In the product, optional helpers propose values, suggest a document’s type and draft plain explanations of "
