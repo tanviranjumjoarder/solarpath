@@ -48,3 +48,7 @@ Lint and the complete local suite after adding the real-format test and the Gemi
 
 One live run with Google's `gemini-3.5-flash-lite` on a free-tier key (`tools/run_live_gemini.py`), prompts, rules and the locked projects unchanged. A first attempt the same day made no successful call (64 HTTP errors, 0 tokens) because the hidden-input shell script received an unusable key; it was discarded as an infrastructure failure, the script was replaced by one that checks the key with a free request before any evaluation call, and calls were spaced 5 s apart. Results: [evaluation_B.md](evaluation_B.md) and [realformat_live.md](realformat_live.md). The adapter gained only the optional spacing (`SOLARPATH_AI_MIN_INTERVAL_S`, default 0) with a test.
 Lint and the complete local suite after this change: 421 passed, 2 skipped, 96.84% domain coverage (final_check.log, final_junit.xml).
+
+## Short report and explainer pass (1 December 2026)
+
+The report was rewritten to 6 pages with a one-picture summary as Figure 1; the explainer video (1 min 51 s) and the README animation are generated from the same drawing by `tools/build_figures.py` and `tools/build_explainer_video.py`. No application code changed, so the cited CI run and the saved test results still apply. Supporting Details (18 pages) is unchanged in content.

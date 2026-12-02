@@ -3,7 +3,7 @@
 | I want to… | Open |
 |---|---|
 | Read the final submission | [report/out/SolarPath_Final_Solution_Design_Report.pdf](report/out/SolarPath_Final_Solution_Design_Report.pdf) |
-| See the prototype working | [demo/SolarPath_demo.mp4](demo/SolarPath_demo.mp4), [demo/screens/](demo/screens/), [demo_script.md](demo_script.md) |
+| See the prototype working | [demo/SolarPath_demo.mp4](demo/SolarPath_demo.mp4) (2-minute explainer), [full walkthrough](demo/SolarPath_full_walkthrough.mp4), [demo/screens/](demo/screens/), [demo_script.md](demo_script.md) |
 | Present the project | [presentation/](presentation/) (slides with speaker notes) |
 | Check the evidence | [evidence/final_validation.md](evidence/final_validation.md) and the files it links |
 | Trace a requirement to code and tests | [traceability.csv](traceability.csv), [../registers/requirements.yaml](../registers/requirements.yaml) |

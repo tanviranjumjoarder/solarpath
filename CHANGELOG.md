@@ -9,7 +9,8 @@ Notable changes by release. The detailed change-control record, with re-validati
 - Real-format test on public documents (`tools/evaluate_realformat.py`), with labels checked against each page.
 - One live AI evaluation with Google Gemini (`tools/run_live_gemini.py`): 284 of 369 values exact on the locked
   projects, none off its cited page, none wrongly ready; 7 of 8 values on a public plan set.
-- Demo video re-recorded (8 min 46 s): chapter cards, slower captions and a live Gemini chapter.
+- One-picture summary (`docs/figures/`), animated in the README; 1 min 51 s explainer video; report shortened to 6
+  pages. The 8 min 46 s walkthrough with a live Gemini chapter is kept as `docs/demo/SolarPath_full_walkthrough.mp4`.
 - Read-only readiness trace: `python -m solarpath trace <project>` prints every RP-1.0 rule result with page citations
   and the readiness guard's reasons.
 - DEMO-P12 added to the demo set (the Assignment 2 module-count and DC-arithmetic walkthrough).

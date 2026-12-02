@@ -165,7 +165,7 @@ text(s, 0.85, 5.8, 11.7, 0.7, [[("Repository  ", {"bold": True, "color": AMBER_S
 notes(s, "Introduce the coordinator's task: decide, before the final FPL submission, whether a solar project's "
          "document package is complete and consistent. SolarPath is a working local application; all data shown is "
          "synthetic, and utility approval stays outside the application.",
-      "Final report Section 1; README.md")
+      "Final report page 1; README.md")
 
 # ----------------------------------------------------------------------------------------------- 2 problem
 s = new()
@@ -184,18 +184,18 @@ text(s, 0.95, 5.12, 11.4, 1.5, [[("Discovery call. ", {"bold": True}),
                                  "incomplete files and values that disagree between documents are the main cause of "
                                  "returned applications. A pre-check helps only if it shows where each value came from "
                                  "and never approves or rejects anything. Seven questions, September 2026; full record "
-                                 "in report Table 2. No Florida installer interviewed yet."]], size=16, color=INK)
+                                 "in Supporting Details Table 2. No Florida installer interviewed yet."]], size=16, color=INK)
 footer(s, 2)
 notes(s, "Walk through the real workflow: the city posts the final inspection, the coordinator gathers five or more "
          "documents and compares values by eye. Each miss becomes an FPL return for deficiencies. Scale: FPL went from "
          "113,082 to 124,449 customer solar systems during 2025, about 45 new packages every working day. FPL does not "
          "publish its return rate. Quote the discovery call: its two conditions became FR-08 (every value keeps its "
          "page) and FR-17 (only a reviewer accepts). Faster review is a goal, not a measured result.",
-      "Report Section 2; FPSC net-metering reports 2024 and 2025 (W15, W16); Rule 25-6.065; FPL net-metering steps")
+      "Supporting Details Section 2; FPSC net-metering reports 2024 and 2025 (W15, W16); Rule 25-6.065; FPL net-metering steps")
 
 # ----------------------------------------------------------------------------------------------- 3 value + originality
 s = new()
-title(s, "A pre-check that cites, never decides", "One combination at one step; six named alternatives are compared, with sources, in report Table 4")
+title(s, "A pre-check that cites, never decides", "One combination at one step; six named alternatives are compared, with sources, in Supporting Details Table 4")
 cards = [("1", "Every value is a citation", "Each candidate keeps its page and character span. A value not literally "
                                             "on its page becomes Unsupported."),
          ("2", "Rules are versioned data", "14 sourced rules in RP-1.0, changed only by two people. Another utility "
@@ -212,10 +212,10 @@ for i, (n, h, d) in enumerate(cards):
     text(s, x + 1.05, y + 0.85, 4.6, 1.2, d, size=15, color=INK)
 footer(s, 3)
 notes(s, "Stakeholder value: the coordinator sees gaps and owners before submission; the reviewer sees the source "
-         "next to every value. Fewer correction cycles is a goal, not a measured result. Originality: report Table 4 "
+         "next to every value. Fewer correction cycles is a goal, not a measured result. Originality: Supporting Details Table 4 "
          "compares the city checklist, FPL's own review, SolarAPP+, PowerClerk, Amazon Textract with A2I and Scoop "
          "Solar, each from its own documentation. None is a direct replacement; the combination is what is new.",
-      "Report Section 2, Table 4 (alternatives with sources); registers/rule_pack/RP-1.0.yaml")
+      "Supporting Details Section 2, Table 4 (alternatives with sources); registers/rule_pack/RP-1.0.yaml")
 
 # ----------------------------------------------------------------------------------------------- 4 architecture
 s = new()
@@ -233,7 +233,7 @@ notes(s, "Point to the boxes top to bottom: people, workbench, access control, t
          "points, the reader and the optional AI adapter, then the stores. Microservices and a serverless pipeline were "
          "considered and rejected because the readiness guard needs one transaction over documents, decisions and flags. "
          "The one documented deviation is DV-01: the domain imports the database classes.",
-      "Report Section 6, Figure 5, Tables 10-12; docs/decisions.md ADR-01 to ADR-09")
+      "Supporting Details Section 6, Figure 5, Tables 10-12; docs/decisions.md ADR-01 to ADR-09")
 
 # ----------------------------------------------------------------------------------------------- 5 workflow
 s = new()
@@ -250,7 +250,7 @@ text(s, 7.15, 4.85, 5.55, 1.5, [[("The queue shows what needs attention. ", {"bo
 footer(s, 5)
 notes(s, "This is the ACT-02 workflow, implemented. Step 5 is amber because it is the human decision point. Explain "
          "the queue: states are text, not colour alone, and come from the rules rather than being typed.",
-      "Report Section 5, Figure 2; docs/demo/screens/02-queue.png")
+      "Supporting Details Section 5, Figure 2; docs/demo/screens/02-queue.png")
 
 # ----------------------------------------------------------------------------------------------- 6 normal path
 s = new()
@@ -266,7 +266,7 @@ footer(s, 6)
 notes(s, "Live demo or video at 2:45. Click a value's page link: the highlight proves the value is literally on that "
          "page. Accept values per document with a reason. The accept button is enabled only when the guard's "
          "conditions hold, and the server re-checks them inside the transaction anyway.",
-      "docs/demo_script.md; docs/demo/SolarPath_demo.mp4; report Section 8, Figures 6-9")
+      "docs/demo_script.md; docs/demo/SolarPath_demo.mp4; Supporting Details Section 8, Figures 6-9")
 
 # ----------------------------------------------------------------------------------------------- 7 exception paths
 s = new()
@@ -288,7 +288,7 @@ notes(s, "Four exception paths: missing evidence, conflicting values plus wrong 
          "walkthrough), unsafe input, and a change after acceptance. Not visible in screens but tested in the API: a "
          "coordinator's acceptance attempt is refused and audited; two reviewers accepting at once create exactly one "
          "decision. The trace command prints the P12 reasoning in the terminal.",
-      "Report Section 8, Figures 10-13; docs/demo/trace_DEMO-P12.md")
+      "Supporting Details Section 8, Figures 10-13; docs/demo/trace_DEMO-P12.md")
 
 # ----------------------------------------------------------------------------------------------- 8 validation
 s = new()
@@ -333,8 +333,8 @@ text(s, 7.5, 2.75, 5.0, 2.7, [
     ["The other 13 are met within the tested prototype scope."]], size=15, spacing=10)
 footer(s, 9)
 notes(s, "Do not hide the misses. Explain why the evaluation was not re-run after looking at the results. The full "
-         "18-row NFR table with evidence is Table 17 in Section 9 of the report.",
-      "docs/evidence/evaluation_notes.md; docs/bug_log.md; report Section 9, Table 17")
+         "18-row NFR table with evidence is Table 17 in Section 9 of the Supporting Details.",
+      "docs/evidence/evaluation_notes.md; docs/bug_log.md; Supporting Details Section 9, Table 17")
 
 # ----------------------------------------------------------------------------------------------- 10 AI
 s = new()
@@ -394,7 +394,7 @@ footer(s, 11)
 notes(s, "Each change either simplified the prototype without weakening a requirement, or needed something the "
          "course setting does not provide. RP-1.1 was deferred to keep the evaluated baseline: the locked test measured "
          "RP-1.0, so RP-1.1 needs its own evaluation.",
-      "Report Section 7, Table 15; docs/change_log.md")
+      "Supporting Details Section 7, Table 15; docs/change_log.md")
 
 # ----------------------------------------------------------------------------------------------- 12 limits
 s = new()
@@ -416,7 +416,7 @@ for i, step in enumerate(["Trial with two US installers on authorized documents;
 footer(s, 12)
 notes(s, "Next steps are ordered by risk: real users and documents first, then the stricter rules, then more AI runs. "
          "The live Gemini run is one model, six synthetic projects and three public documents.",
-      "Report Section 8; docs/evidence/realformat.md; docs/evidence/evaluation_B.md")
+      "Supporting Details Section 8; docs/evidence/realformat.md; docs/evidence/evaluation_B.md")
 
 # ----------------------------------------------------------------------------------------------- 13 run it
 s = new(dark=True)
@@ -427,7 +427,7 @@ text(s, 0.95, 2.25, 5.8, 2.2, ["git clone https://" + REPO, "cd solarpath && mak
      size=12, font="Courier New", color=WHITE, spacing=6)
 text(s, 7.3, 2.0, 5.4, 4.7, [
     [("Report  ", {"bold": True, "color": AMBER_SOFT}), "docs/report/out/SolarPath_Final_Solution_Design_Report.pdf"],
-    [("Video  ", {"bold": True, "color": AMBER_SOFT}), "docs/demo/SolarPath_demo.mp4 (8 min 46 s)"],
+    [("Video  ", {"bold": True, "color": AMBER_SOFT}), "docs/demo/SolarPath_demo.mp4 (2 min explainer)"],
     [("Evidence  ", {"bold": True, "color": AMBER_SOFT}), "docs/evidence/final_validation.md"],
     [("Traceability  ", {"bold": True, "color": AMBER_SOFT}), "docs/traceability.csv"],
     [("Model card  ", {"bold": True, "color": AMBER_SOFT}), "docs/model_card.md"],

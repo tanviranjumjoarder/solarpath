@@ -551,11 +551,12 @@ def run(out: Path, video: bool, pause: float, scale: float = 2, ai_key: str | No
     server.should_exit = True
     app.state.worker.stop()
     if video_path:
-        webm = out / "SolarPath_demo.webm"
+        webm = out / "SolarPath_full_walkthrough.webm"
         shutil.copy(video_path, webm)
         if ffmpeg:  # H.264 MP4 so it plays in PowerPoint and QuickTime
             subprocess.run([ffmpeg, "-y", "-loglevel", "error", "-i", str(webm), "-c:v", "libx264", "-pix_fmt",
-                            "yuv420p", "-crf", "26", "-movflags", "+faststart", str(out / "SolarPath_demo.mp4")],
+                            "yuv420p", "-crf", "26", "-movflags", "+faststart",
+                            str(out / "SolarPath_full_walkthrough.mp4")],
                            check=True)
             webm.unlink()
     shutil.rmtree(work, ignore_errors=True)

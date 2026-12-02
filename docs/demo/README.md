@@ -1,6 +1,9 @@
 # Recorded demonstration
 
-- `SolarPath_demo.mp4`: the captioned walkthrough (8 min 46 s), recorded by `tools/record_demo.py --ai` in headless
+- `SolarPath_demo.mp4`: the explainer (1 min 51 s), made by `tools/build_explainer_video.py` from the one-picture
+  summary in `docs/figures/` and five screens from the walkthrough. It shows the problem, what SolarPath does, who
+  decides, the architecture and the measured results; numbers are read from `docs/evidence/`.
+- `SolarPath_full_walkthrough.mp4`: the captioned walkthrough (8 min 46 s), recorded by `tools/record_demo.py --ai` in headless
   Chrome against a fresh throwaway workspace on 1 December 2026. Chapter cards explain each part; captions stay up long
   enough to read. It covers the normal path (DEMO-P01), the exception paths (DEMO-P05 missing evidence, DEMO-P09 and
   DEMO-P12 conflicts, a rejected upload, DEMO-P15 change after acceptance) and a live AI chapter: Google Gemini

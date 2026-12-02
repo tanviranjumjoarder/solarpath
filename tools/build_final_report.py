@@ -975,7 +975,7 @@ The discovery interview notes are private and paraphrased in Section 2.</p>""")
 
 
 def build_html() -> str:
-    """Eleven-page submission; detailed evidence remains in the repository companion."""
+    """Short submission report; the detailed evidence stays in the Supporting Details companion."""
     FIG['n'] = TAB['n'] = 0
     detailed = build_detailed_html()
     figures = re.findall(r'<figure\b.*?</figure>', detailed, re.S)
@@ -994,164 +994,131 @@ def build_html() -> str:
     companion = link('docs/report/out/SolarPath_Supporting_Details.pdf', 'Supporting details')
     R = realformat()
     if R:
-        rf_text = (f"<p><b>Real-format test.</b> On {say(R['docs'])} public documents with real layouts (a 14-sheet installer "
-                   "plan set, a utility one-line diagram and FPL’s blank Tier 1 agreement), the rule-based reader found "
-                   f"{R['correct']} of {R['labelled']} labelled values and invented {R['invented']}: unfamiliar layouts "
-                   "come back Missing, which blocks acceptance and opens manual entry. With three plan-set values entered "
-                   f"by a reviewer, the unchanged rules reported “{R['r04']}”; the published plan set does contain that "
-                   f"mismatch. {say(R['unparseable']).capitalize()} printed values (“7.84 kWp”, “320W”) fail the unit parser as written. "
-                   f"See {link('docs/evidence/realformat.md', 'real-format results')}.</p>")
         rf_limit = (f"On {say(R['docs'])} public real-format documents the rule-based reader found {R['correct']} of {R['labelled']} "
                     f"labelled values and invented {R['invented']}.")
     else:
-        rf_text, rf_limit = "", ""
-    page('SolarPath · Final Solution Design Report', f'''
-<div class="brief-title">Checking solar documents before the final FPL submission</div>
-<p><b>Tanvir Anjum Joarder</b> · Z23981706 · tjoarder2026@fau.edu<br>
-CEN 4010 Principles of Software Engineering · Fall 2026 · Dr Fernando Koch</p>
-{tables[0]}
-<h3>1. Problem, stakeholders and contribution</h3>
-<p>After the city’s final inspection, a Boca Raton installer assembles five documents: the application and equipment
-summaries, system information sheet, permit record and handoff notes. Coordinators compare account, address, permit and
-capacity details across email, shared folders and city records. Missing or inconsistent evidence can cause FPL to return
-an application for deficiencies [1–4]. SolarPath performs an internal pre-check; utility approval remains external.</p>
+        rf_limit = ""
+    import build_figures  # the one-picture summary, shared with the README and the explainer video
+
+    L = LIVE
+    a_sum = json.loads((EV / "evaluation_A.json").read_text())["summary"]
+    hero = svg_fig(build_figures.build(False), "SolarPath in one picture. Left: what goes wrong today. Middle: what "
+                   "SolarPath does. Right: who decides. Bottom: how it is built.", cls="hero")
+    live_line = (f"In one live run, Google’s {L['model']} read {L['field_exact_match'][0]} of "
+                 f"{L['field_exact_match'][1]}, and none of its values pointed to the wrong page."
+                 if L else "")
+    rf1 = (L.get("rf") or {}).get("RF1") if L else None
+    ai_results = ""
+    if L:
+        k = L["kinds"]
+        ai_results = (
+            f"<p><b>Live AI run.</b> On 1 December 2026 I ran Google’s {L['model']} once on the same six projects, "
+            f"without changing the prompts or the rules. It got {L['field_exact_match'][0]} of "
+            f"{L['field_exact_match'][1]} values exactly right; the rule-based reader got {a_sum['field_exact_match'][0]}. "
+            f"Most misses were trimming, such as “SYNMOD” for “SYNMOD (fictional)”, but {k['empty']} numbers came back "
+            "empty. No value pointed to a page it was not on, and no project was marked ready by mistake. It ran on "
+            f"the free tier; at list price it would have cost about USD {float(L['cost_usd']):.2f}.</p>")
+    if R and rf1:
+        ai_results += (
+            f"<p><b>Real documents.</b> I also tried {say(R['docs'])} public documents with real layouts. The "
+            f"rule-based reader found {R['correct']} of {R['labelled']} labelled values: it does not know those "
+            "layouts, so the values come back Missing and a person types them in. Gemini read "
+            f"{rf1['correct']} of {rf1['labelled']} values on the public plan set. On a scanned diagram it gave a "
+            "module total of 19 that is not printed anywhere, and the source check let it through only because “19” "
+            "appears in a date on that page. That is why a person still accepts every value. See "
+            f"{link('docs/evidence/realformat_live.md', 'real-document results')}.</p>")
+    trace = re.sub(r"<tr>(<t[hd]>.*?</t[hd]>)(<t[hd]>.*?</t[hd]>)<t[hd]>.*?</t[hd]>(.*?)<t[hd]>[^<]*(?:<[^/][^>]*>[^<]*</[^>]+>)?[^<]*</t[hd]></tr>",
+                   r"<tr>\1\2\3</tr>", tables[18])
+    page('SolarPath', f'''
+<div class="brief-title">Checking a solar installer’s papers before they go to FPL</div>
+<p class="who"><b>Tanvir Anjum Joarder</b> · Z23981706 · CEN 4010 Principles of Software Engineering · Fall 2026 ·
+Dr Fernando Koch<br>Code: <a href="{REPO}">github.com/tanviranjumjoarder/solarpath</a> · Video:
+<a href="{VIDEO}">2-minute explainer</a> · Run: {code('make setup && make demo-setup && make demo-run')}</p>
+{hero}
+<div class="inshort">
+<p><b>The problem.</b> Before a Florida installer sends a finished rooftop system to FPL, five documents have to be
+complete and agree with each other. If one is missing or two disagree, FPL can send the application back [1–4].
+Today a coordinator checks this by hand.</p>
+<p><b>What I built.</b> A web app that reads each document, ties every value to the page it came from, runs 14
+written rules, gives each problem an owner and a due date, and leaves the final decision to a reviewer.</p>
+<p><b>What I found.</b> On six test projects I held back from tuning, it read {a_sum['field_exact_match'][0]} of
+{a_sum['field_exact_match'][1]} values correctly and never marked a project ready by mistake. {live_line}</p>
+<p><b>What it is not.</b> It does not submit, sign or approve anything, and every test project is synthetic.</p>
+</div>''')
+
+    page('1. The problem and who it is for', f'''
+<p>After the city’s final inspection, a Boca Raton installer puts together five documents for FPL: the application
+summary, the equipment summary, the system information sheet, the permit and inspection record, and handoff notes. The same facts
+appear in several of them: the account, the address, the permit number, the module count and the system size in kW.
+The coordinator compares them across email, shared folders and the city portal. A missing permit or a size that does
+not match can get the application returned for deficiencies [1–4].</p>
 {tables[1]}
-<p><b>Discovery and scale.</b> A September 2026 interview with a Bangladesh Rural Electrification Board reviewer/trainer
-identified missing papers, inconsistent ratings and manual version tracking. These informed source checks, fixed rules,
-owned follow-up and retained human authority. My Palli Bidyut Samity IT experience supports this context; Florida
-coordinator behaviour remains an assumption pending a local interview. FPL’s year-end solar counts rose from 113,082 to
-124,449 in 2025 [6, 7]: a net increase of 11,367, not an annual application count.</p>
-<p><b>Distinct approach.</b> SolarAPP+ addresses permitting [5]; PowerClerk routes utility applications [9]; Textract/A2I
-supports extraction and human review [10]; Scoop Solar manages project workflows [11]. SolarPath combines page-linked
-values, cross-document arithmetic checks, versioned rules, guarded reviewer acceptance and re-review after changes.
-The detailed discovery and comparison remain in {companion}.</p>
-<p><b>Delivered.</b> A local prototype, recorded demo and reproducible tests. The reader is deterministic; optional AI
-(Anthropic, Gemini or OpenAI-compatible) is mock-tested. Pages 8–10 give results, a real-format test and limits.</p>''')
+<p><b>Why I think this is real.</b> In September 2026 I interviewed a reviewer and trainer at the Bangladesh Rural
+Electrification Board. The problems they described were missing papers, ratings that did not match, and tracking
+versions by hand. I saw the same thing in my own IT work at a Palli Bidyut Samity. I have not yet spoken to a Florida
+coordinator, so their workflow is still an assumption. FPL’s year-end count of customer solar interconnections rose by
+11,367 in 2025 [6, 7]; that is a net increase, not a count of applications.</p>
+<p><b>What already exists.</b> SolarAPP+ speeds up permits [5], PowerClerk routes utility applications [9], Amazon
+Textract with A2I reads documents and sends doubtful ones to a person [10], and Scoop Solar manages installer projects
+[11]. None of them checks one package across its documents against written rules before a named reviewer
+decides, which is the part SolarPath does.</p>
+<h3>2. What it has to do</h3>
+<p>I kept the requirement IDs from Assignment 1. The scope is one checkpoint: after the city inspection and before the
+FPL submission, for Boca Raton and FPL Tier 1 systems.</p>
+{tables[7]}''')
 
-    page('2. Requirements and product boundary', f'''
-<p>Assignment 1 requirement IDs remain unchanged. The goals are to find missing evidence, preserve conflicting sources,
-assign follow-up, protect data and human authority, re-check changes, and reduce repeated work.</p>
-{tables[7]}
-<p><b>Scope.</b> Boca Raton/FPL Tier 1 at CP-FINAL: after city inspection, before utility submission. Five document types
-plus clarification correspondence. Coordinators upload and assign work; reviewers decide values and readiness;
-maintainers propose rule packs and a different administrator activates them.</p>
-{figures[0]}
-<p><b>Authority and controls.</b> Membership and roles protect each project. Safe PDFs are versioned and hashed;
-unsupported values require review. Internal acceptance never sets external approval: FPL/city milestones start Unknown
-and require sourced evidence. No function submits, signs or grants utility approval. Requirements and acceptance tests
-are linked on pages 8 and 10; the full 25-row mapping remains in {link('docs/traceability.csv','the traceability register')}.</p>''')
-
-    page('3. System models and review flow', f'''
-<p>The 20 UML models in {link('models','models/')} cover context, interaction, structure and behaviour.
-These simplified views preserve the implemented workflow, correction loop and change handling.</p>
-{figures[1]}
-<div class="pair">{figures[2]}{figures[3]}</div>
-<p><b>Consistency.</b> Tests compare modeled transitions and dependencies; separate tests check runtime behaviour.
-Review added FlagAck and ExplanationDraft. DV-01 permits direct database-class imports by domain logic. These checks
-support consistency without proving every path correct.</p>''')
-
-    page('4. Architecture, implementation and changes', f'''
-{figures[4]}
-<p><b>Design rationale.</b> One FastAPI/Jinja application uses SQLite, versioned files and a background extraction worker.
-The layered design separates screens, domain services and storage while keeping acceptance in one transaction.
-Microservices would complicate that transaction without helping this local prototype. Document Intelligence supplies
-extraction/review/reporting; Case and Workflow Intelligence supplies tasks and audit history. Exact arithmetic remains
-rule-based, and reports use reviewed values.</p>
-<p><b>Rules and process.</b> ADR-07 separates versioned rule metadata from executable Python checks: logic changes need a
-reviewed release and validation, not just new rule text. Work followed A1/A2 baselines, incremental delivery, selected XP
-tests and a one-item Kanban board. Changes and re-testing are recorded in docs/change_log.md; ADR-01–09 explain decisions.</p>
+    page('3. How it works', f'''
+<p>A coordinator uploads the PDFs. SolarPath checks that each file is a real PDF, stores it under its hash, and reads
+it. Every value keeps the page it came from. The rules then run, and each missing document, wrong sum or conflict
+becomes a flag that someone owns. A reviewer looks at each value next to its page and accepts the package when nothing
+blocking is left. If a document changes after that, the project goes back to review.</p>
+{figures[4].replace('<figure class="svg">', '<figure class="svg arch">', 1)}
+<p><b>Three design choices.</b> (1) One application, not microservices: accepting a package has to re-check
+everything in a single database transaction, which is simple in one process and hard across services. (2) The rules
+are Python code inside a versioned rule pack (RP-1.0, 14 rules), so changing a rule means a reviewed release and
+new tests. (3) AI sits outside the core. It has no tools, it can only propose a value,
+and that value must be printed on the page it cites or it is marked Unsupported.</p>
+<p>The four UML views from Assignment 2 (context, interaction, structure, behaviour) are in the {companion} and in
+{link('models', 'models/')}. Table 3 lists where the build differs from the Assignment 2 plan.</p>
 {tables[15]}''')
 
-    page('5. Demonstration · intake and review', f'''
-<p>Six synthetic projects cover normal and exception paths in the {link('docs/demo/SolarPath_demo.mp4','recorded demo')}.
-{code('tools/record_demo.py')} replays the walkthrough. The queue shows rule-derived states, flags and next actions.</p>
-{figures[5]}
-<p><b>Normal path: DEMO-P01.</b> The reviewer must decide 36 values with reasons and source checks before acceptance.
-The server re-checks the guard at submission, so the screen alone cannot authorize readiness.</p>
-{figures[6]}''')
-
-    page('5. Demonstration · evidence and missing documents', f'''
-{figures[7]}
-<p>Each proposed value links to the exact source page. After review, acceptance records actor/time and preserves a hashed
-report snapshot. Hashes detect alteration; they do not prevent filesystem edits.</p>
-{figures[8]}
-<p><b>DEMO-P05.</b> A missing permit triggers R-02. Marking its assigned task Done does not close the flag; uploading the
-permit lets the rule pass.</p>
-{figures[9]}''')
-
-    page('5. Demonstration · conflicts, rejection and changes', f'''
-<p><b>DEMO-P09/P12.</b> P09 links conflicting addresses without choosing one. P12 contains 20 versus 22 modules and
-8.00 kW versus 22 × 400 W = 8.8 kW. R-04/R-11 block acceptance; {code('python -m solarpath trace DEMO-P12')}
-reproduces the findings.</p>
+    page('4. What it looks like', f'''
+<p>The recorded demo goes through one normal path and several things that go wrong. The screens below come from that
+recording. All projects are synthetic.</p>
 {figures[10]}
-<p><b>Unsafe input.</b> Renamed text is refused without storage. Tests also cover encrypted, oversized and script-carrying PDFs.</p>
-{figures[11]}
-<p><b>DEMO-P15.</b> A revised inverter model creates a conflict, makes acceptance Stale and assigns re-review. The earlier
-report remains unchanged.</p>
-{figures[12]}
-<p><b>Authority and concurrency.</b> API tests verify that coordinator acceptance is refused and audited, while two
-simultaneous reviewers create exactly one acceptance decision.</p>''')
+<div class="pair">{figures[7]}{figures[12]}</div>
+<p><b>Normal path.</b> DEMO-P01 is reviewed value by value and accepted; a sealed report is exported and FPL’s status
+stays Unknown. <b>Exception paths.</b> DEMO-P05 is missing its permit, and closing the task does not clear the flag;
+only the document does. DEMO-P09 has two addresses, and both are kept. DEMO-P12 states 8.00 kW for 22 × 400 W panels.
+A file that is not a real PDF is refused. DEMO-P15 changes after acceptance and goes back to review.</p>
+<p>The {link('docs/demo/SolarPath_full_walkthrough.mp4', 'full 9-minute walkthrough')} also shows Gemini reading an
+equipment summary live: 13 values, each cited to page 1, none counted until the reviewer accepts them.</p>''')
 
-    page('6. Validation results and acceptance evidence', f'''
+    page('5. Did it work?', f'''
 {tables[16]}
-<p><b>Provenance.</b> The local suite and Linux CI ran on the same code. The locked evaluation, mutation check
-and accessibility audit were carried forward, not all repeated with the latest local suite. Six synthetic projects do not
-establish real-world accuracy or a failure rate. See {link('docs/evidence/final_validation.md','validation index')},
-{link('docs/evidence/final_check.log','test log')} and {link('docs/evidence/performance.md','timing method and machine')}.</p>
-{rf_text}
-{tables[8]}
-<p><b>Observed outcomes.</b> P01 accepts after review; P05 remains blocked until evidence arrives; P09/P12 retain both
-conflicting sources; P22 requires confirmation; P15 becomes Stale after revision; unsafe uploads leave no stored file.
-Figures 6–13 show representative paths; {link('docs/demo_script.md','the demo script')} gives reproduction steps.</p>''')
+{ai_results}
+<p><b>What went wrong.</b> On P08 the page says 9.88 kW and my test answer key says 9.875 kW; the reader keeps what
+the page says, so those count as three misses. On P20 one flag cited one document where it should have cited two.
+I did not change the rules after seeing these results, because the six test projects were locked before the run.
+Thirteen of the 18 quality requirements are met within this prototype’s scope and five are partial; the full table is
+in the {companion}.</p>''')
 
-    page('7. Quality requirements and known discrepancies', f'''
-<p>Thirteen of 18 quality requirements are met within the tested prototype scope; five remain partial. “Met” describes
-the evidence below, not production certification.</p>
-{tables[17]}
-<p><b>Locked-test discrepancies.</b> P20’s R-08 had correct severity but cited one document before clarification rather
-than the oracle’s two: one missed and one extra flag. P08’s three field mismatches preserve the printed 9.88 kW rather
-than the oracle’s calculated 9.875 kW. RP-1.0 and its original score remain unchanged; a future fix needs new validation.
-{link('docs/evidence/evaluation_notes.md','Scoring notes')} explain both cases.</p>
-<p><b>Defect learning.</b> {E['bugs']} recorded bugs have regression tests. The concurrent-review “database is locked”
-failure was fixed by acquiring the write lock before saving; the two-reviewer test verifies one decision.</p>''')
+    page('6. AI, limits and next steps', f'''
+<p><b>AI in the product.</b> Optional helpers propose values, suggest which slot a document belongs to, and draft a
+plain explanation of a flag. They work with Anthropic, Google Gemini or any OpenAI-compatible model, and they are off
+unless a switch and a key are both set. A planted test put 32 made-up values into the AI path; all 32 were marked
+Unsupported, and no project was marked ready.</p>
+<p><b>AI in building it.</b> I used Claude Code and ChatGPT to draft code, tests, diagrams and text, and I reviewed
+what they produced. I rejected some of it, including a 12 kW threshold where the source says 10 kW AC. Every material
+use is in {link('docs/ai_log.md', 'the AI log')}.</p>
+{trace}
+<p><b>Limits.</b> All 125 test PDFs come from one generator, so the reader knows their layouts. {rf_limit} No
+installer has used SolarPath yet, there is no production login, and I have not run it in Docker.</p>
+<p><b>Next.</b> Interview two Florida coordinators and time a real review. Accept units such as “kWp” and “320W”.
+Run the AI reader on more models and real packages. Add hosting and login only if a pilot needs them.</p>
+<h3>References <span class="sub">(links and retrieval dates: {link('registers/source_register.yaml', 'source register')})</span></h3>
+{refs}''')
 
-    page('8. AI, limitations and end-to-end traceability', f'''
-<p><b>Runtime AI.</b> Optional helpers propose values, suggest document types and draft explanations. They work with
-Anthropic, Google Gemini or any OpenAI-compatible model, including one running locally; a switch plus the selected
-provider's own key enables them, and SolarPath never changes provider or model after a failure. All three use the same
-prompts and checks. Source validation rejects unsupported values; explanations with unsupported numbers fall back to a
-template. AI cannot accept readiness. The mock evaluation caught all 32 planted unsupported values with zero false-ready
-outcomes across six projects. The spend threshold checks recorded cost, not a guaranteed billing ceiling.</p>
-<p>{live_text(short=True)}See {link('docs/evidence/evaluation_B.md','live results')}.</p>
-<p><b>Development AI.</b> I reviewed Claude Code and ChatGPT drafts of code, tests, diagrams and text. Rejected outputs
-included a 12 kW threshold where the source specifies 10 kW AC and a 33-class model that exposed two missing classes.
-{link('docs/ai_log.md','The AI log')} records material assistance and revisions; {link('docs/model_card.md','the model card')}
-describes controls and limitations.</p>
-{tables[18]}
-<p><b>Limits and next steps.</b> All 125 PDFs share one generator and known layouts. {rf_limit} Real-installer
-accuracy and time savings are unproven; no US installer trial has occurred. The prototype lacks production login
-protection and Docker validation. Next: accept units such as
-“kWp” and “320W” with new held-out validation; interview two US installers and time authorized reviews; validate RP-1.1 through
-two-person release; repeat the AI run on more models and real packages; add hosting/security if a pilot needs them.
-See {link("docs/evidence/submission_risks.md", "risk controls and planned pilot")} for measures and stop conditions.</p>''')
-
-    page('9. References and supporting evidence', f'''
-{refs}
-<p>Full source URLs, retrieval dates and rule links: {link('registers/source_register.yaml','source register')}.
-The interview is paraphrased; private notes are not published.</p>
-<h3>Material retained in the repository</h3>
-<p>{companion} preserves the seven-question discovery record, alternatives comparison, design-step worksheet,
-process/increment history, API table and full functional-requirement appendix. These support the concise submission
-without repeating the previously assessed baseline.</p>
-<ul>
-<li>{link('registers/requirements.yaml','Requirements baseline')} and {link('docs/traceability.csv','all 25 requirement-to-test mappings')}.</li>
-<li>{link('docs/evidence/final_validation.md','Validation index')}, {link('docs/evidence/evaluation_notes.md','locked-test notes')} and {link('docs/evidence/evaluation_B_mock.md','mock AI evaluation')} and {link('docs/evidence/realformat.md','real-format test')}.</li>
-<li>{link('docs/decisions.md','Architecture decisions')}, {link('docs/change_log.md','controlled changes')} and {link('docs/bug_log.md','defects and regression evidence')}.</li>
-<li>{link('README.md','Setup, run and test instructions')}, {link('docs/demo_script.md','demo walkthrough')} and {link('docs/presentation/SolarPath_Final_Presentation.pptx','presentation')}.</li>
-</ul>
-<p><b>Reproduce.</b> Run {code('make setup')}, {code('make demo-setup')} and {code('make demo-run')}; open
-http://127.0.0.1:8000/ui. Run {code('make check')} for lint, tests and the domain-coverage gate. Test data is synthetic;
-credentials and runtime databases are excluded from distribution.</p>''')
     body = '\n'.join(pages)
     # Renumber retained table captions in their final reading order; figures keep their original 1–13 identifiers.
     number = 0
@@ -1160,6 +1127,13 @@ credentials and runtime databases are excluded from distribution.</p>''')
         number += 1
         return f'<caption><b>Table {number}.</b>'
     body = re.sub(r'<caption><b>Table \d+\.</b>', renumber, body)
+    fig_n = 0
+
+    def refig(match):
+        nonlocal fig_n
+        fig_n += 1
+        return f'<figcaption><b>Figure {fig_n}.</b>'
+    body = re.sub(r'<figcaption><b>Figure \d+\.</b>', refig, body)
     css = '''<style>
 .submission-page { break-before: page; }
 .submission-page:first-child { break-before: auto; }
@@ -1172,6 +1146,14 @@ credentials and runtime databases are excluded from distribution.</p>''')
 .submission-page ul { font-size: 10.5pt; line-height: 1.45; padding-left: 20px; }
 .submission-page table.nfr { font-size: 8.7pt; }
 .submission-page table.nfr td { padding: 4px 6px; }
+.brief-title { font-size: 19pt; }
+p.who { font-size: 9.6pt; color: var(--muted); margin-bottom: 10px; }
+figure.hero { border: 0; padding: 0; margin: 4px 0 10px; }
+figure.hero svg { width: 100%; height: auto; border-radius: 10px; }
+.inshort { border-left: 4px solid var(--brand); background: var(--tint); border-radius: 0 10px 10px 0; padding: 10px 14px 4px; }
+.inshort p { font-size: 10.6pt; margin-bottom: 7px; }
+figure.arch svg { width: 84%; }
+h3 .sub { font-weight: 400; font-size: 9pt; color: var(--muted); }
 </style>'''
     return PAGE.replace('{{BODY}}',body).replace('</head>',css+'</head>')
 

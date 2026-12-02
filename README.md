@@ -4,11 +4,14 @@
 ![Python 3.12](https://img.shields.io/badge/python-3.12-blue)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
-**Evidence readiness review before the final FPL net-metering submission.** SolarPath helps a solar installer's
-application coordinator check a project's document package before it goes to the utility. It extracts each value with
-the page it came from, applies a versioned rule pack, shows every missing or conflicting item with its sources, gives
-each gap an owner and a due date, and lets only a human reviewer accept internal readiness. It never submits, signs,
-certifies or approves anything.
+![SolarPath in one picture: five papers must agree; SolarPath reads each value with its page, checks 14 written rules, lets AI only suggest, and a person decides](docs/figures/solarpath_explainer.svg)
+
+**SolarPath checks a solar installer's papers before they go to FPL.** In Florida, a rooftop system goes live only after
+the city inspects it and FPL approves the interconnection. Before that final submission someone has to make sure five
+documents are all there and agree with each other: the module count, the kW, the permit and inspection results, the
+address. A missing permit or a sum that does not add up can send the application back. SolarPath reads every value with
+the page it came from, runs 14 written rules, gives each problem an owner and a due date, and lets only a person accept
+the package. It never submits, signs or approves anything.
 
 Final Project for CEN 4010 Principles of Software Engineering (Fall 2026, Dr Fernando Koch) by Tanvir Anjum Joarder.
 
@@ -17,7 +20,7 @@ Final Project for CEN 4010 Principles of Software Engineering (Fall 2026, Dr Fer
 | Final Solution Design Report | [docs/report/out/SolarPath_Final_Solution_Design_Report.pdf](docs/report/out/SolarPath_Final_Solution_Design_Report.pdf) |
 | Supporting details (worksheets, full tables) | [docs/report/out/SolarPath_Supporting_Details.pdf](docs/report/out/SolarPath_Supporting_Details.pdf) |
 | Submission checklist (brief and grading criteria → evidence) | [docs/FINAL_SUBMISSION.md](docs/FINAL_SUBMISSION.md) |
-| Recorded demonstration (8 min 46 s, includes a live Gemini chapter) | [docs/demo/SolarPath_demo.mp4](docs/demo/SolarPath_demo.mp4) |
+| Explainer video (1 min 51 s) | [docs/demo/SolarPath_demo.mp4](docs/demo/SolarPath_demo.mp4) · [full walkthrough with a live Gemini chapter (8 min 46 s)](docs/demo/SolarPath_full_walkthrough.mp4) |
 | Final presentation | [docs/presentation/SolarPath_Final_Presentation.pptx](docs/presentation/SolarPath_Final_Presentation.pptx) ([PDF](docs/presentation/SolarPath_Final_Presentation.pdf)) |
 | Validation evidence | [docs/evidence/final_validation.md](docs/evidence/final_validation.md) |
 | Requirement → code → test map | [docs/traceability.csv](docs/traceability.csv) |
@@ -25,7 +28,6 @@ Final Project for CEN 4010 Principles of Software Engineering (Fall 2026, Dr Fer
 | Live AI evaluation (Gemini, run once) | [docs/evidence/evaluation_B.md](docs/evidence/evaluation_B.md), [real-format documents](docs/evidence/realformat_live.md) |
 | Everything else in docs/ | [docs/README.md](docs/README.md) |
 
-![Coordinator queue with the six synthetic demo projects](docs/demo/screens/detail-queue-table.png)
 
 ## The problem
 
@@ -129,7 +131,7 @@ enabling live AI.
 
 ## Demonstration path
 
-Follow [docs/demo_script.md](docs/demo_script.md), or watch the [recording](docs/demo/SolarPath_demo.mp4). Each demo
+Follow [docs/demo_script.md](docs/demo_script.md), or watch the [full walkthrough](docs/demo/SolarPath_full_walkthrough.mp4). Each demo
 project shows one path:
 
 | Project | Path | What to look for |

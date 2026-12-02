@@ -1,37 +1,37 @@
 SLIDE 1: SolarPath (title)
 Introduce the coordinator's task: decide, before the final FPL submission, whether a solar project's document package is complete and consistent. SolarPath is a working local application; all data shown is synthetic, and utility approval stays outside the application.
 
-Sources: Final report Section 1; README.md
+Sources: Final report page 1; README.md
 
 SLIDE 2: Missed details come back as deficiency returns
 Walk through the real workflow: the city posts the final inspection, the coordinator gathers five or more documents and compares values by eye. Each miss becomes an FPL return for deficiencies. Quote the discovery call: its three conditions became FR-08 source check, FR-17 reviewer-only readiness and NFR-01 privacy. Faster review is a goal, not a measured result.
 
-Sources: Report Section 2 and 2.1; Rule 25-6.065(7)(b); FPL net-metering steps 5-7
+Sources: Supporting Details Section 2 and 2.1; Rule 25-6.065(7)(b); FPL net-metering steps 5-7
 
 SLIDE 3: A pre-check that cites, never decides
 Stakeholder value: the coordinator sees gaps and owners before submission; the reviewer sees the source next to every value; the customer waits through fewer correction cycles. Originality: the alternatives table in the report compares a spreadsheet, the FPL portal, SolarAPP+, a generic chatbot and an installer CRM.
 
-Sources: Report Section 2.2 (alternatives); registers/rule_pack/RP-1.0.yaml
+Sources: Supporting Details Section 2.2 (alternatives); registers/rule_pack/RP-1.0.yaml
 
 SLIDE 4: Two canonical architectures, one guarded process
 Point to the boxes top to bottom: people, workbench, access control, the services with their control points, the reader and the optional AI adapter, then the stores. Microservices and a serverless pipeline were considered and rejected because the readiness guard needs one transaction over documents, decisions and flags. The one documented deviation is DV-01: the domain imports the database classes.
 
-Sources: Report Section 6, Figure 3, Tables 6-9; docs/decisions.md ADR-01 to ADR-09
+Sources: Supporting Details Section 6, Figure 3, Tables 6-9; docs/decisions.md ADR-01 to ADR-09
 
 SLIDE 5: Six steps from upload to an accountable report
 This is the ACT-02 workflow, implemented. Step 5 is amber because it is the human decision point. Explain the queue: states are text, not colour alone, and come from the rules rather than being typed.
 
-Sources: Report Section 3 (ACT-02) and 9.1; docs/demo/screens/02-queue.png
+Sources: Supporting Details Section 3 (ACT-02) and 9.1; docs/demo/screens/02-queue.png
 
 SLIDE 6: Normal path: decide with the source in view
 Live demo or video at 2:45. Click a value's page link: the highlight proves the value is literally on that page. Accept values per document with a reason. The accept button is enabled only when the guard's conditions hold, and the server re-checks them inside the transaction anyway.
 
-Sources: docs/demo_script.md; docs/demo/SolarPath_demo.mp4; report Section 9.1
+Sources: docs/demo_script.md; docs/demo/SolarPath_demo.mp4; Supporting Details Section 9.1
 
 SLIDE 7: Exception paths are handled, not hidden
 Four exception paths: missing evidence, conflicting values plus wrong arithmetic (the Assignment 2 P12 walkthrough), unsafe input, and a change after acceptance. Not visible in screens but tested in the API: a coordinator's acceptance attempt is refused and audited; two reviewers accepting at once create exactly one decision. The trace command prints the P12 reasoning in the terminal.
 
-Sources: Report Section 9.2 and 7.3; docs/demo/trace_DEMO-P12.md
+Sources: Supporting Details Section 9.2 and 7.3; docs/demo/trace_DEMO-P12.md
 
 SLIDE 8: Validation evidence, read from the test output
 Every number here is generated: JUnit XML for the tests, the coverage log, evaluation.md for the locked set (run once, never tuned), planted_bugs.md, performance.md. axe-core found 0 violations on 9 page states. Coverage shows code was exercised, not that it is correct.
@@ -39,9 +39,9 @@ Every number here is generated: JUnit XML for the tests, the coverage log, evalu
 Sources: docs/evidence/final_validation.md, final_junit.xml, evaluation.md, planted_bugs.md, performance.md
 
 SLIDE 9: What did not work, and what remains partial
-Do not hide the misses. Explain why the evaluation was not re-run after looking at the results. The full 18-row NFR table with evidence is Section 5 of the report.
+Do not hide the misses. Explain why the evaluation was not re-run after looking at the results. The full 18-row NFR table with evidence is in the Supporting Details.
 
-Sources: docs/evidence/evaluation_notes.md; docs/bug_log.md; report Sections 5 and 10
+Sources: docs/evidence/evaluation_notes.md; docs/bug_log.md; Supporting Details Sections 5 and 10
 
 SLIDE 10: AI assists; people stay accountable
 Separate AI inside the product from AI used to build it. The 33-class rule-free draft was rejected but exposed two classes missing from CLS-02. The one live run used Gemini (gemini-3.5-flash-lite) on a free-tier key with a USD 2 budget: 284 of 369 values exact against 366 for the rules, no value off its cited page, no project wrongly ready. Most misses dropped a qualifier such as "(fictional)"; 20 numbers came back empty.
@@ -51,12 +51,12 @@ Sources: docs/ai_log.md; docs/model_card.md; docs/codepath_lessons_applied.md; t
 SLIDE 11: Planned versus implemented
 Each change either simplified the prototype without weakening a requirement, or needed something the course setting does not provide. RP-1.1 cannot be applied silently because the acceptance set was evaluated against RP-1.0.
 
-Sources: Report Section 11, Table 15; docs/change_log.md
+Sources: Supporting Details Section 11, Table 15; docs/change_log.md
 
 SLIDE 12: Limitations and next steps
 Next steps are ordered by risk: real users and documents first, then the stricter rules, then more AI runs. The live Gemini run is one model, six synthetic projects and three public documents. On the scanned diagram a computed module total (19) passed the source check because 19 appears in a date; the reviewer is still the control.
 
-Sources: Report Section 13
+Sources: Supporting Details Section 13
 
 SLIDE 13: Run it and inspect the evidence
 Run the setup before class and keep the recording ready as a backup. Confirm the repository is visible to the instructor.
