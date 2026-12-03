@@ -7,8 +7,13 @@
 **Checks a solar installer's papers before they go to FPL, so nothing is missing or contradictory.
 A person always makes the final call.**
 
-**Who uses it:** the installer's office. A coordinator uploads the papers and fixes problems; a second staff
-member, the reviewer, accepts the package. The homeowner, crew and city never log in.
+**Who it is for: installers.** Most homeowners do not know their system's module count, ratings or inverter
+output, so the installer prepares the FPL papers for them. SolarPath is intended to be used inside the installer's
+office: a coordinator uploads the papers and fixes problems, and a second staff member, the reviewer, accepts the
+package. The homeowner, crew and city do not log in.
+
+**Why it saves time:** if FPL finds a problem it returns the application, and after the fix the package waits for
+review again while the homeowner cannot switch the system on. Checking first means most packages reach FPL complete.
 
 ![SolarPath in one picture: the problem, what SolarPath checks, what happens when the papers are wrong or right, and how it is built](docs/figures/solarpath_explainer.svg)
 
@@ -65,7 +70,7 @@ Sign-in names and passwords are in `var/demo/demo_users.txt`. Settings are envir
 
 | | |
 |---|---|
-| Report (Word, 5 pages) | [SolarPath_Final_Report.pdf](docs/report/out/SolarPath_Final_Report.pdf) · [docx](docs/report/out/SolarPath_Final_Report.docx) · [web-style version, 8 pages](docs/report/out/SolarPath_Final_Solution_Design_Report.pdf) |
+| Report (Word, cover + 6 pages) | [SolarPath_Final_Report.pdf](docs/report/out/SolarPath_Final_Report.pdf) · [docx](docs/report/out/SolarPath_Final_Report.docx) · [web-style version, 8 pages](docs/report/out/SolarPath_Final_Solution_Design_Report.pdf) |
 | 2-minute video | [SolarPath_demo.mp4](https://github.com/tanviranjumjoarder/solarpath/raw/main/docs/demo/SolarPath_demo.mp4) (1 min 59 s, 1080p) · [full 9-minute walkthrough](https://github.com/tanviranjumjoarder/solarpath/raw/main/docs/demo/SolarPath_full_walkthrough.mp4) |
 | Presentation | [pptx](docs/presentation/SolarPath_Final_Presentation.pptx) · [pdf](docs/presentation/SolarPath_Final_Presentation.pdf) |
 | Setup, configuration, architecture, evidence | [docs/GUIDE.md](docs/GUIDE.md) · [supporting details](docs/report/out/SolarPath_Supporting_Details.pdf) |

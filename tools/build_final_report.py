@@ -567,7 +567,8 @@ def build_detailed_html() -> str:
 <h3>What happens today</h3>
 <p>After the city’s final inspection, a Boca Raton installer prepares five FPL documents: the application summary, equipment summary, system information sheet, permit record and handoff notes. Sources include email, shared folders and city-portal screenshots.</p>
 <p>The coordinator manually compares at least eight values, including account, address, permit and module count. In test project P12, two documents disagree: 20 versus 22 modules.</p>
-<p>SolarPath is used inside the installer’s office: the coordinator uploads and fixes, and a second staff member, the reviewer, accepts. The homeowner, crew and city never log in. After acceptance the coordinator submits through FPL’s own process, outside SolarPath, and FPL decides.</p>
+<p>Most homeowners do not know their system’s module count, module ratings or inverter output; the installer chooses the equipment, obtains the permit and usually prepares the FPL application for the homeowner to sign. A returned application means a correction, a resubmission and another wait for FPL’s review while the system stays off [1, 3].</p>
+<p>SolarPath is therefore built for installers and is intended to be used inside the installer’s office: the coordinator uploads and fixes, and a second staff member, the reviewer, accepts. The homeowner, crew and city do not log in. After acceptance the coordinator submits through FPL’s own process, outside SolarPath, and FPL decides. Checking first should mean fewer return rounds for the homeowner and fewer repeat reviews for FPL; the saving is not yet measured.</p>
 <p>FPL returns incomplete applications “for deficiencies” under Rule 25-6.065 [3], with up to 10 business days for notice. Corrections require further review; operation awaits FPL approval.</p>
 <h3>How big the problem is</h3>
 <p>Florida PSC reports show FPL solar interconnections rising from 113,082 in 2024 to 124,449 in 2025: a net increase of 11,367, about 45 per working day [6, 7]. These are year-end counts, not annual applications. Florida’s total was 319,068 renewable interconnections in 2025. FPL’s return rate remains unknown; installer interviews are planned (Section 11).</p>
@@ -604,7 +605,7 @@ def build_detailed_html() -> str:
          "document review.", "One engine with a rule set per utility; FR-11"],
     ], "Discovery record (source D1 in the register; notes paraphrased)"))
     add("""
-<p>The interview concerns utility review in Bangladesh. My work as Assistant General Manager (IT) at a Palli Bidyut Samity exposed similar delays. Florida evidence comes from published sources [1–5]; eleven of 14 rules cite FPL, Rule 25-6.065 or Boca Raton. Table 3 separates evidence from assumptions.</p>
+<p>The interview concerns utility review in Bangladesh, but the task matches FPL’s: both utilities approve customer-owned rooftop solar under net metering and check the same facts before connection (complete documents, a size within the limit, counts and ratings that agree, and an inspection), and FPL also returns incomplete applications for deficiencies [1–3]. BREB’s forms and limits do not carry over, so SolarPath’s limits and document lists come only from FPL, Florida and Boca Raton sources. My work as Assistant General Manager (IT) at a Palli Bidyut Samity exposed similar delays. Florida evidence comes from published sources [1–5]; eleven of 14 rules cite FPL, Rule 25-6.065 or Boca Raton. Table 3 separates evidence from assumptions.</p>
 """)
     add(table(["Claim", "Evidence", "Status"], [
         ["Missing and mismatched documents cause returned files", "The discovery call; FPL returns applications "

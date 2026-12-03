@@ -282,40 +282,65 @@ def build() -> None:
 
     heading("1. Problem and Stakeholders")
     para("Wherever a utility must approve a home solar system before it connects, someone checks that the papers are "
-         "complete and consistent. For an FPL Tier 1 job in Boca Raton there are five documents: the application "
+         "complete and consistent. Most homeowners do not know the technical details of their system, such as the "
+         "module model, how many modules there are, each module’s rating or the inverter’s output. The installer "
+         "chooses the equipment, designs the system, obtains the city permit and inspection, and usually prepares "
+         "the FPL application, which the homeowner signs as the FPL customer. In practice the installer guides the "
+         "homeowner through the whole process, and the paperwork is the installer’s job.")
+    para("For an FPL Tier 1 job in Boca Raton there are five documents: the application "
          "summary, the equipment summary, the system information sheet, the permit and inspection record, and "
          "handoff notes. The account, address, permit number, module count and system size appear in several of "
          "them. The installer’s coordinator compares them by hand across email, shared folders and the city portal, "
          "and a missing permit or a size that does not add up can get the application returned for deficiencies "
-         "[1–4]. FPL’s count of customer solar interconnections grew by 11,367 in 2025 [6, 7].")
-    para("SolarPath is used inside the installer’s office: the coordinator uploads and fixes, a second staff member "
-         "(the reviewer) accepts, and the homeowner, crew and city never log in. The coordinator then submits "
-         "through FPL’s own process, outside SolarPath.")
+         "[1–4]. A returned application costs time: the coordinator corrects and resubmits it, the package waits for "
+         "FPL’s review again, and the homeowner cannot switch the system on in the meantime [1, 3]. FPL’s count of "
+         "customer solar interconnections grew by 11,367 in 2025 [6, 7], so each avoidable return also adds "
+         "another review to FPL’s workload.")
+    para("SolarPath is therefore built for installers. It is intended to be used inside the installer’s office, "
+         "before submission: the coordinator uploads the papers and fixes what is flagged, and a second staff member, "
+         "the reviewer, accepts the package. The homeowner, crew and city do not log in; they supply a missing paper "
+         "when the coordinator asks. The coordinator then submits through FPL’s own process. Because problems are "
+         "found before FPL sees the package, most packages should arrive complete, which means fewer return rounds, "
+         "a shorter wait for the homeowner and less repeated review for FPL. The time saved has not been measured "
+         "yet (Section 10).")
     figure(ROOT / "docs/figures/story_flow.png", 6.0,
            "The problem today and SolarPath’s steps, from a homeowner’s request to a complete FPL package")
     table(["Stakeholder", "Role", "What only they decide"],
           [["Coordinator", "Collects documents, fixes gaps, assigns follow-up", "Sending the package to FPL"],
            ["Reviewer", "Checks each value against its source page", "Each value, and whether the package is ready"],
            ["Rule maintainer and admin", "Keep the rule pack current and versioned", "Which rule set is active"],
-           ["Field crew, homeowner, city", "Supply missing papers on request; no login", "Their own facts"]],
+           ["Homeowner (FPL customer)", "Signs the FPL application; relies on the installer for technical "
+            "details; no login", "Whether to go solar"],
+           ["Field crew and city", "Supply missing papers on request; no login", "Their own facts"]],
           [1.6, 2.6, 2.3], "Stakeholders and their authority")
 
     heading("2. Discovery and Requirements")
     para("In September 2026 I interviewed a net-metering reviewer and trainer at the Bangladesh Rural Electrification "
-         "Board, who checks files before a connection is authorized. Each finding became a rule or a requirement.")
+         "Board (BREB), who checks files before a connection is authorized. Each finding became a rule or a "
+         "requirement. The country differs, but the task is the same. BREB and FPL both approve customer-owned "
+         "rooftop solar under net metering, and both check the same facts before connection: a complete set of "
+         "documents, a system size within the allowed limit, module and inverter counts and ratings that agree "
+         "across documents, and an inspection before the system runs [1–3]. Table 2 shows the FPL counterpart of each "
+         "finding. What does not carry over are BREB’s own forms and limits, so the interview shaped what SolarPath "
+         "checks, while every limit and document list comes from FPL, Florida and Boca Raton sources [1–4].")
     para("The requirement baseline from Assignment 1 [8] is unchanged: 9 user, 25 functional, 18 quality and 9 AI "
          "requirements, and 7 constraints. The scope is one checkpoint, after the city inspection and before the FPL "
          "submission.")
-    table(["What I heard (paraphrased)", "What it became"],
+    table(["What I heard at BREB (paraphrased)", "The same issue at FPL", "What it became"],
           [["Files come back for missing papers and for values that disagree: capacity, counts, ratings",
+            "FPL returns incomplete applications for deficiencies [1, 3]",
             "Rules R-02 (required documents), R-04 (DC arithmetic), R-11 (cross-document consistency)"],
-           ["Numbers are checked by hand; new staff miss mismatches", "Sums and comparisons are fixed rules, not AI "
-            "(FR-10, FR-13)"],
+           ["Numbers are checked by hand; new staff miss mismatches",
+            "Tier 1 size is computed: DC × 0.85 must be at most 10 kW AC [2, 3]",
+            "Sums and comparisons are fixed rules, not AI (FR-10, FR-13)"],
            ["Corrected copies return later; tracking versions and owners is manual",
+            "Each deficiency round means a corrected resubmission [1]",
             "Versions, owners, due dates and a re-check on every new version (FR-06, FR-15, FR-16, FR-19)"],
            ["A pre-check helps only if it shows where each value came from, and must never approve",
+            "Only FPL approves and gives permission to operate [1]",
             "Every value cites its page (FR-08); only a reviewer accepts (FR-17)"]],
-          [3.2, 3.3], "Discovery findings and the requirements they produced", keep=False)
+          [2.2, 2.0, 2.3], "Discovery findings, their FPL counterparts and the requirements they produced",
+          keep=False)
     heading("3. Solution Overview")
     figure(ROOT / "docs/figures/solarpath_at_a_glance.png", 6.3,
            "SolarPath in one picture: the problem, what it checks, what happens when the papers are wrong or right, "

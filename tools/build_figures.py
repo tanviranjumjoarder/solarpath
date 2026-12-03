@@ -301,11 +301,11 @@ def build_story() -> str:
     out.append(f'<rect x="24" y="80" width="{sw - 48}" height="290" rx="20" fill="{RED_SOFT}" stroke="{RED_LINE}"/>'
                + t(48, 116, "Today, without a check", 20, 700, RED))
     xs1 = [150, 415, 680, 945, 1210]
-    steps1 = [(house, "Homeowner wants solar", ["panels installed", "and inspected"]),
+    steps1 = [(house, "Homeowner wants solar", ["relies on the installer", "for the technical papers"]),
               (docs, "Coordinator gathers papers", ["from the designer, the", "city and the homeowner"]),
               (warn, "Something slips through", ["a missing permit,", "a wrong kW sum"]),
-              (back, "FPL sends it back", ["for deficiencies;", "another review round"]),
-              (clock, "The homeowner waits", ["not connected", "until it is fixed"])]
+              (back, "FPL sends it back", ["fix, resubmit and", "wait for review again"]),
+              (clock, "The homeowner waits", ["system cannot run;", "time is lost on both sides"])]
     for x, (icon, title, sub) in zip(xs1, steps1, strict=True):
         card(x, 190, icon(x, 190), title, sub, RED_LINE)
     for a, b in zip(xs1, xs1[1:], strict=False):
@@ -340,8 +340,8 @@ def build_story() -> str:
                'stroke-dasharray="7 5" marker-end="url(#sa)"/>'
                + t((xs2[1] + xs2[3]) / 2, loop_y + 22, "the new paper is read and checked again", 15, 600, RED,
                    "middle"))
-    out.append(t(sw / 2, 772, "The homeowner, crew and city never log in. Inside the app the installer’s reviewer "
-                              "accepts; outside it the coordinator submits to FPL, and FPL decides.",
+    out.append(t(sw / 2, 772, "Built for the installer’s office; the homeowner, crew and city do not log in. Problems "
+                              "are fixed before FPL sees the package, so fewer packages come back.",
                  15, 600, MUTED, "middle"))
     title = "SolarPath story: what goes wrong today, and how SolarPath checks the package step by step"
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {sw} {sh}" width="{sw}" height="{sh}" '
