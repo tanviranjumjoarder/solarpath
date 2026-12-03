@@ -9,7 +9,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-DIRECTORIES = {"src", "tests", "data", "models", "registers", "tools", "docs", ".github"}
+DIRECTORIES = {"src", "tests", "data", "models", "registers", "tools", "docs", ".github", ".devcontainer"}
 FILES = {
     "README.md",
     "LICENSE",
