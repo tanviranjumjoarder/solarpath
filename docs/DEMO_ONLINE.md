@@ -9,14 +9,15 @@ All data in this demo is synthetic. SolarPath never submits anything to FPL.
 2. Wait about 2 to 3 minutes. The codespace installs the app, loads six demo projects and starts SolarPath.
 3. A browser tab opens on the app. If it does not, open the **Ports** tab, find port 8000 ("SolarPath demo") and
    click the globe icon.
-4. The sign-ins are already open in the editor (`var/demo/demo_users.txt`). Type `make demo-logins` in the terminal
-   to print them again.
+4. Sign in with any user below. **The password for every demo user is `solarpath`.** Type `make demo-logins` in the
+   terminal to list them again.
 
-The passwords are random and made fresh for each codespace, so they are never published.
+The shared password exists only to make reviewing easy. It applies to the synthetic demo set up by `make demo-setup`;
+a normal `make run` creates random passwords, and a real installation would use its own accounts.
 
 ## Who to sign in as
 
-| Sign-in | Role | What this person can do |
+| Sign-in (password `solarpath`) | Role | What this person can do |
 |---|---|---|
 | `coordinator1` | Coordinator (installer staff) | Upload papers, see flags, give each problem an owner and a due date, record the FPL milestone. Cannot accept a package. |
 | `coordinator2` | Coordinator | A second coordinator with no demo projects, to show that people see only their own projects. |

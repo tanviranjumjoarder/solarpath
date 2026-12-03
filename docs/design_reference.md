@@ -26,7 +26,7 @@ This file gives any AI coding assistant working on SolarPath its rules, the way 
 - A task closing never closes a flag. Only new evidence or a review decision does (FR-15).
 - Only the readiness guard sets a project to Accepted.
 - Review decisions are append-only: correct by adding, never by overwriting.
-- No secrets in code. Demo passwords are random and git-ignored. The app binds to 127.0.0.1.
+- No secrets in code. Demo users share the password `solarpath` (synthetic demo only, set by `make demo-setup`); a normal start creates random passwords, git-ignored. The app binds to 127.0.0.1.
 - GenAI stays off unless both `ANTHROPIC_API_KEY` and `SOLARPATH_AI=on` are set. Never claim a live AI result: the agents were tested against a fake client only.
 
 ## Evidence and honesty

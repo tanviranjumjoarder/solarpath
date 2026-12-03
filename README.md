@@ -41,8 +41,12 @@ default so customer papers stay private, and anything it reads must be printed o
 
 **Online, nothing to install:** [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/tanviranjumjoarder/solarpath?quickstart=1)
 
-The codespace sets everything up, loads six demo projects, starts the app and opens the sign-ins for each role
-(coordinator, reviewer, maintainer, admin). Which role does what, and a 5-minute path: [DEMO_ONLINE.md](docs/DEMO_ONLINE.md).
+The codespace sets everything up, loads six demo projects and starts the app. Which role does what, and a 5-minute
+path: [DEMO_ONLINE.md](docs/DEMO_ONLINE.md).
+
+**Demo sign-ins** (synthetic data only): `coordinator1`, `coordinator2`, `reviewer1`, `maintainer1`, `admin1`.
+Every demo user's password is `solarpath`, so reviewers can switch roles easily. This shared password is set only by
+`make demo-setup`; a normal `make run` creates random passwords, and a real installation must use its own accounts.
 
 **On your own computer:**
 
@@ -54,7 +58,7 @@ make demo-run     # open http://127.0.0.1:8000/ui
 make check        # lint + all tests
 ```
 
-Sign-in names and passwords are in `var/demo/demo_users.txt` (or run `make demo-logins`). Settings are environment variables listed in
+Sign in with the demo users above (password `solarpath`; `make demo-logins` lists them). Settings are environment variables listed in
 [.env.example](.env.example); `SOLARPATH_AI=on` plus a provider key turns AI on. Windows, ports and every setting:
 [full guide](docs/GUIDE.md).
 

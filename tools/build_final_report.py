@@ -547,8 +547,10 @@ def build_detailed_html() -> str:
     <tr><th>Demo video</th><td><a href="{VIDEO}">docs/demo/SolarPath_demo.mp4</a> (1 min 59 s explainer; full walkthrough 8 min 46 s)</td></tr>
     <tr><th>Presentation</th><td><a href="{DECK}.pptx">SolarPath_Final_Presentation.pptx</a> ·
       <a href="{DECK}.pdf">PDF</a></td></tr>
-    <tr><th>Run it online</th><td><a href="https://codespaces.new/tanviranjumjoarder/solarpath?quickstart=1">Open in GitHub Codespaces</a>: the demo starts by itself and the
-      sign-ins open in the editor (<a href="{REPO}/blob/main/docs/DEMO_ONLINE.md">DEMO_ONLINE.md</a>)</td></tr>
+    <tr><th>Run it online</th><td><a href="https://codespaces.new/tanviranjumjoarder/solarpath?quickstart=1">Open in GitHub Codespaces</a>: the demo starts by itself
+      (<a href="{REPO}/blob/main/docs/DEMO_ONLINE.md">DEMO_ONLINE.md</a>)</td></tr>
+    <tr><th>Demo sign-ins</th><td>coordinator1, coordinator2, reviewer1, maintainer1, admin1; password {code('solarpath')} for every
+      demo user (synthetic demo only)</td></tr>
     <tr><th>Run it locally</th><td>{code('make setup')} → {code('make demo-setup')} → {code('make demo-run')}, then open
       http://127.0.0.1:8000/ui</td></tr>
   </table>

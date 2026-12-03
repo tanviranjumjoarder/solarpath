@@ -25,6 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 EV = ROOT / "docs" / "evidence"
 OUT = ROOT / "docs" / "report" / "out" / "SolarPath_Final_Report.docx"
 REPO = "https://github.com/tanviranjumjoarder/solarpath"
+DEMO_USERS = "coordinator1, reviewer1, maintainer1, admin1"
 CODESPACES = "https://codespaces.new/tanviranjumjoarder/solarpath?quickstart=1"
 FONT, BODY_PT, SMALL_PT = "Times New Roman", 11, 9.5
 TITLE = "SolarPath: A Pre-Submission Document Check for Residential Solar Interconnection"
@@ -274,12 +275,13 @@ def build() -> None:
     centre("Submitted to", 12, after=2)
     centre("Dr Fernando Koch", 13, True, after=2)
     centre("Section CEN5035 001 · CRN 18075", 12, after=24)
-    centre("December 2026", 12, after=50)
+    centre("December 2026", 12, after=30)
     centre(f"Repository: [[github.com/tanviranjumjoarder/solarpath|{REPO}]]", 11, after=2)
     centre(f"Demonstration: [[2-minute video|{REPO}/raw/main/docs/demo/SolarPath_demo.mp4]] · "
            f"[[full walkthrough|{REPO}/raw/main/docs/demo/SolarPath_full_walkthrough.mp4]]", 11, after=2)
-    centre(f"Run online: [[open in GitHub Codespaces|{CODESPACES}]] (sign-ins open automatically; see "
+    centre(f"Run online: [[open in GitHub Codespaces|{CODESPACES}]] (guide: "
            f"[[DEMO_ONLINE.md|{REPO}/blob/main/docs/DEMO_ONLINE.md]])", 11, after=2)
+    centre(f"Demo sign-ins: {DEMO_USERS} · password: solarpath", 11, after=2)
     centre("Run locally: make setup, make demo-setup, make demo-run; then open http://127.0.0.1:8000/ui", 11)
     doc.add_paragraph().add_run().add_break(WD_BREAK.PAGE)
 

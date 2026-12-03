@@ -1,9 +1,12 @@
 """`python -m solarpath seed|run|demo|worklist|trace|backup|restore`.
 
-Demo passwords are random and written to var/demo_users.txt (git-ignored)."""
+`seed` (run on an empty database) gives each starter user a random password, written to demo_users.txt in the
+data folder. `demo` is for reviewers trying the synthetic demo: every demo user gets the shared password
+DEMO_PASSWORD (or SOLARPATH_DEMO_PASSWORD), so it is easy to sign in. Never use `demo` for real work."""
 from __future__ import annotations
 
 import argparse
+import os
 import secrets
 from pathlib import Path
 
@@ -13,21 +16,30 @@ from sqlalchemy import select
 from .config import Settings
 from .db import User
 from .domain.users import create_user
+from .security import hash_password
 from .web.app import create_app
 
 DEMO = {"coordinator1": "coordinator", "coordinator2": "coordinator", "reviewer1": "reviewer",
         "maintainer1": "maintainer", "admin1": "admin"}
+# Demo only, synthetic data: one easy password for reviewers. A real installation uses `seed` or `run`.
+DEMO_PASSWORD = "solarpath"
 
 
-def seed(settings: Settings) -> None:
+def seed(settings: Settings, password: str | None = None) -> None:
+    """Create the starter users. With `password` (demo only) every demo user gets it, and existing demo users
+    are reset to it, so `make demo-setup` always leaves the documented sign-ins working."""
     app = create_app(settings)
     with app.state.session_factory() as s:
-        if s.scalar(select(User)) is not None:
+        if password is None and s.scalar(select(User)) is not None:
             return
         lines = []
         for name, role in DEMO.items():
-            pw = secrets.token_urlsafe(12)
-            create_user(s, name, pw, role)
+            pw = password or secrets.token_urlsafe(12)
+            user = s.scalar(select(User).where(User.username == name))
+            if user is None:
+                create_user(s, name, pw, role)
+            else:
+                user.pw_hash = hash_password(pw)
             lines.append(f"{name} ({role}): {pw}")
         s.commit()
     path = settings.data_dir / "demo_users.txt"
@@ -143,7 +155,7 @@ def main(argv=None) -> None:
     elif args.cmd == "demo":
         from .demo import load
 
-        seed(settings)
+        seed(settings, os.environ.get("SOLARPATH_DEMO_PASSWORD") or DEMO_PASSWORD)
         print(f"Demo projects loaded: {load(settings)}")
     else:
         seed(settings)

@@ -12,7 +12,7 @@ make demo-setup
 make demo-run          # or: SOLARPATH_PORT=8010 make demo-run if port 8000 is busy
 ```
 
-Passwords are in `var/demo/demo_users.txt`. Open http://127.0.0.1:8000/ui. Demo data lives in `var/demo/` and repeated
+Every demo user's password is `solarpath`. Open http://127.0.0.1:8000/ui. Demo data lives in `var/demo/` and repeated
 setup keeps your progress; for a clean rehearsal point `SOLARPATH_DATA_DIR` at a new folder instead of deleting data.
 
 | Time | Who | What to show | What to say |

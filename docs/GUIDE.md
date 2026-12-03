@@ -64,8 +64,9 @@ make demo-setup   # loads six synthetic demo projects into var/demo/
 make demo-run     # serves http://127.0.0.1:8000/ui
 ```
 
-Sign in with an account from `var/demo/demo_users.txt` (generated locally with random passwords; never commit it):
-`coordinator1`, `coordinator2`, `reviewer1`, `maintainer1`, `admin1`. If port 8000 is busy, run
+Sign in as `coordinator1`, `coordinator2`, `reviewer1`, `maintainer1` or `admin1`. After `make demo-setup` every demo
+user's password is `solarpath` (synthetic data only; set `SOLARPATH_DEMO_PASSWORD` to choose another). A normal
+`make run` on an empty database creates random passwords in `var/demo_users.txt` instead; never commit that file. If port 8000 is busy, run
 `SOLARPATH_PORT=8010 make demo-run`. If your Python 3.12 has another name, use `make setup PYTHON=/path/to/python3.12`.
 
 `make demo-setup` is repeatable and keeps your review progress. `make run` uses the separate normal workspace in `var/`.
