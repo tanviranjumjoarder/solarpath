@@ -219,7 +219,7 @@ def build(anim: bool | str) -> str:
 
 def build_story() -> str:
     """The story for the README: what goes wrong today, then SolarPath step by step (eli5: big pictures, few words)."""
-    sw, sh = 1360, 990
+    sw, sh = 1360, 1012
     out = [f'<defs><marker id="sa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" '
            f'orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="{INK}"/></marker></defs>',
            f'<rect width="{sw}" height="{sh}" fill="#fbfaf6"/>',
@@ -298,11 +298,12 @@ def build_story() -> str:
                 f'<path d="M{cx} {cy + 6} L{cx + 26} {cy - 20}" stroke="{BRAND}" stroke-width="2.5"/>')
 
     # row 1: today
-    out.append(f'<rect x="24" y="80" width="{sw - 48}" height="262" rx="20" fill="{RED_SOFT}" stroke="{RED_LINE}"/>'
+    out.append(f'<rect x="24" y="80" width="{sw - 48}" height="284" rx="20" fill="{RED_SOFT}" stroke="{RED_LINE}"/>'
                + t(48, 116, "Today, without a check", 20, 700, RED))
     xs1 = [150, 415, 680, 945, 1210]
     steps1 = [(house, "Homeowner wants solar", ["relies on the installer", "for the technical papers"]),
-              (docs, "Coordinator gathers papers", ["from the designer, the", "city and the homeowner"]),
+              (docs, "Installer’s office coordinator\ngathers papers",
+               ["from the designer, the", "city and the homeowner"]),
               (warn, "Something slips through", ["a missing permit,", "a wrong kW sum"]),
               (back, "FPL sends it back", ["fix, resubmit and", "wait for review again"]),
               (clock, "The homeowner waits", ["system cannot run;", "time is lost on both sides"])]
@@ -311,16 +312,17 @@ def build_story() -> str:
     for a, b in zip(xs1, xs1[1:], strict=False):
         arrow(a + 58, b - 58, 190)
 
-    # row 2: the whole flow with SolarPath, in two lines of four steps
+    # row 2: the whole flow with SolarPath, in two lines of four steps (moved down for the two-line titles above)
+    out.append('<g transform="translate(0 22)">')
     out.append(f'<rect x="24" y="358" width="{sw - 48}" height="574" rx="20" fill="{GREEN_SOFT}" '
                f'stroke="{GREEN_LINE}"/>' + t(48, 394, "With SolarPath, step by step", 20, 700, BRAND))
     cols = [190, 520, 850, 1180]
     ya, yb = 478, 752  # circle centres of the two lines
     steps2 = [(house, "1. Homeowner\nwants solar", ["asks an installer; signs", "the FPL application"], AMBER_LINE),
-              (docs, "2. Coordinator\ngathers papers", ["from the designer, the", "city and the homeowner"],
-               AMBER_LINE),
-              (upload, "3. Coordinator uploads\nthem to SolarPath", ["each PDF checked,", "hashed and versioned"],
-               GREEN_LINE),
+              (docs, "2. Installer’s office\ncoordinator gathers papers",
+               ["from the designer, the", "city and the homeowner"], AMBER_LINE),
+              (upload, "3. Installer’s office coordinator\nuploads them to SolarPath",
+               ["each PDF checked,", "hashed and versioned"], GREEN_LINE),
               (magnify, "4. SolarPath reads\nevery value", ["and keeps the page", "it came from"], GREEN_LINE),
               (rules, "5. SolarPath checks\n14 rules", ["missing papers, wrong", "sums, values that disagree"],
                GREEN_LINE),
@@ -328,7 +330,8 @@ def build_story() -> str:
                GREEN_LINE),
               (stamp, "7. Reviewer checks\nand accepts", ["each value against its page;", "sealed report kept"],
                GREEN_LINE),
-              (send, "8. Coordinator\nsubmits to FPL", ["by FPL’s own process;", "FPL decides"], AMBER_LINE)]
+              (send, "8. Installer’s office\ncoordinator submits to FPL", ["by FPL’s own process;", "FPL decides"],
+               AMBER_LINE)]
     # who does each part
     out.append(t((cols[0] + cols[1]) / 2, 420, "BEFORE SOLARPATH · in the installer’s office", 13, 800, AMBER,
                  "middle"))
@@ -354,6 +357,7 @@ def build_story() -> str:
     out.append(t(sw / 2, 966, "Built for the installer’s office; the homeowner, crew and city do not log in. Problems "
                               "can be found and fixed before FPL sees the package.",
                  15, 600, MUTED, "middle"))
+    out.append("</g>")
     title = "SolarPath story: what goes wrong today, and how SolarPath checks the package step by step"
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {sw} {sh}" width="{sw}" height="{sh}" '
             f'font-family="{FONT}" role="img" aria-label="{title}"><title>{title}</title>' + "".join(out) + "</svg>")
@@ -425,7 +429,7 @@ def main() -> None:
     (OUT / "solarpath_explainer.svg").write_text(build(anim=True))
     export_png(OUT / "solarpath_at_a_glance.svg", OUT / "solarpath_at_a_glance.png")
     (OUT / "story_flow.svg").write_text(build_story())
-    export_png(OUT / "story_flow.svg", OUT / "story_flow.png", 2, (1360, 990))
+    export_png(OUT / "story_flow.svg", OUT / "story_flow.png", 2, (1360, 1012))
     (OUT / "state_model.svg").write_text(build_state())
     export_png(OUT / "state_model.svg", OUT / "state_model.png", 3, (900, 660))
     print("Wrote docs/figures/: solarpath_at_a_glance (svg, png), solarpath_explainer.svg, story_flow (svg, png), "

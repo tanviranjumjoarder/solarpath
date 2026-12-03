@@ -216,7 +216,7 @@ notes(s, "Walk through the real workflow: the city posts the final inspection, t
 s = new()
 title(s, "Built for the installer's office", "Homeowners rely on the installer for the technical papers; a return "
                                              "costs both of them time")
-picture(s, ROOT / "docs" / "figures" / "story_flow.png", 0.85, 1.75, w=6.5)
+picture(s, ROOT / "docs" / "figures" / "story_flow.png", 0.85, 1.7, w=6.3)
 points = [("Homeowner", "Rarely knows the module count, ratings or inverter output. Signs the FPL application as the "
                         "customer."),
           ("Installer", "Chooses the equipment, gets the permit and inspection, and prepares the FPL papers. "
