@@ -39,6 +39,13 @@ default so customer papers stay private, and anything it reads must be printed o
 
 ## Try it
 
+**Online, nothing to install:** [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/tanviranjumjoarder/solarpath?quickstart=1)
+
+The codespace sets everything up, loads six demo projects, starts the app and opens the sign-ins for each role
+(coordinator, reviewer, maintainer, admin). Which role does what, and a 5-minute path: [DEMO_ONLINE.md](docs/DEMO_ONLINE.md).
+
+**On your own computer:**
+
 ```bash
 git clone https://github.com/tanviranjumjoarder/solarpath.git && cd solarpath
 make setup        # needs Python 3.12 and make; installs pinned dependencies
@@ -47,7 +54,7 @@ make demo-run     # open http://127.0.0.1:8000/ui
 make check        # lint + all tests
 ```
 
-Sign-in names and passwords are in `var/demo/demo_users.txt`. Settings are environment variables listed in
+Sign-in names and passwords are in `var/demo/demo_users.txt` (or run `make demo-logins`). Settings are environment variables listed in
 [.env.example](.env.example); `SOLARPATH_AI=on` plus a provider key turns AI on. Windows, ports and every setting:
 [full guide](docs/GUIDE.md).
 

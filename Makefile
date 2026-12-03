@@ -20,4 +20,10 @@ demo-setup:
 demo-run:
 	. .venv/bin/activate && SOLARPATH_DATA_DIR=var/demo PYTHONPATH=src python -m solarpath run
 
-.PHONY: setup run test check demo-setup demo-run
+# Print the demo sign-ins created by demo-setup (random passwords, synthetic data only).
+demo-logins:
+	@echo "SolarPath demo sign-ins (also in var/demo/demo_users.txt):"
+	@cat var/demo/demo_users.txt
+	@echo "coordinator = uploads and fixes; reviewer = checks values and accepts; maintainer/admin = rule pack."
+
+.PHONY: setup run test check demo-setup demo-run demo-logins

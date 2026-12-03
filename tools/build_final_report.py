@@ -547,7 +547,9 @@ def build_detailed_html() -> str:
     <tr><th>Demo video</th><td><a href="{VIDEO}">docs/demo/SolarPath_demo.mp4</a> (1 min 59 s explainer; full walkthrough 8 min 46 s)</td></tr>
     <tr><th>Presentation</th><td><a href="{DECK}.pptx">SolarPath_Final_Presentation.pptx</a> ·
       <a href="{DECK}.pdf">PDF</a></td></tr>
-    <tr><th>Run it</th><td>{code('make setup')} → {code('make demo-setup')} → {code('make demo-run')}, then open
+    <tr><th>Run it online</th><td><a href="https://codespaces.new/tanviranjumjoarder/solarpath?quickstart=1">Open in GitHub Codespaces</a>: the demo starts by itself and the
+      sign-ins open in the editor (<a href="{REPO}/blob/main/docs/DEMO_ONLINE.md">DEMO_ONLINE.md</a>)</td></tr>
+    <tr><th>Run it locally</th><td>{code('make setup')} → {code('make demo-setup')} → {code('make demo-run')}, then open
       http://127.0.0.1:8000/ui</td></tr>
   </table>
 """)
@@ -1078,7 +1080,7 @@ def build_html() -> str:
 <p class="who"><b>Tanvir Anjum Joarder</b> · Z23981706 · CEN 5035-001 / CEN 4010-001: Software Engineering (CRN 18075) · Fall 2026 ·
 Dr Fernando Koch<br>Code: <a href="{REPO}">github.com/tanviranjumjoarder/solarpath</a> · Video:
 <a href="{VIDEO}">2-minute explainer</a>, {link('docs/demo/SolarPath_full_walkthrough.mp4',
-'full walkthrough with live Gemini')} · Run: {code('make setup && make demo-setup && make demo-run')}</p>
+'full walkthrough with live Gemini')} · Run: <a href="https://codespaces.new/tanviranjumjoarder/solarpath?quickstart=1">online in Codespaces</a> or {code('make setup && make demo-setup && make demo-run')}</p>
 {hero}
 <div class="inshort">
 <p><b>The problem.</b> Before a Florida installer sends a finished rooftop system to FPL, five documents have to be

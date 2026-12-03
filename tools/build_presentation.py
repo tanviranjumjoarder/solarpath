@@ -553,20 +553,21 @@ notes(s, "Next steps are ordered by risk: real users and documents first, then t
 
 # ----------------------------------------------------------------------------------------------- 13 run it
 s = new(dark=True)
-title(s, "Run it and inspect the evidence", "Three commands, no paid services", dark=True)
+title(s, "Run it and inspect the evidence", "Online in GitHub Codespaces, or three commands locally", dark=True)
 rect(s, 0.6, 2.0, 6.3, 2.6, RGBColor(0x16, 0x4E, 0x42))
 text(s, 0.95, 2.25, 5.8, 2.2, ["git clone https://" + REPO, "cd solarpath && make setup", "make demo-setup",
                                "make demo-run", "open http://127.0.0.1:8000/ui"],
      size=12, font="Courier New", color=WHITE, spacing=6)
 text(s, 7.3, 2.0, 5.4, 4.7, [
-    [("Report  ", {"bold": True, "color": AMBER_SOFT}), "docs/report/out/SolarPath_Final_Solution_Design_Report.pdf"],
+    [("Online  ", {"bold": True, "color": AMBER_SOFT}), "README → Open in GitHub Codespaces; sign-ins open by themselves"],
+    [("Report  ", {"bold": True, "color": AMBER_SOFT}), "docs/report/out/SolarPath_Final_Report.pdf"],
     [("Video  ", {"bold": True, "color": AMBER_SOFT}), "docs/demo/SolarPath_demo.mp4 (2 min explainer)"],
     [("Evidence  ", {"bold": True, "color": AMBER_SOFT}), "docs/evidence/final_validation.md"],
     [("Traceability  ", {"bold": True, "color": AMBER_SOFT}), "docs/traceability.csv"],
     [("Model card  ", {"bold": True, "color": AMBER_SOFT}), "docs/model_card.md"],
     [("Trace in the terminal  ", {"bold": True, "color": AMBER_SOFT}), "python -m solarpath trace DEMO-P12"]],
      size=14, color=WHITE, spacing=12)
-text(s, 0.6, 5.0, 6.3, 1.5, "Demo passwords are generated locally in var/demo/demo_users.txt. All data is synthetic. "
+text(s, 0.6, 5.0, 6.3, 1.5, "Demo passwords are random per run, in var/demo/demo_users.txt (opened for you in Codespaces). All data is synthetic. "
                            "SolarPath never submits, signs or approves anything.", size=14,
      color=RGBColor(0xC8, 0xE0, 0xD6))
 footer(s, dark=True)
