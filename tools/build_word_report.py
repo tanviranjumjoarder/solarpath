@@ -159,7 +159,7 @@ def heading(text: str, level: int = 1):
 def bullets(items: list[str], style="List Bullet"):
     for it in items:
         p = doc.add_paragraph(style=style)
-        p.paragraph_format.space_after = Pt(2)
+        p.paragraph_format.space_after = Pt(1)
         lead, _, rest = it.partition("|")
         if rest:
             p.add_run(lead).bold = True
@@ -282,29 +282,34 @@ def build() -> None:
 
     heading("1. Problem and Stakeholders")
     para("Wherever a utility must approve a home solar system before it connects, someone checks that the papers are "
-         "complete and consistent. Most homeowners do not know the technical details of their system, such as the "
-         "module model, how many modules there are, each module’s rating or the inverter’s output. The installer "
-         "chooses the equipment, designs the system, obtains the city permit and inspection, and usually prepares "
-         "the FPL application, which the homeowner signs as the FPL customer. In practice the installer guides the "
-         "homeowner through the whole process, and the paperwork is the installer’s job.")
-    para("For an FPL Tier 1 job in Boca Raton there are five documents: the application "
-         "summary, the equipment summary, the system information sheet, the permit and inspection record, and "
-         "handoff notes. The account, address, permit number, module count and system size appear in several of "
-         "them. The installer’s coordinator compares them by hand across email, shared folders and the city portal, "
-         "and a missing permit or a size that does not add up can get the application returned for deficiencies "
-         "[1–4]. A returned application costs time: the coordinator corrects and resubmits it, the package waits for "
-         "FPL’s review again, and the homeowner cannot switch the system on in the meantime [1, 3]. FPL’s count of "
-         "customer solar interconnections grew by 11,367 in 2025 [6, 7], so each avoidable return also adds "
-         "another review to FPL’s workload.")
+         "complete and consistent. For an FPL Tier 1 job in Boca Raton the problem unfolds in seven steps:",
+         after=3)
+    bullets(["The homeowner wants solar.| Most homeowners do not know the technical details of their system: the "
+             "module model, how many modules there are, each module’s rating or the inverter’s output.",
+             "The installer does the technical work.| It chooses the equipment, designs the system, obtains the city "
+             "permit and inspection, and usually prepares the FPL application, which the homeowner signs as the FPL "
+             "customer. In practice the installer guides the homeowner through the whole process, and the paperwork "
+             "is the installer’s job.",
+             "The coordinator assembles five documents:| the application summary, the equipment summary, the system "
+             "information sheet, the permit and inspection record, and handoff notes. The account, address, permit "
+             "number, module count and system size appear in several of them.",
+             "The check is manual.| The installer’s coordinator compares these values by hand across email, shared "
+             "folders and the city portal.",
+             "A missed detail sends the application back.| A missing permit or a size that does not add up can get "
+             "the application returned for deficiencies [1–4].",
+             "A return costs time.| The coordinator corrects and resubmits, the package waits for FPL’s review again, "
+             "and the homeowner cannot switch the system on in the meantime [1, 3].",
+             "The volume is large.| FPL’s count of customer solar interconnections grew by 11,367 in 2025 [6, 7], so "
+             "each avoidable return also adds another review to FPL’s workload."], style="List Number")
     para("SolarPath is therefore built for installers. It is intended to be used inside the installer’s office, "
-         "before submission: the coordinator uploads the papers and fixes what is flagged, and a second staff member, "
-         "the reviewer, accepts the package. The homeowner, crew and city do not log in; they supply a missing paper "
-         "when the coordinator asks. The coordinator then submits through FPL’s own process. Because problems are "
-         "found before FPL sees the package, most packages should arrive complete, which means fewer return rounds, "
-         "a shorter wait for the homeowner and less repeated review for FPL. The time saved has not been measured "
-         "yet (Section 10).")
-    figure(ROOT / "docs/figures/story_flow.png", 6.0,
-           "The problem today and SolarPath’s steps, from a homeowner’s request to a complete FPL package")
+         "before submission:", after=3)
+    bullets(["Coordinator:| uploads the papers and fixes what is flagged.",
+             "Reviewer:| a second staff member checks the values and accepts the package.",
+             "Homeowner, crew and city:| do not log in; they supply a missing paper when the coordinator asks.",
+             "Submission:| the coordinator then submits through FPL’s own process, and FPL decides.",
+             "Expected benefit:| because problems are found before FPL sees the package, most packages should arrive "
+             "complete. That means fewer return rounds, a shorter wait for the homeowner and less repeated review "
+             "for FPL. The time saved has not been measured yet (Section 10)."])
     table(["Stakeholder", "Role", "What only they decide"],
           [["Coordinator", "Collects documents, fixes gaps, assigns follow-up", "Sending the package to FPL"],
            ["Reviewer", "Checks each value against its source page", "Each value, and whether the package is ready"],
@@ -313,6 +318,8 @@ def build() -> None:
             "details; no login", "Whether to go solar"],
            ["Field crew and city", "Supply missing papers on request; no login", "Their own facts"]],
           [1.6, 2.6, 2.3], "Stakeholders and their authority")
+    figure(ROOT / "docs/figures/story_flow.png", 6.0,
+           "The problem today and SolarPath’s steps, from a homeowner’s request to a complete FPL package")
 
     heading("2. Discovery and Requirements")
     para("In September 2026 I interviewed a net-metering reviewer and trainer at the Bangladesh Rural Electrification "

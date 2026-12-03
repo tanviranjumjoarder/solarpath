@@ -39,47 +39,66 @@ BOX = {"p1": (30, 76, 550, 416), "p2": (590, 76, 1170, 416), "p3": (30, 450, 117
 # cap (caption text). Groups fade in or out over 0.6 s; the camera eases between boxes over 1.4 s.
 EVENTS = [
     dict(t=0.0, layer="title", cam="p1"),
-    dict(t=5.0, layer="figure", show=["p1"], cap="Before a Florida installer sends a finished solar job to FPL, "
+    dict(t=3.5, layer="figure", show=["p1"], cap="Before a Florida installer sends a finished solar job to FPL, "
                                                 "five papers must agree."),
-    dict(t=6.5, show=["p1docs"]),
-    dict(t=9.5, show=["p1bad"], cap="Here the equipment summary says 22 × 400 W, the system sheet says 8.00 kW, "
+    dict(t=4.5, show=["p1docs"]),
+    dict(t=7.0, show=["p1bad"], cap="Here the equipment summary says 22 × 400 W, the system sheet says 8.00 kW, "
                                    "and the permit record is missing."),
-    dict(t=14.5, show=["p1text"], cap="Miss one, and FPL can send the application back. Today a coordinator checks "
+    dict(t=11.5, show=["p1text"], cap="Miss one, and FPL can send the application back. Today a coordinator checks "
                                      "every page by hand."),
-    dict(t=19.5, cam="p2", hide=P1, show=["p2", "p2a"], cap="SolarPath reads every value and keeps the exact page "
-                                                            "it came from."),
-    dict(t=23.5, show=["p2b"]),
-    dict(t=24.5, show=["p2flags"], cap="Then it checks 14 written rules. A missing paper, a wrong sum or two "
+    dict(t=16.0, layer="who", cap="Most homeowners do not know their module count, ratings or inverter output, so "
+                                  "the installer prepares the FPL papers for them to sign."),
+    dict(t=21.0, cap="If FPL sends the application back, it is fixed, resubmitted and waits for review again while "
+                     "the system stays off."),
+    dict(t=25.5, layer="breb", cap="My discovery interview was with a net-metering reviewer in Bangladesh. FPL "
+                                   "checks the same facts; BREB’s own forms and limits are not used."),
+    dict(t=32.5, layer="figure", cam="p2", hide=P1, show=["p2", "p2a"],
+         cap="SolarPath is built for the installer’s office. It reads every value and keeps the exact page it "
+             "came from."),
+    dict(t=36.0, show=["p2b"]),
+    dict(t=37.0, show=["p2flags"], cap="Then it checks 14 written rules. A missing paper, a wrong sum or two "
                                        "different addresses each becomes a flag."),
-    dict(t=30.5, show=["p2c"], cap="AI can help read unfamiliar layouts. It is off by default so customer papers "
+    dict(t=42.5, show=["p2c"], cap="AI can help read unfamiliar layouts. It is off by default so customer papers "
                                    "stay private, and anything it reads must be printed on its page."),
-    dict(t=38.5, cam="p3", hide=P2, show=["p3", "p3tag", "p3bad", "p3good", "p3note"],
+    dict(t=49.5, cam="p3", hide=P2, show=["p3", "p3tag", "p3bad", "p3good", "p3note"],
          cap="What happens next depends on what the rules found. A person always makes the final call."),
-    dict(t=43.5, cam="bad", hide=["p3good", "p3tag", "p3note"],
+    dict(t=54.0, cam="bad", hide=["p3good", "p3tag", "p3note"],
          cap="If something is wrong, the project is Blocked. The coordinator gets a fix list: each problem in plain "
              "words, with its page."),
-    dict(t=49.5, cap="Each problem gets an owner and a due date. The coordinator asks the crew, the city or the "
+    dict(t=59.5, cap="Each problem gets an owner and a due date. The coordinator asks the crew, the city or the "
                      "homeowner, and the new paper is checked again."),
-    dict(t=55.5, cam="good", hide=["p3bad"], show=["p3good"],
+    dict(t=64.5, cam="good", hide=["p3bad"], show=["p3good"],
          cap="If everything agrees, a reviewer checks each value against its page and accepts."),
-    dict(t=60.5, cap="SolarPath seals a report with every value, its page and every rule. The coordinator submits "
-                     "it to FPL. SolarPath never does."),
-    dict(t=66.0, cam="all", show=ALL, cap="The homeowner never logs in; requests reach them through the coordinator. "
-                                          "Underneath: one app, a source check, versioned rules and a guarded review."),
-    dict(t=73.5, layer="s0", cap="Blocked, for real: DEMO-P05’s fix list names the missing permit, the next action, "
+    dict(t=69.0, cap="SolarPath seals a report with every value, its page and every rule. The coordinator then "
+                     "submits to FPL by FPL’s own process; SolarPath never does."),
+    dict(t=74.0, cam="all", show=ALL, cap="The homeowner, crew and city do not log in. Underneath: one app, a source "
+                                          "check, versioned rules and a guarded review."),
+    dict(t=80.0, layer="s0", cap="Blocked, for real: DEMO-P05’s fix list names the missing permit, the next action, "
                                  "an owner and a due date."),
-    dict(t=79.0, layer="s1", cap="DEMO-P12: the wrong sum and the module count. Gemini drafted the plain-language "
+    dict(t=85.0, layer="s1", cap="DEMO-P12: the wrong sum and the module count. Gemini drafted the plain-language "
                                  "explanation; it stays a draft until the reviewer approves it."),
-    dict(t=85.0, layer="s2", cap="The reviewer checks each value on its page, with the printed text highlighted."),
-    dict(t=90.0, layer="s3", cap="Ready: the sealed report for DEMO-P01, accepted by a person. FPL status stays "
+    dict(t=90.5, layer="s2", cap="The reviewer checks each value on its page, with the printed text highlighted."),
+    dict(t=95.0, layer="s3", cap="Ready: the sealed report for DEMO-P01, accepted by a person. FPL status stays "
                                  "Unknown."),
-    dict(t=95.5, layer="r0", cap="Reading: the rules are near-perfect on known layouts; AI is the better reader on "
-                                 "new ones."),
-    dict(t=105.0, layer="r1", cap="Safety: every planted made-up value was caught, and no project was wrongly "
+    dict(t=100.0, layer="r0", cap="Reading: the rules are near-perfect on known layouts; AI is the better reader on "
+                                  "new ones."),
+    dict(t=108.5, layer="r1", cap="Safety: every planted made-up value was caught, and no project was wrongly "
                                   "marked ready."),
-    dict(t=113.5, layer="end"),
+    dict(t=116.0, layer="end"),
 ]
-TOTAL = 119.0
+TOTAL = 119.5
+WHO = [("Homeowner", "Wants solar, but rarely knows the module count, ratings or inverter output. Signs the FPL "
+                     "application as the customer."),
+       ("Installer", "Chooses the equipment, gets the permit and inspection, and prepares the FPL papers. SolarPath "
+                     "is intended for its coordinator and reviewer."),
+       ("A return", "Fix, resubmit, then wait for FPL’s review again while the system stays off. Checking first "
+                    "should mean fewer returns; the saving is not yet measured.")]
+BREB = [("Files come back for missing papers and values that disagree",
+         "FPL returns incomplete applications for deficiencies"),
+        ("Numbers are checked by hand; new staff miss mismatches",
+         "Tier 1 size is computed: DC × 0.85 must be at most 10 kW AC"),
+        ("Corrected copies return later; tracking is manual", "Each deficiency round means a corrected resubmission"),
+        ("A pre-check must show its source and never approve", "Only FPL approves and gives permission to operate")]
 SHOTS = [("04-p05-task-done-flag-open.png", None), ("ai-explanation-draft.png", (0, 0, 2132, 1010)),
          ("10-source-viewer.png", None), ("sample_internal_report_DEMO-P01.pdf", (0, 0, 1836, 1450))]
 
@@ -133,6 +152,19 @@ def card_html(cid: str, title: str, rows: list) -> str:
     return f'<div class="layer card" id="{cid}"><h2>{escape(title)}</h2>{items}</div>'
 
 
+def who_html() -> str:
+    rows = "".join(f'<div class="stat"><b>{escape(h)}</b><span>{escape(d)}</span></div>' for h, d in WHO)
+    return f'<div class="layer card words" id="who"><h2>Who SolarPath is for</h2>{rows}</div>'
+
+
+def breb_html() -> str:
+    head = '<div class="pair head"><div>What the BREB reviewer said</div><i></i><div>The same issue at FPL</div></div>'
+    rows = "".join(f'<div class="pair"><div>{escape(a)}</div><i>→</i><div>{escape(b)}</div></div>' for a, b in BREB)
+    return (f'<div class="layer card" id="breb"><h2>Why a Bangladesh interview applies to FPL</h2>{head}{rows}'
+            '<p class="note">Both utilities approve customer-owned rooftop solar under net metering. Every limit in '
+            'SolarPath comes from FPL, Florida and Boca Raton sources.</p></div>')
+
+
 def page_html(work: Path) -> str:
     from PIL import Image
 
@@ -164,6 +196,13 @@ body{{width:{W}px;height:{H}px;overflow:hidden;background:#fbfaf6;color:#18211f;
   padding:20px 34px}}
 .stat b{{flex:0 0 300px;font-size:64px;color:#0f5c4a;line-height:1}}
 .stat h4{{font-size:30px;color:#0c3a30;margin-bottom:6px}} .stat span{{font-size:25px;color:#3d4a46;line-height:1.35}}
+.words{{justify-content:center;padding-top:0;padding-bottom:30px}}
+.words .stat{{padding:30px 40px}} .words .stat b{{font-size:46px;flex:0 0 330px}} .words .stat span{{font-size:31px}}
+.pair{{display:flex;align-items:center;gap:28px;background:#eef6f2;border:2px solid #cde2d8;border-radius:20px;
+  padding:18px 32px;font-size:28px;line-height:1.3;color:#18211f}}
+.pair>div{{flex:1}} .pair i{{flex:0 0 50px;font-style:normal;font-size:44px;color:#d97706;text-align:center}}
+.pair.head{{background:#0f5c4a;border-color:#0f5c4a;color:#fff;font-weight:700;font-size:27px;padding:14px 32px}}
+.note{{font-size:27px;color:#3d4a46;background:#fef3c7;border-radius:18px;padding:16px 32px;margin-top:4px}}
 #cap{{position:absolute;left:0;top:{STAGE_H}px;width:{W}px;height:{CAP_H}px;background:#0c3a30;color:#fff;
   display:flex;align-items:center;justify-content:center;padding:0 110px;text-align:center;font-size:36px;
   line-height:1.32;font-weight:500}}
@@ -176,6 +215,8 @@ body{{width:{W}px;height:{H}px;overflow:hidden;background:#fbfaf6;color:#18211f;
 </style></head><body>
 <div class="layer" id="figure"><div id="fig">{svg}</div></div>
 {''.join(shots)}
+{who_html()}
+{breb_html()}
 {card_html("r0", "How well does it read?", reading)}
 {card_html("r1", "Is it safe?", safety)}
 <div id="cap"></div>
@@ -205,7 +246,7 @@ function stateAt(t) {{
   }}
   return {{ fades, layer, prevLayer, layerT, cam, prevCam, camT, cap, capT, nextCapT }};
 }}
-const layers = ['title', 'figure', 's0', 's1', 's2', 's3', 'r0', 'r1', 'end'];
+const layers = ['title', 'figure', 'who', 'breb', 's0', 's1', 's2', 's3', 'r0', 'r1', 'end'];
 function render(t) {{
   const s = stateAt(t);
   for (const [g, [from, to, t0]] of Object.entries(s.fades)) {{
