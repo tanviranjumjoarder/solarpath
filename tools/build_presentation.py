@@ -202,7 +202,7 @@ text(s, 0.95, 5.12, 11.4, 1.5, [[("Discovery call. ", {"bold": True}),
                                  "A net-metering reviewer and trainer at the Bangladesh Rural Electrification Board "
                                  "(BREB): incomplete files and values that disagree between documents are the main "
                                  "cause of returned applications, the same reason FPL returns applications for "
-                                 "deficiencies. Why this applies to FPL: slide 5. No Florida installer interviewed "
+                                 "deficiencies. How this informs the FPL work: slide 5. No Florida installer interviewed "
                                  "yet."]], size=16, color=INK)
 footer(s)
 notes(s, "Walk through the real workflow: the city posts the final inspection, the coordinator gathers five or more "
@@ -241,8 +241,8 @@ notes(s, "This is who the product is for. The homeowner wants solar but usually 
 
 # ----------------------------------------------------------------------------------------------- BREB to FPL
 s = new()
-title(s, "Why a Bangladesh interview applies to FPL", "Both utilities approve customer-owned rooftop solar under "
-                                                      "net metering and check the same facts")
+title(s, "How a Bangladesh interview informs the FPL work", "Both utilities approve customer-owned rooftop solar under "
+                                                      "net metering; the interview found similar review problems")
 rows = [("Files come back for missing papers and values that disagree", "FPL returns incomplete applications "
          "for deficiencies", "Rules R-02, R-04, R-11"),
         ("Numbers are checked by hand; new staff miss mismatches", "Tier 1 size is computed: DC × 0.85 must be at "
@@ -252,7 +252,7 @@ rows = [("Files come back for missing papers and values that disagree", "FPL ret
         ("A pre-check must show its source and never approve", "Only FPL approves and gives permission to operate",
          "Page citations; reviewer accepts (FR-08, FR-17)")]
 tbl = s.shapes.add_table(len(rows) + 1, 3, Inches(0.6), Inches(1.95), Inches(12.1), Inches(3.7)).table
-for j, (wd, hd) in enumerate([(4.4, "What the BREB reviewer said"), (4.1, "The same issue at FPL"),
+for j, (wd, hd) in enumerate([(4.4, "What the BREB reviewer said"), (4.1, "A similar issue at FPL"),
                               (3.6, "What it became in SolarPath")]):
     tbl.columns[j].width = Inches(wd)
     tbl.cell(0, j).text = hd
@@ -275,8 +275,9 @@ text(s, 0.85, 6.02, 11.7, 0.75, [[("What does not carry over: ", {"bold": True})
                                   "limit and document list comes from FPL, Florida and Boca Raton sources."]],
      size=14, color=INK, anchor=MSO_ANCHOR.MIDDLE)
 footer(s)
-notes(s, "The interview was in Bangladesh, but the review task is the same kind: a utility checks a customer-owned "
-         "rooftop system's documents before connection. Read across one row: the BREB finding, the FPL counterpart "
+notes(s, "The interview was in Bangladesh. It identified similar review problems: a utility checks a "
+         "customer-owned rooftop system's documents before connection. FPL-specific requirements were established "
+         "separately, from FPL, Florida and Boca Raton sources. Read across one row: the BREB finding, the FPL counterpart "
          "from FPL's public process and the Florida rule, and the requirement it produced. Be clear that no BREB "
          "threshold or form is used; a Florida installer interview is still a next step.",
       "Supporting Details Table 2; final report Table 2; FPL net-metering steps (W01); Tier 1 agreement (W02); "

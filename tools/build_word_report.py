@@ -306,8 +306,9 @@ def build() -> None:
                  "submission. Today, a package with a gap is submitted, waits for FPL’s decision and comes back. It "
                  "is then corrected, resubmitted and waits for a new review from the beginning, so the homeowner "
                  "waits through two or more review rounds. SolarPath finds these gaps before submission, so mostly "
-                 "corrected packages reach FPL. That saves the homeowner the extra rounds and saves FPL the repeat "
-                 "reviews that slow its process. The time saved has not been measured yet (Section 10). Figure 1 "
+                 "corrected packages reach FPL. This could reduce avoidable review rounds for homeowners and "
+                 "repeat work for FPL. "
+                 "The time saved has not been measured yet (Section 10). Figure 1 "
                  "shows the flow and Table 1 shows who does what.")
     built.paragraph_format.space_before = Pt(6)
     figure(ROOT / "docs/figures/story_flow.png", 6.0,
@@ -327,8 +328,9 @@ def build() -> None:
     heading("2. Discovery and Requirements")
     para("In September 2026 I interviewed a net-metering reviewer and trainer at the Bangladesh Rural Electrification "
          "Board (BREB), who checks files before a connection is authorized. Each finding became a rule or a "
-         "requirement. The country differs, but the task is the same. BREB and FPL both approve customer-owned "
-         "rooftop solar under net metering, and both check the same facts before connection: a complete set of "
+         "requirement. The interview identified similar review problems; FPL-specific requirements were "
+         "established separately. BREB and FPL both approve customer-owned "
+         "rooftop solar under net metering, and both check similar facts before connection: a complete set of "
          "documents, a system size within the allowed limit, module and inverter counts and ratings that agree "
          "across documents, and an inspection before the system runs [1–3]. Table 2 shows the FPL counterpart of each "
          "finding. What does not carry over are BREB’s own forms and limits, so the interview shaped what SolarPath "
@@ -336,7 +338,7 @@ def build() -> None:
     para("The requirement baseline from Assignment 1 [8] is unchanged: 9 user, 25 functional, 18 quality and 9 AI "
          "requirements, and 7 constraints. The scope is one checkpoint, after the city inspection and before the FPL "
          "submission.")
-    table(["What I heard at BREB (paraphrased)", "The same issue at FPL", "What it became"],
+    table(["What I heard at BREB (paraphrased)", "A similar issue at FPL", "What it became"],
           [["Files come back for missing papers and for values that disagree: capacity, counts, ratings",
             "FPL returns incomplete applications for deficiencies [1, 3]",
             "Rules R-02 (required documents), R-04 (DC arithmetic), R-11 (cross-document consistency)"],

@@ -579,7 +579,7 @@ def build_detailed_html() -> str:
 <li>Each return restarts FPL’s review, and the system stays off until FPL approves [1, 3].</li>
 <li>FPL’s customer solar connections rose from 113,082 to 124,449 in 2025, a net 11,367 or about 45 per working day [6, 7], so each avoidable return also adds to FPL’s workload. These are year-end counts, not applications; FPL’s return rate is not published.</li>
 </ol>
-<p>SolarPath is built for installers and is intended to be used in the installer’s office before submission. Today, a package with a gap is submitted, waits for FPL’s decision and comes back. It is then corrected, resubmitted and waits for a new review from the beginning, so the homeowner waits through two or more review rounds. SolarPath finds these gaps before submission, so mostly corrected packages reach FPL. That saves the homeowner the extra rounds and saves FPL the repeat reviews that slow its process. The time saved has not been measured yet, and installer interviews are planned (Section 11). Table 1 shows who does what.</p>
+<p>SolarPath is built for installers and is intended to be used in the installer’s office before submission. Today, a package with a gap is submitted, waits for FPL’s decision and comes back. It is then corrected, resubmitted and waits for a new review from the beginning, so the homeowner waits through two or more review rounds. SolarPath finds these gaps before submission, so mostly corrected packages reach FPL. This could reduce avoidable review rounds for homeowners and repeat work for FPL. The time saved has not been measured yet, and installer interviews are planned (Section 11). Table 1 shows who does what.</p>
 <h3>Who is involved</h3>
 """)
     add(table(["Person", "What they do", "What they need", "What only they decide"], [
@@ -619,7 +619,7 @@ def build_detailed_html() -> str:
          "document review.", "One engine with a rule set per utility; FR-11"],
     ], "Discovery record (source D1 in the register; notes paraphrased)"))
     add("""
-<p>The interview concerns utility review in Bangladesh, but the task matches FPL’s: both utilities approve customer-owned rooftop solar under net metering and check the same facts before connection (complete documents, a size within the limit, counts and ratings that agree, and an inspection), and FPL also returns incomplete applications for deficiencies [1–3]. BREB’s forms and limits do not carry over, so SolarPath’s limits and document lists come only from FPL, Florida and Boca Raton sources. My work as Assistant General Manager (IT) at a Palli Bidyut Samity exposed similar delays. Florida evidence comes from published sources [1–5]; eleven of 14 rules cite FPL, Rule 25-6.065 or Boca Raton. Table 3 separates evidence from assumptions.</p>
+<p>The interview concerns utility review in Bangladesh. The interview identified similar review problems; FPL-specific requirements were established separately. Both utilities approve customer-owned rooftop solar under net metering and check similar facts before connection (complete documents, a size within the limit, counts and ratings that agree, and an inspection), and FPL also returns incomplete applications for deficiencies [1–3]. BREB’s forms and limits do not carry over, so SolarPath’s limits and document lists come only from FPL, Florida and Boca Raton sources. My work as Assistant General Manager (IT) at a Palli Bidyut Samity exposed similar delays. Florida evidence comes from published sources [1–5]; eleven of 14 rules cite FPL, Rule 25-6.065 or Boca Raton. Table 3 separates evidence from assumptions.</p>
 """)
     add(table(["Claim", "Evidence", "Status"], [
         ["Missing and mismatched documents cause returned files", "The discovery call; FPL returns applications "
@@ -1115,12 +1115,11 @@ permit number, module count and system size appear in several of them.</li>
 <p>SolarPath is built for installers and is intended to be used in the installer’s office before submission. Today, a
 package with a gap is submitted, waits for FPL’s decision and comes back. It is then corrected, resubmitted and waits
 for a new review from the beginning, so the homeowner waits through two or more review rounds. SolarPath finds these
-gaps before submission, so mostly corrected packages reach FPL. That saves the homeowner the extra rounds and saves FPL
-the repeat reviews that slow its process. The time saved has not been measured yet. Table 1 shows who does what.</p>
+gaps before submission, so mostly corrected packages reach FPL. This could reduce avoidable review rounds for homeowners and repeat work for FPL. The time saved has not been measured yet. Table 1 shows who does what.</p>
 {drop_col(tables[1], 2)}
 <p><b>Why I think this is real.</b> In September 2026 I interviewed a reviewer and trainer at the Bangladesh Rural
 Electrification Board, who checks net-metering files before a connection is authorized. I asked seven questions; each
-answer became a requirement or a rule (Table 2). The country differs, but the task is the same: BREB and FPL both approve customer-owned rooftop solar under net
+answer became a requirement or a rule (Table 2). The interview identified similar review problems; FPL-specific requirements were established separately. BREB and FPL both approve customer-owned rooftop solar under net
 metering, and both check for complete documents, a size within the limit, counts and ratings that agree, and an
 inspection before the system runs [1–3]. BREB’s own forms and limits do not carry over; every limit in SolarPath comes
 from FPL, Florida and Boca Raton sources. FPL’s year-end count of customer solar interconnections rose by 11,367 in 2025

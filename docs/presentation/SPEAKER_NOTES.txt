@@ -18,8 +18,8 @@ This is who the product is for. The homeowner wants solar but usually does not k
 
 Sources: Final report Section 1 and Figure 1; FPL net-metering steps (W01); Rule 25-6.065
 
-SLIDE 5: Why a Bangladesh interview applies to FPL
-The interview was in Bangladesh, but the review task is the same kind: a utility checks a customer-owned rooftop system's documents before connection. Read across one row: the BREB finding, the FPL counterpart from FPL's public process and the Florida rule, and the requirement it produced. Be clear that no BREB threshold or form is used; a Florida installer interview is still a next step.
+SLIDE 5: How a Bangladesh interview informs the FPL work
+The interview was in Bangladesh. It identified similar review problems: a utility checks a customer-owned rooftop system's documents before connection. FPL-specific requirements were established separately, from FPL, Florida and Boca Raton sources. Read across one row: the BREB finding, the FPL counterpart from FPL's public process and the Florida rule, and the requirement it produced. Be clear that no BREB threshold or form is used; a Florida installer interview is still a next step.
 
 Sources: Supporting Details Table 2; final report Table 2; FPL net-metering steps (W01); Tier 1 agreement (W02); Rule 25-6.065 (W08)
 

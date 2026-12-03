@@ -50,8 +50,8 @@ EVENTS = [
                                   "the installer prepares the FPL papers for them to sign."),
     dict(t=21.0, cap="If FPL sends the application back, it is fixed, resubmitted and waits for review again while "
                      "the system stays off."),
-    dict(t=25.5, layer="breb", cap="My discovery interview was with a net-metering reviewer in Bangladesh. FPL "
-                                   "checks the same facts; BREB’s own forms and limits are not used."),
+    dict(t=25.5, layer="breb", cap="My discovery interview was with a net-metering reviewer in Bangladesh. It found "
+                                   "similar review problems; FPL’s requirements come from FPL’s own sources."),
     dict(t=32.5, layer="figure", cam="p2", hide=P1, show=["p2", "p2a"],
          cap="SolarPath is built for the installer’s office. It reads every value and keeps the exact page it "
              "came from."),
@@ -158,9 +158,9 @@ def who_html() -> str:
 
 
 def breb_html() -> str:
-    head = '<div class="pair head"><div>What the BREB reviewer said</div><i></i><div>The same issue at FPL</div></div>'
+    head = '<div class="pair head"><div>What the BREB reviewer said</div><i></i><div>A similar issue at FPL</div></div>'
     rows = "".join(f'<div class="pair"><div>{escape(a)}</div><i>→</i><div>{escape(b)}</div></div>' for a, b in BREB)
-    return (f'<div class="layer card" id="breb"><h2>Why a Bangladesh interview applies to FPL</h2>{head}{rows}'
+    return (f'<div class="layer card" id="breb"><h2>How a Bangladesh interview informs the FPL work</h2>{head}{rows}'
             '<p class="note">Both utilities approve customer-owned rooftop solar under net metering. Every limit in '
             'SolarPath comes from FPL, Florida and Boca Raton sources.</p></div>')
 
