@@ -67,3 +67,13 @@ a normal start keeps random passwords). One new test checks both cases. Local su
 at `d9dee2d`: test job 424 passed, 3 skipped, 96.71%; Docker job built the image, `/health` returned ok and the
 DEMO-P12 trace showed R-04 Blocking. The Codespaces start itself was checked on a fresh local clone, not inside a codespace.
 
+
+## Online demo in a real codespace (3 December 2026)
+
+Created a fresh GitHub Codespace (2-core, US East) from `main` at `491c391`. Setup finished in about 2.5 minutes. VS Code
+asked twice whether to trust the folder; both times I chose **Cancel** (Restricted Mode), the most cautious answer a
+grader could give. The attach step still printed "SolarPath is starting on port 8000 … Sign in with password solarpath",
+and the forwarded port served the SolarPath sign-in page. `coordinator1` / `solarpath` opened the queue with all six demo
+projects (P05 R-02; P09 R-11; P12 R-04 and R-11), and DEMO-P01 had no Accept control for the coordinator. `reviewer1` /
+`solarpath` did get the Accept control on DEMO-P01. Earlier attempts that failed and were fixed: FINAL-41 in the change
+log. The test codespaces were deleted afterwards.
