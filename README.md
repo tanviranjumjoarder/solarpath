@@ -72,7 +72,7 @@ Sign in with the demo users above (password `solarpath`; `make demo-logins` list
 - **But on a real public plan set** Gemini read 7 of 8 values and the rules read none. That is why AI is offered.
 - **Safety held with a real model.** No Gemini value pointed to the wrong page, and no project was wrongly marked
   ready, even with a simulated reviewer who accepted everything.
-- **424 automated tests pass**, and CI also builds the Docker image and runs the demo inside it.
+- **425 automated tests pass**, and CI also builds the Docker image and runs the demo inside it.
 
 ## Limits
 

@@ -1,4 +1,4 @@
-# Final validation (1 December 2026)
+# Final validation (1 December 2026; tests and CI re-run 3 December 2026)
 
 The Executed table records saved results for the final submission on macOS (Apple silicon), Python 3.12.15, Google Chrome. The tables separate saved local results from earlier evaluations and remote CI. Each result cites its evidence.
 
@@ -8,7 +8,7 @@ The Executed table records saved results for the final submission on macOS (Appl
 |---|---|---|---|
 | Fresh install | `make setup` | Pinned requirements installed into a new `.venv` | — |
 | Lint | `ruff check src tests/app tests/browser` | All checks passed | [final_check.log](final_check.log) |
-| Full test suite with coverage gate | `pytest tests --cov=solarpath.domain --cov-fail-under=80` | **424 passed, 2 skipped, 0 failed**; domain coverage **96.84%** | [final_check.log](final_check.log), [final_junit.xml](final_junit.xml) |
+| Full test suite with coverage gate | `pytest tests --cov=solarpath.domain --cov-fail-under=80` | **425 passed, 2 skipped, 0 failed** (3 December 2026); domain coverage **96.84%** | [final_check.log](final_check.log), [final_junit.xml](final_junit.xml) |
 | Real browser | included above (`tests/browser/test_keyboard.py`, Chrome) | Keyboard-only sign-in, project creation and upload passed | final_junit.xml |
 | Demonstration, end to end | `tools/record_demo.py` | All 15 steps completed in Chrome on a fresh workspace; video, screenshots, report and trace written | [../demo/](../demo/) |
 | Performance, 30 runs each | `tools/measure_performance.py` | Upload-to-candidates p95 0.089 s (target 5 s); report p95 0.005 s (target 10 s) | [performance.md](performance.md) |
@@ -27,8 +27,8 @@ The two skipped tests compare against the retrieved public source cache, which i
 | Locked acceptance evaluation, Condition A | 366/369 values (99.2%), 0 false-ready of 6, 1 missed + 1 false flag | The acceptance split is evaluated once; re-running to choose a result would defeat the lock | [evaluation.md](evaluation.md), [evaluation_notes.md](evaluation_notes.md) |
 | Planted-bug check | 12 of 12 caught | Domain code it guards is unchanged; the new trace module has its own tests | [planted_bugs.md](planted_bugs.md) |
 | Accessibility, axe-core 4.10.3 | 0 violations on 9 page states | Screens unchanged except a timestamp format | [final_accessibility.json](final_accessibility.json) |
-| Linux CI on the submitted code | Passed on ubuntu-latest at commit `801dc80` (change register and Docker job): 423 passed, 3 skipped (the real-format test skips without its downloaded documents), domain coverage 96.71% | Later commits change only documents | [Run 46804421371](https://github.com/tanviranjumjoarder/solarpath/actions/runs/46804421371) |
-| Docker (NFR-18) | CI job `docker` in the same run: image built, demo loaded inside the container, `/health` returned `{"status":"ok"}`, the sign-in page served, and the DEMO-P12 trace showed R-04 Blocking | Windows path documented, not run | [Run 46804421371](https://github.com/tanviranjumjoarder/solarpath/actions/runs/46804421371) |
+| Linux CI on the submitted code | Passed on ubuntu-latest at commit `d9dee2d`, 3 December 2026 (change register and Docker job): 424 passed, 3 skipped (the real-format test skips without its downloaded documents), domain coverage 96.71% | Run on the submitted code; later commits change only documents | [Run 47174852778](https://github.com/tanviranjumjoarder/solarpath/actions/runs/47174852778) |
+| Docker (NFR-18) | CI job `docker` in the same run: image built, demo loaded inside the container, `/health` returned `{"status":"ok"}`, the sign-in page served, and the DEMO-P12 trace showed R-04 Blocking | Windows path documented, not run | [Run 47174852778](https://github.com/tanviranjumjoarder/solarpath/actions/runs/47174852778) |
 | Change control (NFR-14, AIR-07) | `tests/app/test_change_control.py` with `registers/ai_change_register.yaml`: every prompt, the extraction schema, both price tables and RP-1.0 are hashed; an unlogged change fails CI (shown failing on a test edit of the extraction prompt) | Re-running validation after a change is still started by a person | [ai_change_register.yaml](../../registers/ai_change_register.yaml) |
 
 ## Not run (stated limitations)
@@ -58,3 +58,12 @@ The report was rewritten to 6 pages with a one-picture summary as Figure 1; the 
 ## Change control and Docker pass (1 December 2026)
 
 Added the change register test and a Docker job to CI. Local suite: 424 passed, 2 skipped, 96.84% domain coverage (final_check.log, final_junit.xml). CI run 46804421371 passed both jobs. NFR-14 and NFR-18 move from partial to met; 15 of 18 quality requirements are now met within the tested scope.
+
+## Online demo and demo sign-in pass (3 December 2026)
+
+Added the GitHub Codespaces dev container and the shared demo password `solarpath` (set only by `make demo-setup`;
+a normal start keeps random passwords). One new test checks both cases. Local suite: 425 passed, 2 skipped, 0 failed,
+96.84% domain coverage (final_check.log, final_junit.xml). CI [run 47174852778](https://github.com/tanviranjumjoarder/solarpath/actions/runs/47174852778)
+at `d9dee2d`: test job 424 passed, 3 skipped, 96.71%; Docker job built the image, `/health` returned ok and the
+DEMO-P12 trace showed R-04 Blocking. The Codespaces start itself was checked on a fresh local clone, not inside a codespace.
+

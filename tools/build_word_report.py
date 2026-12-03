@@ -47,7 +47,7 @@ PERF = {r[0]: r[1] for r in re.findall(r"\| (NFR-0[78]) \| [^|]+\| [\d.]+ s \| (
                                          (EV / "performance.md").read_text())}
 A11Y = load("final_accessibility.json")
 A11Y_V = sum(len(r["violations"]) for r in A11Y["results"])
-CI_RUN, CI_PASSED, CI_SKIPPED, CI_COV = "46804421371", 423, 3, "96.71"  # from the CI log of that run
+CI_RUN, CI_PASSED, CI_SKIPPED, CI_COV = "47174852778", 424, 3, "96.71"  # from the CI log of that run
 FA, FB = A["field_exact_match"], B["field_exact_match"]
 MISS = {"trimmed": 0, "empty": 0, "other": 0}
 for _p in load("evaluation_B.json")["projects"]:

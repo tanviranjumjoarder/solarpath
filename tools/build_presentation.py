@@ -412,7 +412,7 @@ TESTS = int(_junit.split('tests="', 1)[1].split('"', 1)[0]) - int(_junit.split('
 fa, fb = A["field_exact_match"], B["field_exact_match"]
 s = new()
 title(s, "What the tests showed, and why it matters", "Six test projects held back from tuning, three public "
-      "documents, one live Gemini run · Linux and Docker CI run 46804421371 passed")
+      "documents, one live Gemini run · Linux and Docker CI run 47174852778 passed")
 for x, head, rows in [
         (0.6, "How well does it read?", [
             (f"{fa[0]}/{fa[1]}", "Rule-based reader", "near-perfect on layouts it knows"),

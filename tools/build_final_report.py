@@ -28,8 +28,8 @@ REPO = "https://github.com/tanviranjumjoarder/solarpath"
 VIDEO = f"{REPO}/raw/main/docs/demo/SolarPath_demo.mp4"  # GitHub will not preview large videos; raw plays them
 DECK = f"{REPO}/blob/main/docs/presentation/SolarPath_Final_Presentation"
 # The GitHub Actions run that tested the code in this report (set after the push; see docs/evidence/final_validation.md).
-CI_RUN, CI_SHA = "46804421371", "801dc80"
-CI_RESULT = "423 passed, 3 skipped, domain coverage 96.71%; Docker image built and demo run"
+CI_RUN, CI_SHA = "47174852778", "d9dee2d"
+CI_RESULT = "424 passed, 3 skipped, domain coverage 96.71%; Docker image built and demo run"
 
 
 # ------------------------------------------------------------------------------------------- evidence
@@ -862,7 +862,7 @@ def build_detailed_html() -> str:
          f"{T['passed']} passed, {T['skipped']} skipped, {T['failed']} failed. The two skipped tests need public source "
          f"files that I do not redistribute. Source: final_junit.xml and final_check.log."],
         ["Linux CI (GitHub Actions)", f"<a href=\"{REPO}/actions/runs/{CI_RUN}\">Run {CI_RUN}</a>, commit {CI_SHA} (the "
-         f"latest code and test change), passed: {CI_RESULT}. The extra skip is the real-format test, whose public documents are "
+         f"submitted code, 3 December 2026), passed: {CI_RESULT}. The extra skip is the real-format test, whose public documents are "
          "not redistributed."],
         ["Code covered by tests (business logic)", f"{E['cov']}%. The build fails below 80%."],
         ["Locked test: 6 synthetic projects held out from tuning", "366 of 369 fields agree with the oracle (99.2%). 0 of 6 projects wrongly "

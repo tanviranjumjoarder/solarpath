@@ -4,7 +4,7 @@ All checks passed!
 ........................................................................ [ 50%]
 ........................................................................ [ 67%]
 ........................................................................ [ 84%]
-......................................................ss..........       [100%]
+.......................................................ss..........      [100%]
 =============================== warnings summary ===============================
 tests/app/conftest.py:132
   [repo]/tests/app/conftest.py:132: DeprecationWarning: add_js is deprecated and will be removed in pypdf 7.0.0. Use add_open_action instead.
@@ -14,32 +14,32 @@ tests/app/conftest.py:132
 ================================ tests coverage ================================
 ______________ coverage: platform darwin, python 3.12.15-final-0 _______________
 
-Name                                 Stmts   Miss  Cover
---------------------------------------------------------
+Name                                 Stmts   Miss  Cover   Missing
+------------------------------------------------------------------
 src/solarpath/domain/__init__.py         0      0   100%
 src/solarpath/domain/access.py          12      0   100%
 src/solarpath/domain/aicalls.py         19      0   100%
 src/solarpath/domain/audit.py            8      0   100%
 src/solarpath/domain/deletion.py        27      0   100%
 src/solarpath/domain/documents.py       76      0   100%
-src/solarpath/domain/explain.py         38      4    89%
-src/solarpath/domain/extraction.py      91      5    95%
-src/solarpath/domain/facts.py           75      1    99%
+src/solarpath/domain/explain.py         38      4    89%   35-37, 46-47
+src/solarpath/domain/extraction.py      91      5    95%   78, 95-96, 102, 130
+src/solarpath/domain/facts.py           75      1    99%   103
 src/solarpath/domain/lexicon.py          6      0   100%
 src/solarpath/domain/pagetext.py        29      0   100%
-src/solarpath/domain/pdfcheck.py        52      5    90%
-src/solarpath/domain/projects.py        37      1    97%
-src/solarpath/domain/reader.py         173      2    99%
+src/solarpath/domain/pdfcheck.py        52      5    90%   58, 60-63
+src/solarpath/domain/projects.py        37      1    97%   23
+src/solarpath/domain/reader.py         173      2    99%   91, 206
 src/solarpath/domain/reports.py        116      0   100%
-src/solarpath/domain/review.py         267     10    96%
-src/solarpath/domain/rulepacks.py       48      5    90%
-src/solarpath/domain/rules.py          176      7    96%
-src/solarpath/domain/states.py          15      1    93%
+src/solarpath/domain/review.py         267     10    96%   48, 77, 150, 155, 177, 191-192, 281, 392, 394
+src/solarpath/domain/rulepacks.py       48      5    90%   36, 41, 43, 57, 59
+src/solarpath/domain/rules.py          176      7    96%   57-58, 86, 168, 207, 211-212
+src/solarpath/domain/states.py          15      1    93%   34
 src/solarpath/domain/trace.py           46      0   100%
 src/solarpath/domain/units.py           22      0   100%
-src/solarpath/domain/users.py           16      1    94%
-src/solarpath/domain/worker.py         140      5    96%
---------------------------------------------------------
+src/solarpath/domain/users.py           16      1    94%   12
+src/solarpath/domain/worker.py         140      5    96%   113-114, 150, 187-188
+------------------------------------------------------------------
 TOTAL                                 1489     47    97%
 Required test coverage of 80% reached. Total coverage: 96.84%
-424 passed, 2 skipped, 1 warning in 233.14s (0:03:53)
+425 passed, 2 skipped, 1 warning in 229.38s (0:03:49)
