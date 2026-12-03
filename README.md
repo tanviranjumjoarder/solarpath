@@ -12,8 +12,10 @@ output, so the installer prepares the FPL papers for them. SolarPath is intended
 office: a coordinator uploads the papers and fixes problems, and a second staff member, the reviewer, accepts the
 package. The homeowner, crew and city do not log in.
 
-**Why it saves time:** if FPL finds a problem it returns the application, and after the fix the package waits for
-review again while the homeowner cannot switch the system on. Checking first means most packages reach FPL complete.
+**Why it saves time:** today a package with a gap is submitted, waits for FPL's decision and comes back. It is
+corrected, resubmitted and waits for a new review from the beginning, while the homeowner cannot switch the system on.
+SolarPath finds the gaps before submission, so mostly corrected packages reach FPL: fewer review rounds for the
+homeowner and fewer repeat reviews for FPL. The time saved is not yet measured.
 
 ![SolarPath in one picture: the problem, what SolarPath checks, what happens when the papers are wrong or right, and how it is built](docs/figures/solarpath_explainer.svg)
 

@@ -294,14 +294,16 @@ def build() -> None:
              "The coordinator compares these values by hand across email, shared folders and the city portal.",
              "A missing permit or a size that does not add up can get the application returned for deficiencies "
              "[1–4].",
-             "Each return means a correction, a resubmission and another wait for FPL’s review, while the system "
-             "stays off [1, 3].",
+             "Each return restarts FPL’s review, and the system stays off in the meantime [1, 3].",
              "FPL added 11,367 customer solar connections in 2025 [6, 7], so each avoidable return also adds to "
              "FPL’s workload."], style="List Number")
-    built = para("SolarPath is built for installers. It is intended to be used in the installer’s office before "
-                 "submission, so problems are found before FPL sees the package. That should mean fewer returns, a "
-                 "shorter wait for the homeowner and less repeated review for FPL; the time saved is not yet measured "
-                 "(Section 10). Figure 1 shows the flow and Table 1 shows who does what.")
+    built = para("SolarPath is built for installers and is intended to be used in the installer’s office before "
+                 "submission. Today, a package with a gap is submitted, waits for FPL’s decision and comes back. It "
+                 "is then corrected, resubmitted and waits for a new review from the beginning, so the homeowner "
+                 "waits through two or more review rounds. SolarPath finds these gaps before submission, so mostly "
+                 "corrected packages reach FPL. That saves the homeowner the extra rounds and saves FPL the repeat "
+                 "reviews that slow its process. The time saved has not been measured yet (Section 10). Figure 1 "
+                 "shows the flow and Table 1 shows who does what.")
     built.paragraph_format.space_before = Pt(6)
     figure(ROOT / "docs/figures/story_flow.png", 6.0,
            "The problem today and SolarPath’s steps, from a homeowner’s request to a complete FPL package")
