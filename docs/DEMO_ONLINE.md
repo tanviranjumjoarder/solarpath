@@ -6,11 +6,15 @@ All data in this demo is synthetic. SolarPath never submits anything to FPL.
 
 1. Open the repository on GitHub and click **Open in GitHub Codespaces** in the README (or **Code → Codespaces →
    Create codespace on main**). You need a GitHub account; GitHub's free monthly allowance covers this demo.
-2. Wait about 2 to 3 minutes. The codespace installs the app, loads six demo projects and starts SolarPath.
-3. A browser tab opens on the app. If it does not, open the **Ports** tab, find port 8000 ("SolarPath demo") and
-   click the globe icon.
-4. Sign in with any user below. **The password for every demo user is `solarpath`.** Type `make demo-logins` in the
-   terminal to list them again.
+2. Wait about 2 to 3 minutes. The codespace installs the app, loads six demo projects and starts SolarPath in the
+   background. If VS Code asks **"Do you trust the authors of the files in this folder?"**, either answer is fine; you
+   need **Trust Folder & Continue** only to use the terminal.
+3. Open the **Ports** tab (next to Terminal), find port 8000 ("SolarPath demo") and click the globe icon. A browser tab
+   may also open by itself.
+4. Sign in with any user below. **The password for every demo user is `solarpath`.**
+
+If port 8000 is missing or the page does not load, open a terminal and run `make demo-start`, wait ten seconds and try
+again. The log is in `/tmp/solarpath.log`.
 
 The shared password exists only to make reviewing easy. It applies to the synthetic demo set up by `make demo-setup`;
 a normal `make run` creates random passwords, and a real installation would use its own accounts.

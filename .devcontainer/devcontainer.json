@@ -2,15 +2,15 @@
   "name": "SolarPath demo",
   "image": "mcr.microsoft.com/devcontainers/python:1-3.12-bookworm",
   "postCreateCommand": "make setup PYTHON=python3 && make demo-setup",
+  "postStartCommand": "make demo-start",
   "waitFor": "postCreateCommand",
-  "postAttachCommand": "make demo-logins && make demo-run",
   "forwardPorts": [8000],
   "portsAttributes": {
     "8000": { "label": "SolarPath demo", "onAutoForward": "openBrowser" }
   },
   "customizations": {
     "codespaces": {
-      "openFiles": ["docs/DEMO_ONLINE.md", "var/demo/demo_users.txt"]
+      "openFiles": ["docs/DEMO_ONLINE.md"]
     }
   }
 }
