@@ -219,7 +219,7 @@ def build(anim: bool | str) -> str:
 
 def build_story() -> str:
     """The story for the README: what goes wrong today, then SolarPath step by step (eli5: big pictures, few words)."""
-    sw, sh = 1360, 800
+    sw, sh = 1360, 990
     out = [f'<defs><marker id="sa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" '
            f'orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="{INK}"/></marker></defs>',
            f'<rect width="{sw}" height="{sh}" fill="#fbfaf6"/>',
@@ -298,7 +298,7 @@ def build_story() -> str:
                 f'<path d="M{cx} {cy + 6} L{cx + 26} {cy - 20}" stroke="{BRAND}" stroke-width="2.5"/>')
 
     # row 1: today
-    out.append(f'<rect x="24" y="80" width="{sw - 48}" height="290" rx="20" fill="{RED_SOFT}" stroke="{RED_LINE}"/>'
+    out.append(f'<rect x="24" y="80" width="{sw - 48}" height="262" rx="20" fill="{RED_SOFT}" stroke="{RED_LINE}"/>'
                + t(48, 116, "Today, without a check", 20, 700, RED))
     xs1 = [150, 415, 680, 945, 1210]
     steps1 = [(house, "Homeowner wants solar", ["relies on the installer", "for the technical papers"]),
@@ -311,37 +311,48 @@ def build_story() -> str:
     for a, b in zip(xs1, xs1[1:], strict=False):
         arrow(a + 58, b - 58, 190)
 
-    # row 2: with SolarPath
-    out.append(f'<rect x="24" y="392" width="{sw - 48}" height="340" rx="20" fill="{GREEN_SOFT}" '
-               f'stroke="{GREEN_LINE}"/>' + t(48, 428, "With SolarPath, step by step", 20, 700, BRAND))
-    xs2 = [130, 352, 574, 796, 1018, 1240]
-    steps2 = [(upload, "1. Coordinator\nuploads papers", ["checked, hashed,", "versioned"]),
-              (magnify, "2. Read every value", ["and keep the page", "it came from"]),
-              (rules, "3. Check 14 rules", ["missing papers,", "sums, conflicts"]),
-              (fixlist, "4. Fix list if wrong", ["owner and due date", "for each problem"]),
-              (stamp, "5. Reviewer accepts", ["coordinator sees Accepted;", "sealed report kept"]),
-              (send, "6. Coordinator\nsubmits to FPL", ["by FPL’s own process;", "FPL decides"])]
-    box_r = xs2[4] + 104
-    box_mid = (40 + box_r) / 2
-    out.append(f'<rect x="40" y="446" width="{box_r - 40}" height="262" rx="16" fill="none" '
-               f'stroke="{BRAND}" stroke-width="2" stroke-dasharray="8 6"/>'
-               f'<rect x="{box_mid - 215}" y="436" width="430" height="22" rx="11" fill="{GREEN_SOFT}"/>'
-               + t(box_mid, 452, "INSIDE SOLARPATH · the installer’s coordinator and reviewer", 13,
-                   800, BRAND, "middle")
-               + t(xs2[5], 452, "OUTSIDE THE APP", 13, 800, AMBER, "middle"))
-    for x, (icon, title, sub) in zip(xs2, steps2, strict=True):
-        card(x, 500, icon(x, 500), title, sub, GREEN_LINE)
-    for a, b in zip(xs2, xs2[1:], strict=False):
-        arrow(a + 58, b - 58, 500)
-    out.append(t((xs2[3] + xs2[4]) / 2, 488, "all clear", 13, 700, "#1d7a4c", "middle"))
-    out.append(t((xs2[2] + xs2[3]) / 2, 488, "if wrong", 13, 700, RED, "middle"))
-    loop_y = 672
-    out.append(f'<path d="M{xs2[3]} 640 V{loop_y} H{xs2[1]} V646" fill="none" stroke="{RED}" stroke-width="2.5" '
-               'stroke-dasharray="7 5" marker-end="url(#sa)"/>'
-               + t((xs2[1] + xs2[3]) / 2, loop_y + 22, "the new paper is read and checked again", 15, 600, RED,
-                   "middle"))
-    out.append(t(sw / 2, 772, "Built for the installer’s office; the homeowner, crew and city do not log in. Problems "
-                              "are fixed before FPL sees the package, so fewer packages come back.",
+    # row 2: the whole flow with SolarPath, in two lines of four steps
+    out.append(f'<rect x="24" y="358" width="{sw - 48}" height="574" rx="20" fill="{GREEN_SOFT}" '
+               f'stroke="{GREEN_LINE}"/>' + t(48, 394, "With SolarPath, step by step", 20, 700, BRAND))
+    cols = [190, 520, 850, 1180]
+    ya, yb = 478, 752  # circle centres of the two lines
+    steps2 = [(house, "1. Homeowner\nwants solar", ["asks an installer; signs", "the FPL application"], AMBER_LINE),
+              (docs, "2. Coordinator\ngathers papers", ["from the designer, the", "city and the homeowner"],
+               AMBER_LINE),
+              (upload, "3. Coordinator uploads\nthem to SolarPath", ["each PDF checked,", "hashed and versioned"],
+               GREEN_LINE),
+              (magnify, "4. SolarPath reads\nevery value", ["and keeps the page", "it came from"], GREEN_LINE),
+              (rules, "5. SolarPath checks\n14 rules", ["missing papers, wrong", "sums, values that disagree"],
+               GREEN_LINE),
+              (fixlist, "6. Fix list\nif something is wrong", ["owner and due date; the new", "paper is checked again"],
+               GREEN_LINE),
+              (stamp, "7. Reviewer checks\nand accepts", ["each value against its page;", "sealed report kept"],
+               GREEN_LINE),
+              (send, "8. Coordinator\nsubmits to FPL", ["by FPL’s own process;", "FPL decides"], AMBER_LINE)]
+    # who does each part
+    out.append(t((cols[0] + cols[1]) / 2, 420, "BEFORE SOLARPATH · in the installer’s office", 13, 800, AMBER,
+                 "middle"))
+    for x0, x1, y0, y1, label in [(690, 1298, 412, 640, "INSIDE SOLARPATH"),
+                                  (40, 1012, 688, 916, "INSIDE SOLARPATH · the installer’s coordinator and reviewer")]:
+        mid = (x0 + x1) / 2
+        out.append(f'<rect x="{x0}" y="{y0}" width="{x1 - x0}" height="{y1 - y0}" rx="16" fill="none" '
+                   f'stroke="{BRAND}" stroke-width="2" stroke-dasharray="8 6"/>'
+                   f'<rect x="{mid - len(label) * 4.1}" y="{y0 - 11}" width="{len(label) * 8.2}" height="22" rx="11" '
+                   f'fill="{GREEN_SOFT}"/>' + t(mid, y0 + 5, label, 13, 800, BRAND, "middle"))
+    out.append(t(cols[3], 694, "OUTSIDE THE APP", 13, 800, AMBER, "middle"))
+    for k, (icon, title, sub, ring) in enumerate(steps2):
+        x, y = cols[k % 4], (ya if k < 4 else yb)
+        card(x, y, icon(x, y), title, sub, ring)
+    for y in (ya, yb):
+        for a, b in zip(cols, cols[1:], strict=False):
+            arrow(a + 58, b - 58, y)
+    # step 4 continues to step 5 on the next line
+    out.append(f'<path d="M{cols[3] + 50} {ya} H1324 V662 H{cols[0]} V{yb - 52}" fill="none" stroke="{INK}" '
+               'stroke-width="2.5" stroke-linejoin="round" marker-end="url(#sa)"/>')
+    out.append(t((cols[0] + cols[1]) / 2, yb - 12, "if wrong", 13, 700, RED, "middle"))
+    out.append(t((cols[1] + cols[2]) / 2, yb - 12, "all clear", 13, 700, "#1d7a4c", "middle"))
+    out.append(t(sw / 2, 966, "Built for the installer’s office; the homeowner, crew and city do not log in. Problems "
+                              "can be found and fixed before FPL sees the package.",
                  15, 600, MUTED, "middle"))
     title = "SolarPath story: what goes wrong today, and how SolarPath checks the package step by step"
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {sw} {sh}" width="{sw}" height="{sh}" '
@@ -414,7 +425,7 @@ def main() -> None:
     (OUT / "solarpath_explainer.svg").write_text(build(anim=True))
     export_png(OUT / "solarpath_at_a_glance.svg", OUT / "solarpath_at_a_glance.png")
     (OUT / "story_flow.svg").write_text(build_story())
-    export_png(OUT / "story_flow.svg", OUT / "story_flow.png", 2, (1360, 800))
+    export_png(OUT / "story_flow.svg", OUT / "story_flow.png", 2, (1360, 990))
     (OUT / "state_model.svg").write_text(build_state())
     export_png(OUT / "state_model.svg", OUT / "state_model.png", 3, (900, 660))
     print("Wrote docs/figures/: solarpath_at_a_glance (svg, png), solarpath_explainer.svg, story_flow (svg, png), "

@@ -19,7 +19,7 @@ homeowner and fewer repeat reviews for FPL. The time saved is not yet measured.
 
 ![SolarPath in one picture: the problem, what SolarPath checks, what happens when the papers are wrong or right, and how it is built](docs/figures/solarpath_explainer.svg)
 
-![The story: today a missing permit or a wrong sum sends the application back and the homeowner waits; with SolarPath the papers are uploaded, read with their pages, checked against 14 rules, fixed through a fix list, accepted by a person and sent to FPL complete; steps 1 to 5 happen inside SolarPath in the installer's office, step 6 outside it](docs/figures/story_flow.png)
+![The story: today a missing permit or a wrong sum sends the application back and the homeowner waits; with SolarPath, step by step: the homeowner wants solar, the coordinator gathers the papers and uploads them to SolarPath, SolarPath reads every value with its page and checks 14 rules, a fix list handles anything wrong, a reviewer accepts, and the coordinator submits to FPL; steps 3 to 7 happen inside SolarPath, steps 1, 2 and 8 outside it](docs/figures/story_flow.png)
 
 ## How it works, step by step
 

@@ -216,7 +216,7 @@ notes(s, "Walk through the real workflow: the city posts the final inspection, t
 s = new()
 title(s, "Built for the installer's office", "Homeowners rely on the installer for the technical papers; a return "
                                              "costs both of them time")
-picture(s, ROOT / "docs" / "figures" / "story_flow.png", 0.6, 1.85, w=7.4)
+picture(s, ROOT / "docs" / "figures" / "story_flow.png", 0.85, 1.75, w=6.5)
 points = [("Homeowner", "Rarely knows the module count, ratings or inverter output. Signs the FPL application as the "
                         "customer."),
           ("Installer", "Chooses the equipment, gets the permit and inspection, and prepares the FPL papers. "
@@ -228,8 +228,7 @@ for i, (h, d) in enumerate(points):
     rect(s, 8.3, y, 4.4, 1.48, TINT if i < 2 else AMBER_SOFT)
     text(s, 8.5, y + 0.1, 4.0, 0.4, h, size=17, font=HEAD, bold=True, color=DARK)
     text(s, 8.5, y + 0.5, 4.05, 1.0, d, size=13, color=INK)
-caption(s, 0.6, 6.25, 7.4, "Steps 1 to 5 happen inside SolarPath; the homeowner, crew and city do not log in. "
-                           "Step 6 happens outside the app, by FPL's own process.")
+caption(s, 0.85, 6.55, 7.4, "Steps 3 to 7 happen inside SolarPath; steps 1, 2 and 8 happen outside it.")
 footer(s)
 notes(s, "This is who the product is for. The homeowner wants solar but usually does not know the technical values "
          "on the papers, so the installer prepares the package and the homeowner signs. SolarPath is intended to be "

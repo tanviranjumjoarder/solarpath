@@ -312,11 +312,9 @@ def build() -> None:
                  "waits through two or more review rounds. SolarPath finds these gaps before submission, so mostly "
                  "corrected packages reach FPL. This could reduce avoidable review rounds for homeowners and "
                  "repeat work for FPL. "
-                 "The time saved has not been measured yet (Section 10). Figure 1 "
-                 "shows the flow and Table 1 shows who does what.")
+                 "The time saved has not been measured yet (Section 10). Table 1 "
+                 "shows who does what and Figure 1 shows the whole flow, step by step.")
     built.paragraph_format.space_before = Pt(6)
-    figure(ROOT / "docs/figures/story_flow.png", 6.0,
-           "The problem today and SolarPath’s steps, from a homeowner’s request to a complete FPL package")
     table(["Stakeholder", "What they do", "What only they decide"],
           [["Homeowner (FPL customer)", "Signs the FPL application; supplies a missing paper on request; no login",
             "Whether to go solar"],
@@ -328,6 +326,8 @@ def build() -> None:
            ["Field crew and city", "Supply a missing paper on request; no login", "Their own facts"],
            ["FPL", "Reviews the submitted application, outside SolarPath", "Approval and permission to operate"]],
           [1.7, 2.9, 1.9], "Stakeholders and their authority")
+    figure(ROOT / "docs/figures/story_flow.png", 6.0,
+           "The problem today and SolarPath’s steps, from a homeowner’s request to a complete FPL package")
 
     heading("2. Discovery and Requirements")
     para("In September 2026 I interviewed a net-metering reviewer and trainer at the Bangladesh Rural Electrification "
