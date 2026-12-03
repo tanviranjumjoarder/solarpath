@@ -259,9 +259,9 @@ def build() -> None:
                 run.font.size, run.bold, run.italic = Pt(size), bold, italic
         return p
 
-    centre("FLORIDA ATLANTIC UNIVERSITY", 12, True, before=60, after=2)
+    centre("FLORIDA ATLANTIC UNIVERSITY", 12, True, before=40, after=2)
     centre("CEN 5035-001 / CEN 4010-001: Software Engineering", 12, after=2)
-    centre("Fall 2026", 12, after=70)
+    centre("Fall 2026", 12, after=60)
     centre("Final Project Report", 13, after=10)
     t = doc.add_paragraph(style="Title")
     t.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -279,6 +279,10 @@ def build() -> None:
     centre(f"Repository: [[github.com/tanviranjumjoarder/solarpath|{REPO}]]", 11, after=2)
     centre(f"Demonstration: [[2-minute video|{REPO}/raw/main/docs/demo/SolarPath_demo.mp4]] · "
            f"[[full walkthrough|{REPO}/raw/main/docs/demo/SolarPath_full_walkthrough.mp4]]", 11, after=2)
+    centre(f"Presentation: [[slides (PDF)|{REPO}/blob/main/docs/presentation/SolarPath_Final_Presentation.pdf]] · "
+           f"[[PowerPoint|{REPO}/raw/main/docs/presentation/SolarPath_Final_Presentation.pptx]] · "
+           f"[[Supporting Details (full tables)|{REPO}/blob/main/docs/report/out/SolarPath_Supporting_Details.pdf]]",
+           11, after=2)
     centre(f"Run online: [[open in GitHub Codespaces|{CODESPACES}]] (guide: "
            f"[[DEMO_ONLINE.md|{REPO}/blob/main/docs/DEMO_ONLINE.md]])", 11, after=2)
     centre(f"Demo sign-ins: {DEMO_USERS} · password: solarpath", 11, after=2)
