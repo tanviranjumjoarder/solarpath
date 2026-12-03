@@ -579,7 +579,7 @@ def build_detailed_html() -> str:
 <li>Each return restarts FPL’s review, and the system stays off until FPL approves [1, 3].</li>
 <li>FPL’s customer solar connections rose from 113,082 to 124,449 in 2025, a net 11,367 or about 45 per working day [6, 7], so each avoidable return also adds to FPL’s workload. These are year-end counts, not applications; FPL’s return rate is not published.</li>
 </ol>
-<p>SolarPath is built for installers and is intended to be used in the installer’s office before submission. Today, a package with a gap is submitted, waits for FPL’s decision and comes back. It is then corrected, resubmitted and waits for a new review from the beginning, so the homeowner waits through two or more review rounds. SolarPath finds these gaps before submission, so mostly corrected packages reach FPL. This could reduce avoidable review rounds for homeowners and repeat work for FPL. The time saved has not been measured yet, and installer interviews are planned (Section 11). Table 1 shows who does what.</p>
+<p>SolarPath is built for installers and is intended to be used in the installer’s office before submission. Today, a package with a gap is submitted, waits for FPL’s decision and comes back. It is then corrected, resubmitted and waits for a new review from the beginning, so the homeowner waits through two or more review rounds. SolarPath is designed to find these gaps before submission. This could reduce avoidable review rounds for homeowners and repeat work for FPL. The time saved has not been measured yet, and installer interviews are planned (Section 11). Table 1 shows who does what.</p>
 <h3>Who is involved</h3>
 """)
     add(table(["Person", "What they do", "What they need", "What only they decide"], [
@@ -1114,8 +1114,8 @@ permit number, module count and system size appear in several of them.</li>
 </ol>
 <p>SolarPath is built for installers and is intended to be used in the installer’s office before submission. Today, a
 package with a gap is submitted, waits for FPL’s decision and comes back. It is then corrected, resubmitted and waits
-for a new review from the beginning, so the homeowner waits through two or more review rounds. SolarPath finds these
-gaps before submission, so mostly corrected packages reach FPL. This could reduce avoidable review rounds for homeowners and repeat work for FPL. The time saved has not been measured yet. Table 1 shows who does what.</p>
+for a new review from the beginning, so the homeowner waits through two or more review rounds. SolarPath is designed to find these
+gaps before submission. This could reduce avoidable review rounds for homeowners and repeat work for FPL. The time saved has not been measured yet. Table 1 shows who does what.</p>
 {drop_col(tables[1], 2)}
 <p><b>Why I think this is real.</b> In September 2026 I interviewed a reviewer and trainer at the Bangladesh Rural
 Electrification Board, who checks net-metering files before a connection is authorized. I asked seven questions; each

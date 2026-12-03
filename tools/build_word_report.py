@@ -309,8 +309,8 @@ def build() -> None:
     built = para("SolarPath is built for installers and is intended to be used in the installer’s office before "
                  "submission. Today, a package with a gap is submitted, waits for FPL’s decision and comes back. It "
                  "is then corrected, resubmitted and waits for a new review from the beginning, so the homeowner "
-                 "waits through two or more review rounds. SolarPath finds these gaps before submission, so mostly "
-                 "corrected packages reach FPL. This could reduce avoidable review rounds for homeowners and "
+                 "waits through two or more review rounds. SolarPath is designed to find these gaps before "
+                 "submission. This could reduce avoidable review rounds for homeowners and "
                  "repeat work for FPL. "
                  "The time saved has not been measured yet (Section 10). Table 1 "
                  "shows who does what and Figure 1 shows the whole flow, step by step.")

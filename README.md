@@ -14,8 +14,8 @@ package. The homeowner, crew and city do not log in.
 
 **Why it saves time:** today a package with a gap is submitted, waits for FPL's decision and comes back. It is
 corrected, resubmitted and waits for a new review from the beginning, while the homeowner cannot switch the system on.
-SolarPath finds the gaps before submission, so mostly corrected packages reach FPL: fewer review rounds for the
-homeowner and fewer repeat reviews for FPL. The time saved is not yet measured.
+SolarPath is designed to find these gaps before submission. This could reduce avoidable review rounds for the
+homeowner and repeat work for FPL; the time saved is not yet measured.
 
 ![SolarPath in one picture: the problem, what SolarPath checks, what happens when the papers are wrong or right, and how it is built](docs/figures/solarpath_explainer.svg)
 
