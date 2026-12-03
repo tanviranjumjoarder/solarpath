@@ -20,10 +20,15 @@ demo-setup:
 demo-run:
 	. .venv/bin/activate && SOLARPATH_DATA_DIR=var/demo PYTHONPATH=src python -m solarpath run
 
-# Start the demo in the background (used by the Codespaces dev container; log in /tmp/solarpath.log).
+# Start the demo in the background (Codespaces dev container; Linux). Log: /tmp/solarpath.log.
+# Detached (setsid) so a Ctrl+C or a restarted terminal does not stop it; does nothing if it is already running.
 demo-start:
-	@setsid nohup $(MAKE) demo-run > /tmp/solarpath.log 2>&1 < /dev/null &
-	@echo "SolarPath is starting on port 8000 (log: /tmp/solarpath.log)."
+	@if curl -sf http://127.0.0.1:8000/health > /dev/null 2>&1; then \
+		echo "SolarPath is already running: open port 8000 in the Ports tab."; \
+	else \
+		setsid nohup $(MAKE) demo-run > /tmp/solarpath.log 2>&1 < /dev/null & \
+		echo "SolarPath is starting on port 8000 (log: /tmp/solarpath.log). Sign in with password solarpath."; \
+	fi
 
 # Print the demo sign-ins created by demo-setup (shared demo password, synthetic data only).
 demo-logins:
