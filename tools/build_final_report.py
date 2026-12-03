@@ -564,23 +564,33 @@ def build_detailed_html() -> str:
     # ---------------------------------------------------------------- 2 problem
     add(h2(2, "Problem and Discovery"))
     add("""
-<h3>What happens today</h3>
-<p>After the city’s final inspection, a Boca Raton installer prepares five FPL documents: the application summary, equipment summary, system information sheet, permit record and handoff notes. Sources include email, shared folders and city-portal screenshots.</p>
-<p>The coordinator manually compares at least eight values, including account, address, permit and module count. In test project P12, two documents disagree: 20 versus 22 modules.</p>
-<p>Most homeowners do not know their system’s module count, module ratings or inverter output; the installer chooses the equipment, obtains the permit and usually prepares the FPL application for the homeowner to sign. A returned application means a correction, a resubmission and another wait for FPL’s review while the system stays off [1, 3].</p>
-<p>SolarPath is therefore built for installers and is intended to be used inside the installer’s office: the coordinator uploads and fixes, and a second staff member, the reviewer, accepts. The homeowner, crew and city do not log in. After acceptance the coordinator submits through FPL’s own process, outside SolarPath, and FPL decides. Checking first should mean fewer return rounds for the homeowner and fewer repeat reviews for FPL; the saving is not yet measured.</p>
-<p>FPL returns incomplete applications “for deficiencies” under Rule 25-6.065 [3], with up to 10 business days for notice. Corrections require further review; operation awaits FPL approval.</p>
-<h3>How big the problem is</h3>
-<p>Florida PSC reports show FPL solar interconnections rising from 113,082 in 2024 to 124,449 in 2025: a net increase of 11,367, about 45 per working day [6, 7]. These are year-end counts, not annual applications. Florida’s total was 319,068 renewable interconnections in 2025. FPL’s return rate remains unknown; installer interviews are planned (Section 11).</p>
+<h3>What happens today, step by step</h3>
+<p>Before FPL connects a home solar system, someone must check that its papers are complete and consistent. For a Tier 1 job in Boca Raton:</p>
+<ol class="steps">
+<li>The homeowner wants solar but rarely knows the technical details: the module model, module count, ratings or inverter output.</li>
+<li>The installer does the technical work: equipment, design, city permit and inspection, and the FPL application, which the homeowner signs. In short, the installer guides the homeowner through the whole process.</li>
+<li>After the city’s final inspection, the installer’s coordinator gathers five documents: the application summary, equipment summary, system information sheet, permit record and handoff notes, from email, shared folders and city-portal screenshots.</li>
+<li>The coordinator compares at least eight values by hand, including account, address, permit and module count. In test project P12, two documents disagree: 20 versus 22 modules.</li>
+<li>A missing permit or a value that does not add up gets the application returned “for deficiencies” under Rule 25-6.065, with up to 10 business days for the notice [1, 3].</li>
+<li>Each return restarts FPL’s review, and the system stays off until FPL approves [1, 3].</li>
+<li>FPL’s customer solar connections rose from 113,082 to 124,449 in 2025, a net 11,367 or about 45 per working day [6, 7], so each avoidable return also adds to FPL’s workload. These are year-end counts, not applications; FPL’s return rate is not published.</li>
+</ol>
+<p>SolarPath is built for installers and is intended to be used in the installer’s office before submission. Today, a package with a gap is submitted, waits for FPL’s decision and comes back. It is then corrected, resubmitted and waits for a new review from the beginning, so the homeowner waits through two or more review rounds. SolarPath finds these gaps before submission, so mostly corrected packages reach FPL. That saves the homeowner the extra rounds and saves FPL the repeat reviews that slow its process. The time saved has not been measured yet, and installer interviews are planned (Section 11). Table 1 shows who does what.</p>
 <h3>Who is involved</h3>
 """)
     add(table(["Person", "What they do", "What they need", "What only they decide"], [
-        ["Coordinator", "Collects documents, fixes gaps", "See what is missing, where each value came from, who acts next",
-         "Sending the package to FPL"],
-        ["Reviewer", "Checks the package", "The source page next to every value", "Each value, and whether the package is ready"],
+        ["Homeowner (FPL customer)", "Signs the FPL application; supplies a missing paper on request; no login",
+         "A clear request with a due date", "Whether to go solar"],
+        ["Coordinator (installer)", "Uploads the papers, fixes what is flagged, then submits through FPL’s own process",
+         "See what is missing, where each value came from, who acts next", "When to submit"],
+        ["Reviewer (installer)", "A second staff member: checks each value against its page and accepts",
+         "The source page next to every value", "Each value, and whether the package is ready"],
         ["Rule maintainer and admin", "Keep the rules current", "Rules with their sources and versions",
          "Which rule set is active"],
-        ["Field crew and homeowner", "Supply missing facts", "A clear request with a due date", "Their own facts"],
+        ["Field crew and city", "Supply a missing paper on request; no login", "A clear request with a due date",
+         "Their own facts"],
+        ["FPL", "Reviews the submitted application, outside SolarPath", "A complete, consistent package",
+         "Approval and permission to operate"],
     ], "The people around the package"))
     add("""
 <h3>Discovery</h3>
@@ -992,6 +1002,14 @@ def build_html() -> str:
         head = f'<h2>{title}</h2>' if title else ''
         pages.append(f'<section class="submission-page">{head}{content}</section>')
 
+    def drop_col(t: str, i: int) -> str:
+        """The same table without column i, for the short report."""
+        def row(m):
+            cells = re.findall(r'<t[hd]>.*?</t[hd]>', m.group(0), re.S)
+            del cells[i]
+            return '<tr>' + ''.join(cells) + '</tr>'
+        return re.sub(r'<tr>.*?</tr>', row, t, flags=re.S)
+
     def link(path: str, label: str) -> str:
         kind = 'tree' if (ROOT / path).is_dir() else ('raw' if path.endswith('.mp4') else 'blob')
         return f'<a href="{REPO}/{kind}/main/{path}">{label}</a>'
@@ -1075,25 +1093,41 @@ sealed report is kept. It never submits, signs or approves anything itself.</p>
 
     page('1. The problem and who it is for', f'''
 <p>Wherever a utility must approve a home solar system before it connects, someone has to check that the papers are
-complete and agree. The reviewer I interviewed confirmed this is not local to one country (Table 2, question 7). I
-built the first rule set for one concrete context, Boca Raton and FPL Tier 1, because its rules are public; other
+complete and agree. I built the first rule set for one concrete context, Boca Raton and FPL Tier 1, because its rules are public; other
 utilities need their own rule pack, not a new system.</p>
-<p>After the city’s final inspection, a Boca Raton installer puts together five documents for FPL: the application
-summary, the equipment summary, the system information sheet, the permit and inspection record, and handoff notes. The same facts
-appear in several of them: the account, the address, the permit number, the module count and the system size in kW.
-The coordinator compares them across email, shared folders and the city portal. A missing permit or a size that does
-not match can get the application returned for deficiencies [1–4].</p>
-{tables[1]}
+<p>For a Tier 1 job in Boca Raton, the process today works like this:</p>
+<ol class="steps">
+<li>The homeowner wants solar but rarely knows the technical details: the module model, module count, ratings or
+inverter output.</li>
+<li>The installer does the technical work: equipment, design, city permit and inspection, and the FPL application,
+which the homeowner signs. In short, the installer guides the homeowner through the whole process.</li>
+<li>After the city’s final inspection, the installer’s coordinator gathers five documents: the application summary,
+equipment summary, system information sheet, permit and inspection record, and handoff notes. The account, address,
+permit number, module count and system size appear in several of them.</li>
+<li>The coordinator compares these values by hand across email, shared folders and the city portal.</li>
+<li>A missing permit or a size that does not add up can get the application returned for deficiencies [1–4].</li>
+<li>Each return restarts FPL’s review, and the system stays off in the meantime [1, 3].</li>
+</ol>
+<p>SolarPath is built for installers and is intended to be used in the installer’s office before submission. Today, a
+package with a gap is submitted, waits for FPL’s decision and comes back. It is then corrected, resubmitted and waits
+for a new review from the beginning, so the homeowner waits through two or more review rounds. SolarPath finds these
+gaps before submission, so mostly corrected packages reach FPL. That saves the homeowner the extra rounds and saves FPL
+the repeat reviews that slow its process. The time saved has not been measured yet. Table 1 shows who does what.</p>
+{drop_col(tables[1], 2)}
 <p><b>Why I think this is real.</b> In September 2026 I interviewed a reviewer and trainer at the Bangladesh Rural
 Electrification Board, who checks net-metering files before a connection is authorized. I asked seven questions; each
-answer became a requirement or a rule (Table 2). I saw the same problems in my own IT work at a Palli Bidyut Samity.
-FPL’s year-end count of customer solar interconnections rose by 11,367 in 2025 [6, 7], a net increase rather than a
-count of applications.</p>
+answer became a requirement or a rule (Table 2). The country differs, but the task is the same: BREB and FPL both approve customer-owned rooftop solar under net
+metering, and both check for complete documents, a size within the limit, counts and ratings that agree, and an
+inspection before the system runs [1–3]. BREB’s own forms and limits do not carry over; every limit in SolarPath comes
+from FPL, Florida and Boca Raton sources. FPL’s year-end count of customer solar interconnections rose by 11,367 in 2025
+[6, 7], a net increase rather than a count of applications, so each avoidable return also adds to FPL’s workload.</p>
 {tables[2].replace('<table class="', '<table class="split ', 1)}
-<p>The FPL rules come from public sources. I have not yet interviewed a Florida coordinator, so Table 3 keeps what the
-evidence confirms apart from what I still assume for this pilot.</p>
-{tables[3]}
-<p><b>What already exists.</b> I read the documentation of six alternatives (Table 4). Each covers part of the job.
+<p><b>What is confirmed and what is assumed.</b> The FPL documents, values and limits come from public FPL, Florida
+and Boca Raton sources [1–4], and FPL’s returns for deficiencies are confirmed by FPL and Rule 25-6.065 [1, 3]. Still
+unknown: how a Florida coordinator checks a package today and how long it takes (no interview yet), how often FPL
+returns a package (not published), and whether SolarPath saves time (no user test). Supporting Details Table 3 has the
+full list.</p>
+<p><b>What already exists.</b> I read the documentation of six alternatives (Table 3). Each covers part of the job.
 None checks one package across its documents against written rules before a named reviewer decides. SolarPath combines
 values cited to their page, cross-document rules, a guarded human decision and re-review after any change, at the one
 step where a missed detail is still cheap to fix.</p>
@@ -1291,6 +1325,8 @@ figcaption { font-size: 8.8pt; color: var(--muted); text-align: left; margin-top
 .nw { white-space: nowrap; }
 p:has(+ table), p:has(+ figure), p:has(+ .pair) { break-after: avoid; }
 ol.refs { break-inside: auto; margin: 4px 0 0 20px; padding: 0; font-size: 9pt; line-height: 1.45; }
+ol.steps { margin: 4px 0 8px 22px; padding: 0; }
+ol.steps li { margin: 0 0 3px; padding-left: 4px; }
 ol.refs li { break-inside: avoid; margin: 0 0 3px; padding-left: 4px; }
 .end { font-size: 8.6pt; color: var(--muted); margin-top: 12px; }
 </style></head><body>{{BODY}}</body></html>"""
