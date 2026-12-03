@@ -197,13 +197,13 @@ for i, (big, small) in enumerate(stats):
     rect(s, x, 2.0, 3.8, 2.6, TINT)
     text(s, x + 0.35, 2.2, 3.2, 1.2, big, size=52, font=HEAD, bold=True, color=GREEN)
     text(s, x + 0.35, 3.4, 3.15, 1.2, small, size=15, color=INK)
-rect(s, 0.6, 4.95, 12.1, 1.75, AMBER_SOFT)
+rect(s, 0.6, 4.95, 12.1, 1.3, AMBER_SOFT)
 text(s, 0.95, 5.12, 11.4, 1.5, [[("Discovery call. ", {"bold": True}),
-                                 "A net-metering reviewer and trainer at the Bangladesh Rural Electrification Board: "
-                                 "incomplete files and values that disagree between documents are the main cause of "
-                                 "returned applications. A pre-check helps only if it shows where each value came from "
-                                 "and never approves or rejects anything. Seven questions, September 2026; full record "
-                                 "in Supporting Details Table 2. No Florida installer interviewed yet."]], size=16, color=INK)
+                                 "A net-metering reviewer and trainer at the Bangladesh Rural Electrification Board "
+                                 "(BREB): incomplete files and values that disagree between documents are the main "
+                                 "cause of returned applications, the same reason FPL returns applications for "
+                                 "deficiencies. Why this applies to FPL: slide 5. No Florida installer interviewed "
+                                 "yet."]], size=16, color=INK)
 footer(s)
 notes(s, "Walk through the real workflow: the city posts the final inspection, the coordinator gathers five or more "
          "documents and compares values by eye. Each miss becomes an FPL return for deficiencies. Scale: FPL went from "
@@ -211,6 +211,76 @@ notes(s, "Walk through the real workflow: the city posts the final inspection, t
          "publish its return rate. Quote the discovery call: its two conditions became FR-08 (every value keeps its "
          "page) and FR-17 (only a reviewer accepts). Faster review is a goal, not a measured result.",
       "Supporting Details Section 2; FPSC net-metering reports 2024 and 2025 (W15, W16); Rule 25-6.065; FPL net-metering steps")
+
+# ----------------------------------------------------------------------------------------------- who it is for
+s = new()
+title(s, "Built for the installer's office", "Homeowners rely on the installer for the technical papers; a return "
+                                             "costs both of them time")
+picture(s, ROOT / "docs" / "figures" / "story_flow.png", 0.6, 1.85, w=7.4)
+points = [("Homeowner", "Rarely knows the module count, ratings or inverter output. Signs the FPL application as the "
+                        "customer."),
+          ("Installer", "Chooses the equipment, gets the permit and inspection, and prepares the FPL papers. "
+                        "SolarPath is intended for its coordinator and reviewer."),
+          ("A return", "Fix, resubmit, then wait for FPL's review again while the system stays off. Checking first "
+                       "should mean fewer returns; the saving is not yet measured.")]
+for i, (h, d) in enumerate(points):
+    y = 1.85 + i * 1.62
+    rect(s, 8.3, y, 4.4, 1.48, TINT if i < 2 else AMBER_SOFT)
+    text(s, 8.5, y + 0.1, 4.0, 0.4, h, size=17, font=HEAD, bold=True, color=DARK)
+    text(s, 8.5, y + 0.5, 4.05, 1.0, d, size=13, color=INK)
+caption(s, 0.6, 6.25, 7.4, "Steps 1 to 5 happen inside SolarPath; the homeowner, crew and city do not log in. "
+                           "Step 6 happens outside the app, by FPL's own process.")
+footer(s)
+notes(s, "This is who the product is for. The homeowner wants solar but usually does not know the technical values "
+         "on the papers, so the installer prepares the package and the homeowner signs. SolarPath is intended to be "
+         "used inside the installer's office: the coordinator uploads and fixes, a second staff member accepts. If FPL "
+         "returns the application, the coordinator corrects and resubmits and the package waits for review again. "
+         "Checking first should cut those rounds for the homeowner and repeat reviews for FPL, but the saving has not "
+         "been measured.",
+      "Final report Section 1 and Figure 1; FPL net-metering steps (W01); Rule 25-6.065")
+
+# ----------------------------------------------------------------------------------------------- BREB to FPL
+s = new()
+title(s, "Why a Bangladesh interview applies to FPL", "Both utilities approve customer-owned rooftop solar under "
+                                                      "net metering and check the same facts")
+rows = [("Files come back for missing papers and values that disagree", "FPL returns incomplete applications "
+         "for deficiencies", "Rules R-02, R-04, R-11"),
+        ("Numbers are checked by hand; new staff miss mismatches", "Tier 1 size is computed: DC × 0.85 must be at "
+         "most 10 kW AC", "Fixed rules, not AI (FR-10, FR-13)"),
+        ("Corrected copies return later; tracking is manual", "Each deficiency round means a corrected "
+         "resubmission", "Versions, owners, re-check (FR-06, FR-16, FR-19)"),
+        ("A pre-check must show its source and never approve", "Only FPL approves and gives permission to operate",
+         "Page citations; reviewer accepts (FR-08, FR-17)")]
+tbl = s.shapes.add_table(len(rows) + 1, 3, Inches(0.6), Inches(1.95), Inches(12.1), Inches(3.7)).table
+for j, (wd, hd) in enumerate([(4.4, "What the BREB reviewer said"), (4.1, "The same issue at FPL"),
+                              (3.6, "What it became in SolarPath")]):
+    tbl.columns[j].width = Inches(wd)
+    tbl.cell(0, j).text = hd
+for i, r in enumerate(rows, start=1):
+    for j, v in enumerate(r):
+        tbl.cell(i, j).text = v
+for i in range(len(rows) + 1):
+    for j in range(3):
+        c = tbl.cell(i, j)
+        c.fill.solid()
+        c.fill.fore_color.rgb = GREEN if i == 0 else (TINT if i % 2 else WHITE)
+        for p in c.text_frame.paragraphs:
+            for r in p.runs:
+                r.font.size, r.font.name = Pt(15), BODY
+                r.font.bold = i == 0
+                r.font.color.rgb = WHITE if i == 0 else INK
+rect(s, 0.6, 5.95, 12.1, 0.85, AMBER_SOFT)
+text(s, 0.85, 6.02, 11.7, 0.75, [[("What does not carry over: ", {"bold": True}),
+                                  "BREB's own forms and limits. The interview shaped what SolarPath checks; every "
+                                  "limit and document list comes from FPL, Florida and Boca Raton sources."]],
+     size=14, color=INK, anchor=MSO_ANCHOR.MIDDLE)
+footer(s)
+notes(s, "The interview was in Bangladesh, but the review task is the same kind: a utility checks a customer-owned "
+         "rooftop system's documents before connection. Read across one row: the BREB finding, the FPL counterpart "
+         "from FPL's public process and the Florida rule, and the requirement it produced. Be clear that no BREB "
+         "threshold or form is used; a Florida installer interview is still a next step.",
+      "Supporting Details Table 2; final report Table 2; FPL net-metering steps (W01); Tier 1 agreement (W02); "
+      "Rule 25-6.065 (W08)")
 
 # ----------------------------------------------------------------------------------------------- 3 value + originality
 s = new()
